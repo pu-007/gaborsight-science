@@ -1,0 +1,5 @@
+import {
+  "pu-007/gaborsight-science/photometry" @photo,
+}
+
+pkgtype(kind: "executable")
