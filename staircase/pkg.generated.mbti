@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science/staircase"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Step {
+  Hold
+  Increase
+  Decrease
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Streak {
+  Zero
+  One
+  Two
+}
+pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)
+
+// Type aliases
+
+// Traits

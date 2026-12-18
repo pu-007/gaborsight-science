@@ -1,0 +1,18 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub(all) enum Spacing {
+  Degrees(Double)
+  Wavelengths(Double)
+  Sigmas(Double)
+}
+pub fn Spacing::degrees(Self, frequency_cpd~ : Double, sigma_deg~ : Double) -> Double raise
+
+// Type aliases
+
+// Traits

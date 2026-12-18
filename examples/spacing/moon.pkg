@@ -1,0 +1,5 @@
+import {
+  "pu-007/gaborsight-science" @science,
+}
+
+pkgtype(kind: "executable")
