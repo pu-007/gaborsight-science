@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science/photometry"
+
+// Values
+pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError
+
+// Errors
+pub(all) suberror PhotometryError {
+  InvalidSrgb
+  InvalidLight
+  InvalidContrast
+  InvalidSample
+  ReversedExtrema
+  ZeroDenominator
+  OutOfRange
+  Underflow
+}
+
+// Types and methods
+pub struct LinearLight {
+  value : Double
+}
+pub fn LinearLight::encode(Self) -> Srgb raise PhotometryError
+pub fn LinearLight::modulate(Self, contrast~ : Double, sample~ : Double) -> Self raise PhotometryError
+pub fn LinearLight::new(Double) -> Self raise PhotometryError
+
+pub struct Srgb {
+  value : Double
+}
+pub fn Srgb::decode(Self) -> LinearLight raise PhotometryError
+pub fn Srgb::new(Double) -> Self raise PhotometryError
+
+// Type aliases
+
+// Traits
