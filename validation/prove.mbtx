@@ -1,0 +1,20 @@
+----
+import {
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/json",
+}
+----
+
+///| Use a fresh destination. A skipped package must not reuse yesterday's proof.
+fn main {
+  ignore(@process.run("z3", ["--version"]))
+  let dir = @process.run("mktemp", ["-d"], stdout=Collect).stdout_text().trim().to_owned()
+  defer @fs.remove(dir, recursive=true)
+  ignore(@process.run("moon", ["prove", "--deny-warn", "--target-dir", dir]))
+  let report = @json.parse(@fs.read_text("\{dir}/verif/staircase/staircase.proof.json"))
+  guard report is { "result": "success", "summary": { "valid": Number(n, ..), .. }, "failures": [], .. } && n >= 2 else {
+    fail("Missing or failed staircase proof goals")
+  }
+  println(report.stringify())
+}

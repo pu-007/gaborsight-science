@@ -1,5 +1,7 @@
 # GaborSight Science
 
+[English](README.en.md) · [文档地图](docs/README.md) · [独立调用](docs/composition.md) · [形式化证明](docs/proof.md) · [构建与发布](docs/maintenance.md)
+
 A MoonBit toolkit for visual psychophysics, stimulus generation, and reproducible vision science experiments.
 
 当一篇论文写“两侧的光栅距离中心目标 3 个波长”时，该在屏幕上留多宽的间距？以 6 cpd 的光栅为例，3 个波长对应 0.5°。如果误把它写成高斯包络标准差的 3 倍，在 σ = 0.7° 时，间距就变成了 2.1°。这两组刺激看起来都像三个光栅，测量条件却差了四倍多。
@@ -36,3 +38,11 @@ moon run examples/spacing
 - [来源和迁移差异](docs/provenance.md) 记录与本人原作 [GaborSight](https://github.com/pu-007/gaborsight-archive) 的关系。
 
 [MIT](LICENSE)。仅供研究、教学和训练辅助，未经过医疗器械认证，无诊断、疗效或临床测量保证，不能替代专业诊疗。
+
+## 从实验问题选择入口
+
+若已有渲染器，可以只导入根包换算刺激间距。若已有自己的任务，直接导入 `pu-007/gaborsight-science/staircase`，从 `@staircase.Zero` 开始，每次有效作答调用 `state.respond(correct=...)`，用新状态继续。步长、反转和停止规则仍由调用方决定。两条路径没有相互依赖。后续刺激扩展优先做 Tumbling E，供拥挤任务复用。
+
+## 如何复查结果
+
+`moon test --target all --deny-warn` 在四个稳定后端运行当前用例。安装 Z3 后，`moonx validation/prove.mbtx` 会检查计数规则的单步契约和连续六次正确时的动作序列。另用 Python 有理数参考验证间距示例。工作流、实际误差与证明局限见[维护手册](docs/maintenance.md)和[验证记录](docs/proof.md)。Z3 与 Python 只用于开发验证。

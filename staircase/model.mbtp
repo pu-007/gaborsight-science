@@ -1,0 +1,50 @@
+///|
+predicate response_post(before : Streak, correct : Bool, next : (Streak, Step)) {
+  if correct {
+    match (before, next) {
+      (Zero, (One, Hold)) => true
+      (One, (Two, Hold)) => true
+      (Two, (Zero, Decrease)) => true
+      _ => false
+    }
+  } else {
+    match next {
+      (Zero, Increase) => true
+      _ => false
+    }
+  }
+}
+
+///|
+predicate six_hit_trace(
+  a : Streak, b : Streak, c : Streak,
+  d : Streak, e : Streak, f : Streak,
+  s1 : Step, s2 : Step, s3 : Step,
+  s4 : Step, s5 : Step, s6 : Step,
+) {
+  response_post(Zero, true, (a, s1)) &&
+  response_post(a, true, (b, s2)) && response_post(b, true, (c, s3)) &&
+  response_post(c, true, (d, s4)) && response_post(d, true, (e, s5)) &&
+  response_post(e, true, (f, s6))
+}
+
+///|
+predicate two_decreases(s1 : Step, s2 : Step, s3 : Step, s4 : Step, s5 : Step, s6 : Step, f : Streak) {
+  match (s1, s2, s3, s4, s5, s6, f) {
+    (Hold, Hold, Decrease, Hold, Hold, Decrease, Zero) => true
+    _ => false
+  }
+}
+
+///|
+lemma six_hits(
+  a : Streak, b : Streak, c : Streak,
+  d : Streak, e : Streak, f : Streak,
+  s1 : Step, s2 : Step, s3 : Step,
+  s4 : Step, s5 : Step, s6 : Step,
+) where {
+  proof_require: six_hit_trace(a, b, c, d, e, f, s1, s2, s3, s4, s5, s6),
+  proof_ensure: two_decreases(s1, s2, s3, s4, s5, s6, f),
+} {
+  ()
+}

@@ -26,3 +26,11 @@ moon explain --diagnostic 0025
 - `moon ide hover --loc 文件:行:列` 用 1 起始位置。重命名先预览 `moon ide rename 旧名 新名 --loc 文件:行`，核对测试与下游调用后才用 `--apply`。禁止用全局替换重写公共 API。`moon ide analyze` 统计当前模块的用法，不能推断外部无人使用。
 - 算法变更还要跑 `moon check --target all --deny-warn`、`moon test --target all --deny-warn`、`moon info --target all` 和 `moon coverage analyze`。RC2 稳定版 all 覆盖 native、js、wasm、wasm-gc。覆盖率不能代替独立参考。`moon test --update` 只用于已确认的快照变化，人工审阅差异。
 - `moon info` 生成的 `.mbti` 纳入版本控制，禁止手改。数值变更报告后端、容差和失败反例。需要一次性自动化时用 `moonx path/to/task.mbtx`，优先查 `moon ide doc '@process'`。参考 [官方技能](https://github.com/moonbitlang/skills) 和 [语言文档](https://docs.moonbitlang.com/)。
+
+## 证据与官方技能
+
+[文档目录](docs/README.md) → [组合式边界](docs/composition.md) → [可执行证明](docs/proof.md) → [验收顺序](docs/maintenance.md)。先选最小包。新算法不能要求训练用户、设备或宿主时钟。修改间距要重跑 Python 有理数对照，修改阶梯要检查 `.mbtp`、运行 `moonx validation/prove.mbtx`，确认不是零证明或过期报告。刺激变更需保留原始像素、误差、截面和实际查看过的图，审查人标出图上位置、异常与未验证条件。当前示例只输出数字。
+
+[官方技能库](https://github.com/moonbitlang/skills/tree/964304f806ba0892f2df26bfa41259e1e8116ce4/skills) 中，优先用 `moonbit-orientation` 核对版本，`moonbit-agent-guide` 写包与脚本，`moonbit-spec-test-development`、`moonbit-extract-spec-test` 明确规范和反例，`moonbit-proof` 编写契约，`moonbit-refactoring` 做符号重构。`moonbit-c-binding` 只用于单独评估原生绑定。技能缺失时使用上列原生命令与本仓测试。已安装的 RC2 不接受旧 JSON 清单模板。
+
+交付时附对应 SHA、改动前的失败输入、命令与真实输出、容差、未验证范围。独立复核者须能从文档重新得到结果。已发布接口的行为变化应更新变更记录，禁止自动删除旧基线或重写公开历史。
