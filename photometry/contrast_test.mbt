@@ -76,6 +76,50 @@ test "distinguish exact black, output underflow and tiny extrema" {
 }
 
 ///|
+// In units of u = 2^-1074, evaluate n*(1+C*g) with exact binary64
+// fractions as in validation/photometry.py. Compare against 1/2, ties to zero.
+test "half-step plus 2^-54 survives modulation" {
+  let u = 1L.reinterpret_as_double()
+  let b = @photometry.LinearLight::new(u)
+  assert_eq(b.modulate(contrast=0.49999999999999994, sample=-1.0).value, u)
+}
+
+///|
+test "half-step plus 2^-55 survives modulation" {
+  let u = 1L.reinterpret_as_double()
+  let b = @photometry.LinearLight::new(u)
+  assert_eq(b.modulate(contrast=0.6666666666666666, sample=-0.75).value, u)
+}
+
+///|
+test "half-step minus 365077790805/2^98 underflows" {
+  let b = @photometry.LinearLight::new(193L.reinterpret_as_double())
+  try
+    b.modulate(contrast=0.9987029831387808, sample=-0.9987046632124352)
+  catch {
+    Underflow => ()
+    _ => fail("expected underflow")
+  } noraise {
+    light => fail("accepted \{light.value} below half-step")
+  }
+}
+
+///|
+test "half-step ties round to even zero unless the level is exactly black" {
+  for n in [1L, 2L, 4503599627370496L] {
+    let b = @photometry.LinearLight::new(n.reinterpret_as_double())
+    assert_eq(b.modulate(contrast=1.0, sample=-1.0).value, 0.0)
+    let contrast = 1.0 - 0.5 / n.to_double()
+    try b.modulate(contrast~, sample=-1.0) catch {
+      Underflow => ()
+      _ => fail("expected underflow")
+    } noraise {
+      _ => fail("accepted half-step")
+    }
+  }
+}
+
+///|
 test "zero denominator and reversed linear extrema have distinct errors" {
   let black = @photometry.LinearLight::new(0.0)
   let white = @photometry.LinearLight::new(1.0)

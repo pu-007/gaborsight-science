@@ -1,7 +1,9 @@
 ///|
 /// Apply one signed sample g in [-1, 1] with nominal contrast C in [0, 1]
 /// to a linear background L0. Reject non-finite parameters, L0(1+Cg) > 1
-/// and positive levels that underflow to zero.
+/// and positive levels that round to zero. Underflow classification uses
+/// the exact binary64 inputs and one final round to nearest, ties to even.
+/// Other positive values can include intermediate rounding error.
 pub fn LinearLight::modulate(
   self : LinearLight,
   contrast~ : Double,
@@ -14,8 +16,20 @@ pub fn LinearLight::modulate(
     raise InvalidSample
   }
   let b = self.value
+  if b == 0 || (contrast == 1 && sample == -1) {
+    return LinearLight::new(0.0)
+  }
   if b > 0.5 && contrast > 0 && sample > 0 && exceeds_white(b, contrast, sample) {
     raise OutOfRange
+  }
+  // The smallest positive factor is 2^-53. Only backgrounds up to the
+  // smallest normal (2^-1022) can reach half a subnormal step.
+  let min_normal = (1L << 52).reinterpret_as_double()
+  if b <= min_normal &&
+    contrast >= 0.5 &&
+    sample <= -0.5 &&
+    rounds_to_black(b, contrast, -sample) {
+    raise Underflow
   }
   // Avoid cancellation near a dark trough.
   let factor = if sample < -0.5 && contrast > 0.5 {
@@ -24,8 +38,20 @@ pub fn LinearLight::modulate(
     1.0 + contrast * sample
   }
   let light = b * factor
-  guard light != 0 || b == 0 || factor == 0 else { raise Underflow }
-  LinearLight::new(light)
+  // A factor rounded to a tie can erase a result just above the midpoint.
+  LinearLight::new(if light == 0 { 1L.reinterpret_as_double() } else { light })
+}
+
+///|
+// For b = n * 2^-1074 up to and including the first normal, the bit
+// pattern is n. With c and |g| in [1/2, 1], write c*|g| = m / 2^k.
+// Compare n*(1-c*|g|) <= 1/2 exactly. True zero was handled separately.
+fn rounds_to_black(b : Double, c : Double, magnitude : Double) -> Bool {
+  let n = BigInt::from_int64(b.reinterpret_as_int64())
+  let (cm, ce) = decompose(c)
+  let (gm, ge) = decompose(magnitude)
+  let k = -ce - ge
+  n * ((1N << k) - cm * gm) <= 1N << (k - 1)
 }
 
 ///|
@@ -50,8 +76,8 @@ fn exceeds_white(b : Double, c : Double, g : Double) -> Bool {
 }
 
 ///|
-// x = significand * 2^exponent. All four operands in the close case are
-// positive normal doubles since room >= 2^-53 and b, C, g <= 1.
+// x = significand * 2^exponent for positive normal doubles. At the white
+// boundary all operands are normal since room >= 2^-53 and b, C, g <= 1.
 fn decompose(x : Double) -> (BigInt, Int32) {
   let bits = x.reinterpret_as_int64()
   let hidden = 1L << 52

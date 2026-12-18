@@ -13,6 +13,7 @@ from fractions import Fraction as F
 from itertools import zip_longest
 
 getcontext().prec = 80
+U = F(1, 1 << 1074)
 
 
 def transfer(op, x):
@@ -36,7 +37,13 @@ def cases():
 
     for b, c, g in modulation_inputs():
         result = F(b) + F(b) * F(c) * F(g)
-        yield "modulate", (b, c, g), result if result <= 1 else None
+        if result > 1:
+            expected = "rejected"
+        elif 0 < result <= U / 2:
+            expected = "underflow"
+        else:
+            expected = result
+        yield "modulate", (b, c, g), expected
 
     for high in range(1, 17):
         for low in range(high + 1):
@@ -54,6 +61,19 @@ def modulation_inputs():
         yield 0.75, below, g
         yield 0.75, math.nextafter(below, 1), g
     yield 1, 1e-300, 1e-300
+    # Each power of two n gives an exactly representable tie with zero.
+    # Move either input by one binary64 step, including true black at n=2^52.
+    for k in [0, 1, 10, 32, 52]:
+        n = 2**k
+        b = float(n * U)
+        tie = float(1 - F(1, 2 * n))
+        for x in [math.nextafter(tie, 0), tie, math.nextafter(tie, 1)]:
+            yield b, x, -1
+            yield b, 1, -x
+    yield float(U), 0.6666666666666666, -0.75
+    yield float(193 * U), 0.9987029831387808, -0.9987046632124352
+    yield float(193 * U), 1, -1
+    yield float((2**52 + 1) * U), math.nextafter(1, 0), -1
 
 
 def parse_float(field, row):
@@ -75,15 +95,22 @@ def check(lines):
                 or tuple(parse_float(x, number) for x in fields[1:-1]) != inputs):
             sys.exit(f"row {number}: expected {label}, got {line.strip()}")
         value = fields[-1]
-        key = op if expected is not None else "out-of-range"
+        key = expected if isinstance(expected, str) else op
         counts[key] = counts.get(key, 0) + 1
-        if expected is None:
-            if value != "rejected":
-                sys.exit(f"{label}: expected rejection, got {value}")
+        if isinstance(expected, str):
+            if value != expected:
+                sys.exit(f"{label}: expected {expected}, got {value}")
             continue
+        if value in ("underflow", "rejected"):
+            sys.exit(f"{label}: expected {float(expected)}, got {value}")
         actual = parse_float(value, number)
         if not 0 <= actual <= 1:
             sys.exit(f"{label}: invalid output {value}")
+        if op == "modulate" and 0 < expected <= U:
+            if F(actual) != U:
+                sys.exit(f"{label}: expected the smallest positive double, got {value}")
+        if expected > 0 and actual == 0:
+            sys.exit(f"{label}: positive output became black")
         limit = D("1e-15") if isinstance(expected, D) else D("3e-16")
         if expected in (0, 1):
             limit = D(0)
