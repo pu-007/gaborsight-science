@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science/tumbling_e"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror MaskError {
+  InvalidScale(Int32)
+  OutOfBounds(row~ : Int32, column~ : Int32)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Opening {
+  Right
+  Down
+  Left
+  Up
+}
+pub fn Opening::clockwise(Self) -> Self
+pub fn Opening::foreground(Self, row~ : Int32, column~ : Int32, pixels_per_cell? : Int32) -> Bool raise MaskError
+
+// Type aliases
+
+// Traits
