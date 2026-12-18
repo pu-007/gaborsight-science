@@ -8,10 +8,10 @@ import {
 
 ///| Use a fresh destination. A skipped package must not reuse yesterday's proof.
 fn main {
-  ignore(@process.run("z3", ["--version"]))
-  let dir = @process.run("mktemp", ["-d"], stdout=Collect).stdout_text().trim().to_owned()
+  ignore(@process.run("z3", ["--version"], accepted_exit_code=code => code == 0))
+  let dir = @process.run("mktemp", ["-d"], stdout=Collect, accepted_exit_code=code => code == 0).stdout_text().trim().to_owned()
   defer @fs.remove(dir, recursive=true)
-  ignore(@process.run("moon", ["prove", "--deny-warn", "--target-dir", dir]))
+  ignore(@process.run("moon", ["prove", "--deny-warn", "--target-dir", dir], accepted_exit_code=code => code == 0))
   let report = @json.parse(@fs.read_text("\{dir}/verif/staircase/staircase.proof.json"))
   guard report is { "result": "success", "summary": { "valid": Number(n, ..), .. }, "failures": [], .. } && n >= 2 else {
     fail("Missing or failed staircase proof goals")
