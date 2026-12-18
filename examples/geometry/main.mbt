@@ -22,6 +22,23 @@ fn desktop(width_px : Int32, height_px : Int32) -> @screen.Display raise {
 }
 
 ///|
+fn show_sampling(
+  d : @screen.Display,
+  a : Double,
+  b : Double,
+  frequency_cpd : Double,
+) -> Unit raise {
+  let label = "\{a} \{b} px \{frequency_cpd} cpd"
+  try d.check_sampling(min_px=a, max_px=b, frequency_cpd~) catch {
+    @screen.Undersampled(pixels_per_cycle~) =>
+      println("reject \{label} = \{pixels_per_cycle} px/cycle")
+    err => raise err
+  } noraise {
+    period => println("pass \{label} = \{period} px/cycle")
+  }
+}
+
+///|
 fn main {
   ignore(desktop(1920, 1080))
   let d = desktop(3840, 2160)
@@ -53,12 +70,18 @@ fn main {
       (-1920.0, -1500.0),
       (-1800.0, 1600.0),
     ] {
-    try d.check_sampling(min_px=a, max_px=b, frequency_cpd=45) catch {
-      @screen.Undersampled(pixels_per_cycle~) =>
-        println("reject \{a} \{b} px 45 cpd = \{pixels_per_cycle} px/cycle")
-      err => raise err
-    } noraise {
-      period => println("pass \{a} \{b} px 45 cpd = \{period} px/cycle")
+    show_sampling(d, a, b, 45)
+  }
+  // Report the immediate neighbours of two off-axis rejection thresholds.
+  for (scale, x) in [(5100.0, 1805.0), (500.0, 1096.0)] {
+    let probe = @screen.Display::new(
+      reference_mm=1,
+      reference_px=1,
+      distance_mm=scale,
+    )
+    let bits = probe.nyquist_cpd(min_px=x, max_px=x + 1).reinterpret_as_int64()
+    for delta in [-1L, 0L, 1L] {
+      show_sampling(probe, x, x + 1, (bits + delta).reinterpret_as_double())
     }
   }
 }

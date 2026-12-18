@@ -77,7 +77,11 @@ fn ray_deg(ratio : Double) -> Double raise GeometryError {
 
 ///|
 fn ray_ratio(deg : Double) -> Double raise GeometryError {
-  if deg <= 45 {
+  // tan(45°) is exactly one. Rounding pi/4 before tan can hide a
+  // subsequent overflow, e.g. twice a scale of 2^1023 for a 90° width.
+  if deg == 45 {
+    1.0
+  } else if deg < 45 {
     @math.tan(normal(deg * (@math.PI / 180)))
   } else {
     1.0 / @math.tan((90.0 - deg) * (@math.PI / 180))

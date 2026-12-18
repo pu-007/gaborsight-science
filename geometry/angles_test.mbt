@@ -92,3 +92,54 @@ test "distance is not a host policy and doubling a large scale is unnecessary" {
     relative(d.width_px(width_deg=53.130102354156), distance)
   }
 }
+
+///|
+fn unit_density(
+  scale : Double,
+) -> @geometry.Display raise @geometry.GeometryError {
+  @geometry.Display::new(reference_mm=1, reference_px=1, distance_mm=scale)
+}
+
+///|
+test "I-07 exact 90 degree width overflows at 2^1023 px" {
+  let boundary = 0x7fe0000000000000L
+  for bits in [boundary, boundary + 1] {
+    let d = unit_density(bits.reinterpret_as_double())
+    try d.width_px(width_deg=90) catch {
+      @geometry.Unrepresentable => ()
+      err => raise err
+    } noraise {
+      width => fail("expected Unrepresentable, got \{width} px")
+    }
+  }
+}
+
+///|
+test "I-07 exact 45 degree rays and last finite 90 degree width" {
+  let boundary = 0x7fe0000000000000L
+  let prior = unit_density((boundary - 1).reinterpret_as_double())
+  assert_eq(prior.width_px(width_deg=90), @double.max_value)
+  assert_eq(prior.width_deg(width_px=@double.max_value), 90.0)
+  for
+    scale in [
+      2.2250738585072014e-308,
+      5000.0,
+      (boundary - 1).reinterpret_as_double(),
+      boundary.reinterpret_as_double(),
+      (boundary + 1).reinterpret_as_double(),
+      @double.max_value,
+    ] {
+    let d = unit_density(scale)
+    for sign in [-1.0, 1.0] {
+      assert_eq(d.offset_px(position_deg=sign * 45), sign * scale)
+      assert_eq(d.position_deg(offset_px=sign * scale), sign * 45)
+    }
+  }
+  let d = unit_density(boundary.reinterpret_as_double())
+  let angle = 90.0.reinterpret_as_int64()
+  assert_true(
+    d.width_px(width_deg=(angle - 1).reinterpret_as_double()) <
+    @double.max_value,
+  )
+  range_error(() => d.width_px(width_deg=(angle + 1).reinterpret_as_double()))
+}

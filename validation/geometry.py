@@ -1,6 +1,6 @@
 """Independent decimal reference for examples/geometry. Python 3.10+, no packages."""
 from decimal import Decimal as D, getcontext
-from math import factorial
+from math import factorial, inf, nextafter
 import sys
 
 getcontext().prec = 80
@@ -53,9 +53,22 @@ def cases():
         period = 1 / (45 * slope)
         decision = 'pass' if period > 2 else 'reject'
         yield f'{decision} {a} {b} px 45 cpd', 'px/cycle', period
+    # Independent bracketing of two accumulated-rounding counterexamples.
+    # Labels include the exact binary64 test frequency in round-trip form.
+    for scale, x in ((5100, 1805), (500, 1096)):
+        limit = PI * (scale**2 + x**2) / (360 * scale)
+        cutoff = float(limit)
+        if D(cutoff) < limit:
+            cutoff = nextafter(cutoff, inf)
+        for f in (nextafter(cutoff, 0), cutoff, nextafter(cutoff, inf)):
+            decision = 'pass' if D(f) < limit else 'reject'
+            label = f'{decision} {x} {x+1} px {f} cpd'
+            yield label, 'px/cycle', 2 * limit / D(f)
 
 
 def verify(rows):
+    if int(PI * 2**160) != 4591442807048218921384805199743311128454155024418:
+        raise ValueError('unexpected lower bound for pi')
     limits = {'deg': D('1e-10'), 'px': D('1e-12'), 'px/cycle': D('1e-9')}
     errors = {unit: [] for unit in limits}
     for row, (label, unit, reference) in zip(rows, cases(), strict=True):
@@ -69,6 +82,8 @@ def verify(rows):
             error /= abs(reference)
         if error > limits[unit] or (not reference and actual):
             raise ValueError(f'{row}, reference {reference}, error {error}')
+        if unit == 'px/cycle' and (actual > 2) != (reference > 2):
+            raise ValueError(f'wrong side of Nyquist: {row}')
         errors[unit].append((error, label))
     for unit, group in errors.items():
         error, label = max(group)

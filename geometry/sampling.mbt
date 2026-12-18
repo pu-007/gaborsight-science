@@ -1,7 +1,36 @@
 ///|
-/// Lowest local Nyquist limit (cpd) on a closed, ordered buffer-px interval.
+/// Decompose a nonnegative normal binary64 into an integer significand
+/// and biased exponent. Zero can share any exponent with a zero significand.
+fn parts(value : Double) -> (BigInt, Int32) {
+  if value == 0 {
+    return (0N, 2047)
+  }
+  let bits = value.reinterpret_as_int64()
+  let significand = (bits & 0xfffffffffffffL) | 0x10000000000000L
+  (BigInt::from_int64(significand), (bits >> 52).to_int())
+}
+
+///|
+/// Compare 360 f S with pi (S² + x²) in common binary units. The integer
+/// below is floor(pi * 2^160), independently checked in validation/geometry.py.
+/// A strict pass against this lower bound implies a strict analytic pass.
+fn below_nyquist(scale : Double, x : Double, frequency : Double) -> Bool {
+  let (ms, es) = parts(scale)
+  let (mx, ex) = parts(x.abs())
+  let (mf, ef) = parts(frequency)
+  let base = es.min(ex).min(ef)
+  let s = ms << (es - base)
+  let p = mx << (ex - base)
+  let f = mf << (ef - base)
+  let pi_floor = 4591442807048218921384805199743311128454155024418N
+  (f * s * 360) << 160 < pi_floor * (s * s + p * p)
+}
+
+///|
+/// Local Nyquist rejection threshold (cpd) on a closed, ordered buffer-px interval.
 /// Both ends must be valid signed positions on one axis. Uses the angular
-/// derivative at the point nearest zero. Rejects non-normal limits.
+/// derivative at the point nearest zero. Rejects non-normal limits. Adjusts
+/// downward only if the preceding normal frequency cannot be certified safe.
 pub fn Display::nyquist_cpd(
   self : Display,
   min_px~ : Double,
@@ -18,11 +47,23 @@ pub fn Display::nyquist_cpd(
     0.0
   }
   let ratio = nearest / self.scale_px
-  normal(normal(self.scale_px * (@math.PI / 180)) * (1.0 + ratio * ratio) / 2)
+  let mut threshold = normal(
+    normal(self.scale_px * (@math.PI / 180)) * (1.0 + ratio * ratio) / 2,
+  )
+  // check_sampling accepts only normal f < threshold. It suffices to
+  // certify the greatest such f, retaining the original threshold if safe.
+  while threshold > 2.2250738585072014e-308 {
+    let previous = (threshold.reinterpret_as_int64() - 1).reinterpret_as_double()
+    if below_nyquist(self.scale_px, nearest, previous) {
+      break
+    }
+    threshold = previous
+  }
+  threshold
 }
 
 ///|
-/// Minimum local buffer pixels per cycle on the same interval as nyquist_cpd.
+/// Buffer pixels per cycle from twice the returned threshold divided by cpd.
 /// Requires positive finite cpd. At or above Nyquist raises Undersampled with
 /// the available pixels per cycle. Unrepresentable takes priority on range loss.
 pub fn Display::check_sampling(

@@ -96,3 +96,58 @@ test "invalid image or rectangle" {
   invalid(() => frame(0, 0, @double.infinity, 1))
   invalid(() => frame(0, 0, 1, @double.not_a_number))
 }
+
+///|
+test "Nyquist predecessor must not cross the analytic boundary" {
+  let d = unit_density(5100)
+  // Decimal reference: pi*(5100^2+1805^2)/(360*5100) = 50.080725667256213642786...
+  let first_unsafe = 50.08072566725622
+  let bits = first_unsafe.reinterpret_as_int64()
+  for (a, b) in [(1805.0, 1806.0), (-1806.0, -1805.0)] {
+    try d.check_sampling(min_px=a, max_px=b, frequency_cpd=first_unsafe) catch {
+      @geometry.Undersampled(pixels_per_cycle~) =>
+        assert_eq(pixels_per_cycle, 2.0)
+      err => raise err
+    } noraise {
+      period =>
+        fail(
+          "accepted \{first_unsafe} cpd, limit \{d.nyquist_cpd(min_px=a,max_px=b)}, period \{period}",
+        )
+    }
+    assert_eq(d.nyquist_cpd(min_px=a, max_px=b), first_unsafe)
+    assert_true(
+      d.check_sampling(
+        min_px=a,
+        max_px=b,
+        frequency_cpd=(bits - 1).reinterpret_as_double(),
+      ) >
+      2,
+    )
+    assert_true(
+      rejected_period(d, a, b, (bits + 1).reinterpret_as_double()) < 2,
+    )
+  }
+}
+
+///|
+test "Nyquist can require two predecessor steps or none" {
+  let d = unit_density(500)
+  // The analytic limit 25.328497357622029913... lies two steps below
+  // the original candidate 25.328497357622037 (see validation/geometry.py).
+  let limit = d.nyquist_cpd(min_px=1096, max_px=1097)
+  assert_eq(limit, 25.32849735762203)
+  assert_eq(rejected_period(d, 1096, 1097, limit), 2.0)
+  assert_true(
+    d.check_sampling(min_px=1096, max_px=1097, frequency_cpd=25.328497357622027) >
+    2,
+  )
+  // The original centre and off-axis thresholds were already safe.
+  let ordinary = display()
+  assert_eq(ordinary.nyquist_cpd(min_px=0, max_px=0), 43.63323129985824)
+  assert_eq(ordinary.nyquist_cpd(min_px=1500, max_px=1500), 47.56022211684548)
+  // At the smallest normal threshold no admissible positive predecessor exists.
+  let tiny = unit_density(2.549746823947039e-306)
+  let smallest = 2.2250738585072014e-308
+  assert_eq(tiny.nyquist_cpd(min_px=0, max_px=0), smallest)
+  assert_eq(rejected_period(tiny, 0, 0, smallest), 2.0)
+}
