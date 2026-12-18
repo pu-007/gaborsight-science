@@ -1,0 +1,5 @@
+import {
+  "pu-007/gaborsight-science/tumbling_e" @optotype,
+}
+
+pkgtype(kind: "executable")
