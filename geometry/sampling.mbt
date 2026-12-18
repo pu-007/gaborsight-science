@@ -1,18 +1,6 @@
 ///|
-/// Decompose a nonnegative normal binary64 into an integer significand
-/// and biased exponent. Zero can share any exponent with a zero significand.
-fn parts(value : Double) -> (BigInt, Int32) {
-  if value == 0 {
-    return (0N, 2047)
-  }
-  let bits = value.reinterpret_as_int64()
-  let significand = (bits & 0xfffffffffffffL) | 0x10000000000000L
-  (BigInt::from_int64(significand), (bits >> 52).to_int())
-}
-
-///|
-/// Compare 360 f S with pi (S² + x²) in common binary units. The integer
-/// below is floor(pi * 2^160), independently checked in validation/geometry.py.
+/// Compare 360 f S with pi (S² + x²) in common binary units. The constant
+/// `pi_floor` is floor(pi * 2^160), independently checked in validation/geometry.py.
 /// A strict pass against this lower bound implies a strict analytic pass.
 fn below_nyquist(scale : Double, x : Double, frequency : Double) -> Bool {
   let (ms, es) = parts(scale)
@@ -22,7 +10,6 @@ fn below_nyquist(scale : Double, x : Double, frequency : Double) -> Bool {
   let s = ms << (es - base)
   let p = mx << (ex - base)
   let f = mf << (ef - base)
-  let pi_floor = 4591442807048218921384805199743311128454155024418N
   (f * s * 360) << 160 < pi_floor * (s * s + p * p)
 }
 

@@ -23,12 +23,12 @@ def ray(x, scale=S):
     return atan(D(x) / scale) * 180 / PI
 
 
-def offset(angle):
+def offset(angle, scale=S):
     # Use the complementary angle and separate sine/cosine series.
     t = (90 - abs(angle)) * PI / 180
     sine = sum((-1)**k * t**(2*k+1) / factorial(2*k+1) for k in range(40))
     cosine = sum((-1)**k * t**(2*k) / factorial(2*k) for k in range(40))
-    return (S * cosine / sine).copy_sign(angle)
+    return (scale * cosine / sine).copy_sign(angle)
 
 
 def cases():

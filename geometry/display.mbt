@@ -76,16 +76,29 @@ fn ray_deg(ratio : Double) -> Double raise GeometryError {
 }
 
 ///|
-fn ray_ratio(deg : Double) -> Double raise GeometryError {
+fn inverse_px(
+  scale : Double,
+  deg : Double,
+  full_width~ : Bool,
+) -> Double raise GeometryError {
+  let factor = if full_width { 2.0 } else { 1.0 }
   // tan(45°) is exactly one. Rounding pi/4 before tan can hide a
   // subsequent overflow, e.g. twice a scale of 2^1023 for a 90° width.
   if deg == 45 {
-    1.0
-  } else if deg < 45 {
-    @math.tan(normal(deg * (@math.PI / 180)))
-  } else {
-    1.0 / @math.tan((90.0 - deg) * (@math.PI / 180))
+    return normal(scale * factor)
   }
+  let reciprocal = deg > 45
+  let reduced = if reciprocal { 90.0 - deg } else { deg }
+  let radians = reduced * (@math.PI / 180)
+  let tangent = @math.tan(radians)
+  let ratio = if reciprocal { 1.0 / tangent } else { tangent }
+  let estimate = scale * (ratio * factor)
+  // Re-evaluate the entire first and last normal binades and any apparent
+  // range failure. These cutoffs select precision, never acceptance.
+  if radians < 0x1.0p-1021 || estimate < 0x1.0p-1021 || estimate >= 0x1.0p1023 {
+    return precise_inverse(scale, reduced, reciprocal~, full_width~)
+  }
+  normal(estimate)
 }
 
 ///|
@@ -117,7 +130,7 @@ pub fn Display::width_px(
   if width_deg == 0 {
     return 0.0
   }
-  normal(self.scale_px * (ray_ratio(width_deg / 2) * 2))
+  inverse_px(self.scale_px, width_deg / 2, full_width=true)
 }
 
 ///|
@@ -151,7 +164,7 @@ pub fn Display::offset_px(
   if position_deg == 0 {
     return 0.0
   }
-  let offset = normal(self.scale_px * ray_ratio(position_deg.abs()))
+  let offset = inverse_px(self.scale_px, position_deg.abs(), full_width=false)
   if position_deg < 0 {
     -offset
   } else {
