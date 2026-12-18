@@ -1,0 +1,6 @@
+import {
+  "pu-007/gaborsight-science/gabor" @stimulus,
+  "pu-007/gaborsight-science/photometry",
+}
+
+pkgtype(kind: "executable")

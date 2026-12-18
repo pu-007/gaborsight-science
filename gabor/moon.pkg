@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/math",
+  "pu-007/gaborsight-science/photometry",
+}
+
+import {
+  "moonbitlang/core/double",
+} for "test"
