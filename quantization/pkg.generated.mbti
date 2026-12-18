@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science/quantization"
+
+import {
+  "pu-007/gaborsight-science/photometry",
+}
+
+// Values
+pub fn gray8(@photometry.Srgb, mode~ : Mode) -> Byte raise QuantizationError
+
+// Errors
+pub(all) suberror QuantizationError {
+  NegativePixel(x~ : Int32, y~ : Int32)
+}
+
+// Types and methods
+pub(all) enum Mode {
+  Nearest
+  Bayer4(x~ : Int32, y~ : Int32)
+}
+
+// Type aliases
+
+// Traits
