@@ -6,3 +6,23 @@
 - 同一数字不能隐式兼作 λ、σ、度和像素。用检查过的构造或转换，拒绝非有限值、非法范围和静默剪裁。定义变更同时更新科学文档、实例和回归。
 - 算法不读取环境时钟、全局随机数和平台存储。无效事件要能审计。数值夹具注明来源、独立推导和容差。旧实现只供比对。不要提交真实参与者记录或未授权资产。
 - 运行 `moon fmt`、`moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test --deny-warn`、`moon test --target js --deny-warn`、`moon run examples/spacing`、`moon info`。逐项审阅接口差异，补充破坏性变更说明。发布另行核对包名、版本、许可证、内容和 `moon publish --dry-run`。
+
+## MoonBit 原生开发路径
+
+基线 `moon 0.1.20261207` / `moonc v1.0.0-rc2`。在本仓根运行 `moon version --all`、`moon tree`，再读 `moon.mod`、目标 `moon.pkg` 和最近的 `pkg.generated.mbti`。当前零外部依赖。怀疑 API 变更时先询问编译器。
+
+```sh
+moon ide outline staircase
+moon ide doc 'Double::is_finite' --no-registry
+moon ide peek-def 'Spacing::degrees' --json
+moon ide find-references 'Spacing::degrees' --json
+moon ide analyze
+moon test staircase --filter '*miss*' --deny-warn
+moon explain --diagnostic 0025
+```
+
+- 先写能失败的科学算例，再改实现。`*_test.mbt` 从包外调用公开符号，`*_wbtest.mbt` 仅用于私有细节。根包名带连字符，本包黑盒测试在 `moon.pkg` 的 `for "test"` 显式使用别名 `@science`。交互文档示例写在 `///` 的 `mbt check` 代码块或包内 `.mbt.md`，随普通测试运行。
+- 同包文件共享命名空间。函数和变量用小写蛇形名，方法写成 `Type::method`。用枚举表达互斥状态和单位。`pub(all)` 会向调用方开放构造，仅在允许外部构造时使用。需保证不变量的类型通过受检构造函数创建。`raise` 保留错误原因，`Option` 表示合理缺失。
+- `moon ide hover --loc 文件:行:列` 用 1 起始位置。重命名先预览 `moon ide rename 旧名 新名 --loc 文件:行`，核对测试与下游调用后才用 `--apply`。禁止用全局替换重写公共 API。`moon ide analyze` 统计当前模块的用法，不能推断外部无人使用。
+- 算法变更还要跑 `moon check --target all --deny-warn`、`moon test --target all --deny-warn`、`moon info --target all` 和 `moon coverage analyze`。RC2 稳定版 all 覆盖 native、js、wasm、wasm-gc。覆盖率不能代替独立参考。`moon test --update` 只用于已确认的快照变化，人工审阅差异。
+- `moon info` 生成的 `.mbti` 纳入版本控制，禁止手改。数值变更报告后端、容差和失败反例。需要一次性自动化时用 `moonx path/to/task.mbtx`，优先查 `moon ide doc '@process'`。参考 [官方技能](https://github.com/moonbitlang/skills) 和 [语言文档](https://docs.moonbitlang.com/)。

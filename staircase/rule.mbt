@@ -19,6 +19,12 @@ pub(all) enum Streak {
 ///|
 /// Consume one valid response. Reset the streak after either step.
 /// The caller owns step sizes, bounds, reversal tracking and stopping rules.
+///
+/// ```mbt check
+/// test {
+///   assert_eq(@staircase.Two.respond(correct=true), (Zero, Decrease))
+/// }
+/// ```
 pub fn Streak::respond(self : Streak, correct~ : Bool) -> (Streak, Step) {
   if !correct {
     return (Zero, Increase)

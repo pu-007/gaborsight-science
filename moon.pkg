@@ -1,3 +1,4 @@
 import {
+  "moonbitlang/core/double",
   "pu-007/gaborsight-science" @science,
 } for "test"
