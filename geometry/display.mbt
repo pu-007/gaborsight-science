@@ -113,7 +113,17 @@ pub fn Display::width_deg(
   if width_px == 0 {
     return 0.0
   }
-  ray_deg(width_px / self.scale_px / 2) * 2
+  // Scale one operand exactly so P/(2S) is rounded only once. Halving
+  // the quotient instead can promote a subnormal ratio to normal.
+  let ratio = if self.scale_px < 0x1.0p1023 {
+    width_px / (2.0 * self.scale_px)
+  } else {
+    // Doubling S would overflow. If P/2 is below the normal range,
+    // its ratio to this large S is necessarily below it as well.
+    guard width_px >= 0x1.0p-1021 else { raise Unrepresentable }
+    width_px / 2 / self.scale_px
+  }
+  ray_deg(ratio) * 2
 }
 
 ///|

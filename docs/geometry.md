@@ -12,6 +12,10 @@
 
 ## 浮点边界与反例
 
+**全宽正算只对半宽比值舍入一次。** 记最小正规数为 `m=2⁻¹⁰²²`，次正规数的间隔为 `u=2⁻¹⁰⁷⁴`。在 `e6e3291` 上，S=1.5、P=`0x1.7ffffffffffffp-1021` 时，`P/(2S)` 恰为 `m−2u/3`，应舍入为最大次正规数，报 `Unrepresentable`。原式先算 `P/S` 得 `2m−u`，再减半遇到中点，取偶得到 m，误返 2.549746823947039e−306°。S 为 1.75、1.875 时，`2Sm` 的前驱也会误判。若精确比值恰为 `m−u/2`，则应取偶到 m 并通过。[黑盒回归](../geometry/half_test.mbt) 覆盖这两类边界和两侧邻值。
+
+当 `S < 2¹⁰²³` 时，`2S` 可精确表示，直接用 P 除以它。这样即使 P 的最低位在减半时会丢失，也能保留原宽度。当 `S ≥ 2¹⁰²³` 时，改用精确的 `P/2` 除以 S。此时若 `P < 2⁻¹⁰²¹`，半宽比值必小于 `2⁻²⁰⁴⁵`，直接报 `Unrepresentable`。两条路径都避免了中间量的二次舍入与溢出。只要半宽本身可精确表示为正规数，结果应和同尺度下两倍单侧角一致，非法比值也应同样拒绝。
+
 90° 全宽和 ±45° 单侧逆算使用精确的 `tan(45°)=1`。在 `3a38774` 上先把 π/4 舍入再取正切，S=2¹⁰²³ px 时全宽误返最大有限值。正确结果 2¹⁰²⁴ 超出范围，必须报 `Unrepresentable`。前一可表示尺度的两倍恰为最大有限值，后一尺度仍溢出。三处的 ±45° 单侧坐标分别精确为 ±S。[黑盒回归](../geometry/angles_test.mbt) 同时核对相邻角度。
 
 `09172cc` 的一般逆算仍先把三角比舍入成 binary64，再乘尺度。下列六个合成反例在四端都曾给出相反分类。`reference_mm=reference_px=1`，视距数值即 S。[回归](../geometry/limits_test.mbt) 另查前后相邻尺度、单侧符号和极小弧度。
@@ -54,13 +58,17 @@ for backend in native js wasm wasm-gc; do
   echo "$backend"
   moon run examples/geometry --target "$backend" | python3 validation/geometry.py
 done
-(
-  fixture=$(mktemp geometry/decimal_XXXXXXXX_test.mbt)
-  trap 'mv "$fixture" _build/' EXIT
-  python3 -B validation/limits.py > "$fixture"
-  moon test "$fixture" --target all --deny-warn
-)
+for reference in half limits; do
+  (
+    fixture=$(mktemp "geometry/${reference}_XXXXXXXX_test.mbt")
+    trap 'mv "$fixture" _build/' EXIT
+    python3 -B "validation/$reference.py" > "$fixture"
+    moon test "$fixture" --target all --deny-warn
+  )
+done
 ```
+
+[正算有理数参考](../validation/half.py) 用 `Fraction` 精确表示输入与 `P/(2S)`，按 `m−u/2` 的闭边界独立判定能否舍入到正规数。对合法比值，测试用一次舍入后的参考比值在单位尺度上调用单侧角接口，核对全宽角。该项隔离比值计算，反正切本身另由十进制参考验证。四端各 2,250 个合成样本中，1,359 个通过、891 个拒绝，含 6 个恰半格和 161 个无法精确减半的宽度。另有 1,927 个样本可直接与同尺度的单侧坐标比较。分类不使用容差。
 
 [边界参考](../validation/limits.py) 用 80 位十进制余角级数与上述两个舍入中点反求临界尺度，取其最近 binary64 值和两侧邻值。全宽角取 1° 至 179° 各整数、90° 两侧邻值、180° 前驱和 0.000001°，另测对应的单侧半角。仅对临界尺度及样本都为有限正规数的情况生成测试。四端各 1,097 项中，539 个正规值逐值相等，558 个错误均为 `Unrepresentable`。临时黑盒测试按每组最多 32 项运行，完成后移至 `_build`，不改动已提交的回归。
 
