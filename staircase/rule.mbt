@@ -25,13 +25,19 @@ pub(all) enum Streak {
 ///   assert_eq(@staircase.Two.respond(correct=true), (Zero, Decrease))
 /// }
 /// ```
-pub fn Streak::respond(self : Streak, correct~ : Bool) -> (Streak, Step) {
-  if !correct {
-    return (Zero, Increase)
-  }
-  match self {
-    Zero => (One, Hold)
-    One => (Two, Hold)
-    Two => (Zero, Decrease)
+pub fn Streak::respond(
+  self : Streak,
+  correct~ : Bool,
+) -> (Streak, Step) where {
+  proof_ensure: result => response_post(self, correct, result),
+} {
+  if correct {
+    match self {
+      Zero => (One, Hold)
+      One => (Two, Hold)
+      Two => (Zero, Decrease)
+    }
+  } else {
+    (Zero, Increase)
   }
 }

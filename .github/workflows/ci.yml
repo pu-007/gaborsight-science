@@ -16,3 +16,13 @@ jobs:
       - run: moon test --target all --deny-warn
       - run: moon run examples/spacing
       - run: moon info --target all && git diff --exit-code -- '*.mbti'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install z3-solver==4.15.4.0
+      - run: moonx validation/prove.mbtx
+      - run: moon run examples/spacing | python validation/spacing.py
+        shell: bash
+      - run: moon run examples/spacing --target js | python validation/spacing.py
+        shell: bash
+      - run: moon package --list
