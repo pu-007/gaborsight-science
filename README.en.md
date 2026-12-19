@@ -6,7 +6,7 @@ GaborSight Science is a pure MoonBit toolkit for visual psychophysics. Convert s
 
 ## Why does a 0° Gabor have vertical stripes?
 
-`direction_deg` sets the direction of the spatial frequency vector. Light and dark bands alternate as you move in that direction. The stripes run perpendicular to it. Join the two bright peaks in each lower panel to see the frequency axis of the patch above.
+`direction_deg` sets the direction of the spatial frequency vector. Light and dark bands alternate as you move in that direction. The stripes run perpendicular to it. Joining the two bright peaks in each lower panel estimates the frequency axis of the patch above. The peak bins on a finite grid cannot give the exact angle.
 
 ![Gabor stripes run vertically, diagonally down to the right and horizontally. The corresponding spectral peaks align left to right, lower left to upper right and bottom to top.](docs/images/gabor.webp)
 
@@ -22,7 +22,7 @@ On the left, relative linear light is `0.7` at the centre. Move a quarter cycle 
 
 The [mask](tumbling_e/README.md) uses zero-based rows and columns from the top left. For `Right`, `foreground(row=1, column=0)` returns `true`. At the right edge of the same row, column index 4 returns `false`.
 
-Both figures use synthetic samples. The [reproduction guide](docs/gallery.md) explains sampling, enlargement and colour mapping. Web page dimensions and grey levels cannot establish visual angle, physical luminance or presentation timing.
+Both figures use synthetic samples. The [original Gabor script](validation/gabor.py) multiplies linear light by 255 and rounds, so the `0.5` background appears as grey level 128. Encoding the same background as sRGB before nearest quantisation gives 188. See the [reproduction guide](docs/gallery.md). Web page dimensions and grey levels cannot establish visual angle, physical luminance or presentation timing.
 
 ## Run from source
 
@@ -48,11 +48,12 @@ The root package `pu-007/gaborsight-science` provides [Spacing::degrees](spacing
 
 - [geometry](docs/geometry.md) checks axial carrier sampling using a known width, buffer pixels and viewing distance. It assumes a flat screen with square pixels viewed head-on at its centre.
 - [photometry](photometry/README.mbt.md) provides single-channel sRGB transfer functions, linear light modulation and Michelson contrast.
+- [quantization](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) provides `gray8` to convert a single `Srgb` channel to 8-bit greyscale. Choose `Nearest` for rounding to the nearest level or `Bayer4` for 4×4 ordered dithering anchored at the top left of the full buffer.
 - [gabor](gabor/pkg.generated.mbti) provides `Gabor::sample` for relative linear light at a point. Supply offsets in degrees from the centre, positive right and up.
 - [tumbling_e](tumbling_e/pkg.generated.mbti) provides `Opening::foreground` to query strokes on a binary 5×5 mask with an integer number of pixels per cell edge.
 - In [staircase](staircase/rule.mbt), start at `@staircase.Zero`. Call `state.respond(correct=...)` per valid response and carry forward the returned state. Three consecutive hits decrease intensity, one miss increases it.
 
-The caller chooses step size, reversal and stopping rules. Pixel quantisation, full-frame generation, flanker layouts, threshold estimation, session replay and CSV/JSON export are planned. [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) plans to use the published packages.
+The caller chooses step size, reversal and stopping rules. Full-frame generation, flanker layouts, threshold estimation, session replay and CSV/JSON export are planned. [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) plans to use the published packages.
 
 ## Methods and evidence
 

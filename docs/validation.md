@@ -8,6 +8,7 @@
 | 显示几何 | 全宽与正负单侧坐标、逆算、两点角距、表示极限、图像贴边和越界、局部 Nyquist 等号与两侧 | [黑盒测试](../geometry/angles_test.mbt) · [边界](../geometry/sampling_test.mbt) · [错误](../geometry/errors_test.mbt) · [独立数值对照](geometry.md) |
 | 计数 | 连对六次下降两次，0、1、2 连对后答错都上调并清零 | [已有测试](../staircase/rule_test.mbt) |
 | 光度 | 用高精度十进制数检查 sRGB，用有理数检查调制与 Michelson 对比度。绝对容差分别为 `1e-15` 和 `3e-16`，越界和下溢分类须完全一致 | [参考与反例](../photometry/README.mbt.md) |
+| 8 位灰度量化 | 按实际 sRGB 输入的精确分数核对 `Nearest` 和 `Bayer4`，整数输出须逐点匹配。相对 `255s` 的绝对误差上限分别为 1/2 和 31/32 码级，仅恒定输入的完整 4×4 抖动块适用均值误差上限 1/32 码级 | [独立参考](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/validation/quantization.py) · [复算与错位反例](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) |
 | Gabor | 在 4 个 129×129 网格上用复指数独立复算。线性光绝对误差上限 `1e-13`，零对比度须精确返回背景。另查中心、四分之一周期和极端输入 | [黑盒测试](../gabor/gabor_test.mbt) · [逐点对照](../validation/gabor.py) |
 | Tumbling E | 四份独立格表逐格核对，每向 17 格前景，共 100 格，误差容限为 0。另查整数缩放、旋转和越界 | [黑盒测试](../tumbling_e/mask_test.mbt) · [格表对照](../validation/tumbling_e.py) |
 | 整帧 | 待实现后检查多刺激叠加、边界和背景，分别验证量化前浮点值与输出码值 | 待做 |

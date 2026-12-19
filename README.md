@@ -6,7 +6,7 @@ GaborSight Science 是一个纯 MoonBit 视觉心理物理工具库。你可以�
 
 ## 为什么 0° 的光栅是竖纹？
 
-`direction_deg` 指定空间频率向量的方向。沿这个方向移动，亮暗交替。条纹与它垂直。把下排的两个亮峰连起来，就能读出上排光栅的频率轴。
+`direction_deg` 指定空间频率向量的方向。沿这个方向移动，亮暗交替。条纹与它垂直。连接下排两个亮峰可以估计上排光栅的频率轴。有限网格上的峰值位置不能给出精确角度。
 
 ![三列 Gabor 样本从左到右是竖纹、向右下倾斜的条纹和横纹。下方对应的频谱双峰分别左右分布、沿左下至右上分布、上下分布。](docs/images/gabor.webp)
 
@@ -22,7 +22,7 @@ GaborSight Science 是一个纯 MoonBit 视觉心理物理工具库。你可以�
 
 按[掩码约定](tumbling_e/README.md)，行列从左上角的 0 开始。对 `Right` 调用 `foreground(row=1, column=0)` 返回 `true`，同一行最右侧的 `column=4` 返回 `false`。
 
-两幅图都来自合成样本。[重建步骤与数值对照](docs/gallery.md)说明了取样、放大和着色方法。网页缩放后的尺寸和灰度不能用来校准视角、物理亮度或呈现时序。
+两幅图都来自合成样本。[原图生成脚本](validation/gabor.py)直接将 Gabor 线性光乘以 255 取整，背景 `0.5` 得到灰度 128。若先编码为 sRGB 再做就近量化，同一背景得到 188。见[重建步骤与数值对照](docs/gallery.md)。网页缩放后的尺寸和灰度不能用来校准视角、物理亮度或呈现时序。
 
 ## 从源码运行
 
@@ -48,11 +48,12 @@ moon run examples/tumbling_e | python3 validation/tumbling_e.py
 
 - [geometry](docs/geometry.md) 用已知宽度、缓冲区像素与视距检查轴向载波的采样条件。假设屏幕平坦、像素为正方形、观察者正对中心。
 - [photometry](photometry/README.mbt.md) 提供单通道 sRGB 编解码、线性光调制和 Michelson 对比度计算。
+- [quantization](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) 的 `gray8` 将单通道 `Srgb` 量化为 8 位灰度。可选就近取整 `Nearest` 或以整幅缓冲区左上角为固定原点的 4×4 有序抖动 `Bayer4`。
 - [gabor](gabor/pkg.generated.mbti) 的 `Gabor::sample` 返回单点相对线性光。以中心为原点，向右、向上为正，输入角度。
 - [tumbling_e](tumbling_e/pkg.generated.mbti) 的 `Opening::foreground` 在 5×5 二值掩码上查询笔画。每格边长为整数像素。
 - [staircase](staircase/rule.mbt) 从 `@staircase.Zero` 开始，每次有效回答调用 `state.respond(correct=...)`，用返回的新状态继续。连对三次下降，答错一次上升。
 
-调用方决定步长、反转和停止条件。像素量化、整帧生成、侧翼排列、阈值估计、会话回放和 CSV/JSON 导出仍在计划中。[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 计划使用发布后的包。
+调用方决定步长、反转和停止条件。整帧生成、侧翼排列、阈值估计、会话回放和 CSV/JSON 导出仍在计划中。[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 计划使用发布后的包。
 
 ## 方法与证据
 
