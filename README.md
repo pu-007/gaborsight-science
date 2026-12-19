@@ -10,7 +10,7 @@ GaborSight Science 是一个纯 MoonBit 视觉心理物理工具库。你可以�
 
 ![三列 Gabor 样本从左到右是竖纹、向右下倾斜的条纹和横纹。下方对应的频谱双峰分别左右分布、沿左下至右上分布、上下分布。](docs/images/gabor.webp)
 
-*上排为 [2 cpd 的线性光样本](examples/gabor/main.mbt)，下排为[减去背景后的频谱幅值](validation/gabor.py)。中列方向为 30°，相位为 60°，左右两列相位均为 0°。*
+*上排为 [2 cpd 的线性光样本](examples/gabor/main.mbt)，下排为[减去背景后的频谱幅值](validation/gabor.py)。中列方向为 30°，相位为 60°，左右两列相位均为 0°。[查看原尺寸图（1233×900 像素）](docs/images/gabor.webp)*
 
 在左图中，中心的相对线性光为 `0.7`。向右移动四分之一周期（`0.125°`），载波过零，读数回到背景 `0.5`。在右图中，向上移动相同角度就能复现这个变化。见[可运行的采样测试](gabor/README.mbt.md)。
 
@@ -18,7 +18,7 @@ GaborSight Science 是一个纯 MoonBit 视觉心理物理工具库。你可以�
 
 ![四个黑色 E 视标，两条白色空隙依次通向右、下、左、上边缘。](docs/images/tumbling-e.webp)
 
-*[四向掩码示例](examples/tumbling_e/main.mbt)按顺时针顺序输出 `Right`、`Down`、`Left`、`Up`。看两条空隙通向哪一边，每个方向的笔画都占 25 格中的 17 格。*
+*[四向掩码示例](examples/tumbling_e/main.mbt)按顺时针顺序输出 `Right`、`Down`、`Left`、`Up`。看两条空隙通向哪一边，每个方向的笔画都占 25 格中的 17 格。[查看原尺寸图（1792×448 像素）](docs/images/tumbling-e.webp)*
 
 按[掩码约定](tumbling_e/README.md)，行列从左上角的 0 开始。对 `Right` 调用 `foreground(row=1, column=0)` 返回 `true`，同一行最右侧的 `column=4` 返回 `false`。
 
@@ -44,7 +44,9 @@ moon run examples/generate_stimulus | python3 validation/frame.py
 
 [间距示例](examples/spacing/main.mbt)的第二行应为 `3 wavelengths at 6 cpd = 0.5 deg`。如果把 3 个波长误读为 3 倍高斯标准差，在 σ = 0.7° 时，中心距就变成了 2.1°。参见[根包导入方式](examples/spacing/moon.pkg)。
 
-最后一条命令逐点核对[七个场景](examples/generate_stimulus/main.mbt)，末行应为 `Exact gray8 matches: 42461`。第一个场景 `center` 在 5×5 像素的帧中生成一个 2 cpd 的 Gabor。中心点的相对线性光为 0.7，经一次 sRGB 编码、就近量化后得到灰度码 218。上方插图直接把线性光乘以 255，不能用它的灰度码核对这帧。
+最后一条命令逐点核对[七个场景](examples/generate_stimulus/main.mbt)。末行 `Exact gray8 matches: 42461` 表示全部 42,461 个像素的灰度码都与参考值一致。
+
+第一个场景 `center` 在 5×5 像素的帧中生成一个 2 cpd 的 Gabor。中心点的相对线性光为 0.7，经一次 sRGB 编码后就近量化，得到灰度码 218。上方 Gabor 图集直接将线性光乘以 255 取整，灰度值不能与这帧编码后的灰度码直接比较。
 
 ## 选择要导入的包
 

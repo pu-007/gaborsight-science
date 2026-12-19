@@ -1,4 +1,4 @@
-# 三下一上规则的形式化验证
+# 阶梯规则与单帧索引的形式化验证
 
 [文档目录](README.md) · [数学假设](methods.md) · [数值与模拟](validation.md) · [官方验证说明](https://docs.moonbitlang.com/en/latest/language/verification.html)
 
@@ -16,9 +16,11 @@
 
 ## 单帧索引
 
-[pixel_at](../frame/index.mbt) 把非负索引按正宽度拆成零基行列，索引须小于 4,194,304。契约要求行列非负、列小于宽度，重组后等于原索引。[pixel_in_buffer](../frame/index.mbtp) 是反方向的独立引理：给定正尺寸、乘法上界、面积与长度相等、资源上限和合法行列，证明 `0 ≤ row × width ≤ row × width + column < length`。
+[pixel_at](../frame/index.mbt) 将像素编号拆成从 0 开始的行号和列号。帧宽必须为正，编号须在 `[0, 4194304)` 内。编号除以帧宽，商是行号，余数是列号。契约要求行列非负、列号小于帧宽，按 `row × width + column` 重组后得到原编号。
 
-[渲染器](../frame/render.mbt) 在采样和 Bayer 定位时调用 `pixel_at`。`pixel_in_buffer` 不验证调用链；面积检查、数组分配、回调传入的索引、浮点运算和最终灰度码均不在这两项证明内。另见[逐点数值对照](../frame/README.mbt.md)。
+[pixel_in_buffer](../frame/index.mbtp) 是反向的独立引理，从合法行列推导编号在缓冲区内。前提是宽高为正、乘积不超过 Int32 上限、缓冲区长度等于面积且不超过 4,194,304 个像素。结论为 `0 ≤ row × width ≤ row × width + column < length`。
+
+[渲染器](../frame/render.mbt) 在采样和 Bayer 定位时调用 `pixel_at`。这两项证明不覆盖外层调用链，包括面积检查、数组分配和回调传入的索引。浮点运算和最终灰度码另用[逐点数值对照](../frame/README.mbt.md)检查。
 
 ## 复现
 
@@ -45,7 +47,7 @@ MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon pro
 cat "$out/verif/frame/frame.proof.json"
 ```
 
-机器整数模型下 6 个目标通过，5 个超时，均在 `pixel_in_buffer`：行起点非负、下一行起点上界、行末上界、索引小于长度和最终后置条件。`pixel_at` 没有失败目标。两套模型生成的目标不同，不能把默认模型的通过数当成机器整数的证明。超时表示未证成。
+机器整数模型下，单帧索引有 6 个目标通过，另有 5 个目标超时，未完成证明。5 个超时目标都在 `pixel_in_buffer`：行起点非负、下一行起点上界、行末上界、索引小于长度和最终后置条件。`pixel_at` 没有失败目标。两套模型生成的目标不同，不能把数学整数模型的结果当成机器整数模型的证明。
 
 ## 仅在隔离副本复现的反例
 

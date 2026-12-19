@@ -41,9 +41,9 @@ C 是名义载波 Michelson 对比度，范围 [0,1]。有限包络、相位和�
 
 ## 单目标灰度帧
 
-用 [generate_stimulus](../frame/README.mbt.md) 在矩形窗口中生成一个 Gabor，窗外填背景。宽、高和窗口位置以缓冲像素为单位。行列从左上角的 0 开始，向下、向右递增。按像素中心与窗口中心的角坐标之差采样，注意角坐标的 y 轴向上。Bayer 抖动使用整帧坐标，不能在窗口左上角重新起算。
+用 [generate_stimulus](../frame/README.mbt.md) 在矩形窗口中生成一个 Gabor，窗外填背景。宽、高和窗口位置以缓冲像素为单位。图像左上角是第 0 行、第 0 列，行号向下递增，列号向右递增。采样时取像素中心与窗口中心的角坐标之差，角坐标的 y 轴向上。裁出局部图块时，Bayer 抖动仍用整帧坐标，不能从图块左上角重新计数。
 
-运行 `moon run examples/generate_stimulus | python3 validation/frame.py`，七个场景应有 42,461 个灰度码逐点匹配。`center` 的 5×5 帧中，行 2、列 2 对应索引 12；相对线性光为 0.7，编码并就近量化得 218。`samples` 保留量化前的线性光与 sRGB，不能用 `gray8 / 255` 还原线性光。
+运行 `moon run examples/generate_stimulus | python3 validation/frame.py`，七个场景的 42,461 个灰度码应全部匹配。`center` 的 5×5 帧按行存储，中心点的零基行号和列号都是 2。前两行各有 5 个像素，所以中心点的索引为 `2 × 5 + 2 = 12`。该点的相对线性光为 0.7，经一次 sRGB 编码后就近量化得 218。`samples` 保留量化前的线性光与 sRGB，不能用 `gray8 / 255` 还原线性光。
 
 ## 多刺激叠加（计划）
 

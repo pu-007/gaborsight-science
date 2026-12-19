@@ -10,7 +10,7 @@ GaborSight Science is a pure MoonBit toolkit for visual psychophysics. Convert s
 
 ![Gabor stripes run vertically, diagonally down to the right and horizontally. The corresponding spectral peaks align left to right, lower left to upper right and bottom to top.](docs/images/gabor.webp)
 
-*[Linear light samples at 2 cycles per degree](examples/gabor/main.mbt) above their [spectral magnitudes after background subtraction](validation/gabor.py). The middle patch has direction 30° and phase 60°. Both outer patches have zero phase.*
+*[Linear light samples at 2 cycles per degree](examples/gabor/main.mbt) above their [spectral magnitudes after background subtraction](validation/gabor.py). The middle patch has direction 30° and phase 60°. Both outer patches have zero phase. [View at full size (1233×900 pixels)](docs/images/gabor.webp)*
 
 On the left, relative linear light is `0.7` at the centre. Move a quarter cycle (`0.125°`) to the right and the carrier crosses zero, returning the sample to the background `0.5`. On the right, move the same distance upwards for the same result. See the [executable sampling test](gabor/README.mbt.md).
 
@@ -18,7 +18,7 @@ On the left, relative linear light is `0.7` at the centre. Move a quarter cycle 
 
 ![Four black E masks with two white gaps opening to the right, down, left and up in turn.](docs/images/tumbling-e.webp)
 
-*The [mask example](examples/tumbling_e/main.mbt) prints `Right`, `Down`, `Left`, `Up` in clockwise order. Follow the two gaps to the open edge. The strokes occupy 17 of 25 cells in every orientation.*
+*The [mask example](examples/tumbling_e/main.mbt) prints `Right`, `Down`, `Left`, `Up` in clockwise order. Follow the two gaps to the open edge. The strokes occupy 17 of 25 cells in every orientation. [View at full size (1792×448 pixels)](docs/images/tumbling-e.webp)*
 
 The [mask](tumbling_e/README.md) uses zero-based rows and columns from the top left. For `Right`, `foreground(row=1, column=0)` returns `true`. At the right edge of the same row, column index 4 returns `false`.
 
@@ -44,7 +44,9 @@ moon run examples/generate_stimulus | python3 validation/frame.py
 
 The second line of the [spacing example](examples/spacing/main.mbt) should read `3 wavelengths at 6 cpd = 0.5 deg`. Mistaking three wavelengths for three Gaussian standard deviations would give a centre-to-centre spacing of 2.1° at σ = 0.7°. See [how to import the root package](examples/spacing/moon.pkg).
 
-The last command checks every pixel in [seven scenes](examples/generate_stimulus/main.mbt) and ends with `Exact gray8 matches: 42461`. In `center`, a single 2 cpd Gabor occupies a 5×5 pixel frame. The centre sample has relative linear light 0.7. Encoding it once as sRGB and rounding to the nearest 8-bit level gives 218. The gallery above scales linear light directly by 255, so its grey levels follow a different convention.
+The last command checks every pixel in [seven scenes](examples/generate_stimulus/main.mbt). The final line, `Exact gray8 matches: 42461`, means the grey levels of all 42,461 pixels match the reference exactly.
+
+In the first scene, `center`, a single 2 cpd Gabor occupies a 5×5 pixel frame. The centre sample has relative linear light 0.7. Encoding it once as sRGB and rounding to the nearest 8-bit level gives 218. The Gabor gallery above multiplies linear light directly by 255 and rounds, so its grey levels cannot be compared directly with those of the sRGB-encoded frame.
 
 ## Choose a package
 
