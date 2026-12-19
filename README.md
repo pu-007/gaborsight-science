@@ -1,50 +1,64 @@
 # GaborSight Science
 
-[English](README.en.md) · [文档地图](docs/README.md) · [独立调用](docs/composition.md) · [形式化证明](docs/proof.md) · [构建与发布](docs/maintenance.md)
+[English](README.en.md) · [文档地图](docs/README.md) · [独立调用](docs/composition.md) · [重建插图](docs/gallery.md) · [构建与发布](docs/maintenance.md)
 
-A MoonBit toolkit for visual psychophysics, stimulus generation, and reproducible vision science experiments.
+GaborSight Science 是一个纯 MoonBit 视觉心理物理工具库。你可以把论文里的间距换算成视角，按角坐标采样 Gabor 光栅，查询 E 视标的笔画，或根据作答判断下一步该升高还是降低刺激强度。各包都可以在没有屏幕、浏览器或数据库的环境中运行。
 
-当一篇论文写“两侧的光栅距离中心目标 3 个波长”时，该在屏幕上留多宽的间距？以 6 cpd 的光栅为例，3 个波长对应 0.5°。如果误把它写成高斯包络标准差的 3 倍，在 σ = 0.7° 时，间距就变成了 2.1°。这两组刺激看起来都像三个光栅，测量条件却差了四倍多。
+## 为什么 0° 的光栅是竖纹？
 
-GaborSight Science 希望让视觉科学研究者和实验软件开发者能直接核对这些决定。库用纯 MoonBit 表达实验条件和运算，独立于浏览器、图形界面和存储。
+`direction_deg` 指定空间频率向量的方向。沿这个方向移动，亮暗交替。条纹与它垂直。连接下排两个亮峰可以估计上排光栅的频率轴。有限网格上的峰值位置不能给出精确角度。
+
+![三列 Gabor 样本从左到右是竖纹、向右下倾斜的条纹和横纹。下方对应的频谱双峰分别左右分布、沿左下至右上分布、上下分布。](docs/images/gabor.webp)
+
+*上排为 [2 cpd 的线性光样本](examples/gabor/main.mbt)，下排为[减去背景后的频谱幅值](validation/gabor.py)。中列方向为 30°，相位为 60°，左右两列相位均为 0°。*
+
+在左图中，中心的相对线性光为 `0.7`。向右移动四分之一周期（`0.125°`），载波过零，读数回到背景 `0.5`。在右图中，向上移动相同角度就能复现这个变化。见[可运行的采样测试](gabor/README.mbt.md)。
+
+## 怎样读 Tumbling E 的方向？
+
+![四个黑色 E 视标，两条白色空隙依次通向右、下、左、上边缘。](docs/images/tumbling-e.webp)
+
+*[四向掩码示例](examples/tumbling_e/main.mbt)按顺时针顺序输出 `Right`、`Down`、`Left`、`Up`。看两条空隙通向哪一边，每个方向的笔画都占 25 格中的 17 格。*
+
+按[掩码约定](tumbling_e/README.md)，行列从左上角的 0 开始。对 `Right` 调用 `foreground(row=1, column=0)` 返回 `true`，同一行最右侧的 `column=4` 返回 `false`。
+
+两幅图都来自合成样本。[原图生成脚本](validation/gabor.py)直接将 Gabor 线性光乘以 255 取整，背景 `0.5` 得到灰度 128。若先编码为 sRGB 再做就近量化，同一背景得到 188。见[重建步骤与数值对照](docs/gallery.md)。网页缩放后的尺寸和灰度不能用来校准视角、物理亮度或呈现时序。
 
 ## 从源码运行
 
-当前是早期开发版，尚未发布到 Mooncakes。使用 [MoonBit](https://www.moonbitlang.com/download)（验证版本 `moon 0.1.20261207`、`moonc v1.0.0-rc2`），native 目标需要 C 编译器，JS 测试需要 Node.js。
+本库尚未发布到 Mooncakes。使用 [MoonBit](https://www.moonbitlang.com/download)（验证版本 `moon 0.1.20261207`、`moonc v1.0.0-rc2`）、C 编译器和 Node.js。最后两条独立对照命令另需 Python 3.10+。
 
-```sh
+```bash
 git clone https://github.com/pu-007/gaborsight-science.git
 cd gaborsight-science
 moon check --deny-warn
-moon test --deny-warn
-moon test --target js --deny-warn
+moon test --target all --deny-warn
 moon run examples/spacing
 moon run examples/geometry
+set -o pipefail
+moon run examples/gabor | python3 validation/gabor.py
+moon run examples/tumbling_e | python3 validation/tumbling_e.py
 ```
 
-[间距示例](examples/spacing/main.mbt) 将 2、3、4、8 个波长换算为视角。第二行应为 `3 wavelengths at 6 cpd = 0.5 deg`。示例的 [moon.pkg](examples/spacing/moon.pkg) 展示了如何导入包。
+[间距示例](examples/spacing/main.mbt)的第二行应为 `3 wavelengths at 6 cpd = 0.5 deg`。如果把 3 个波长误读为 3 倍高斯标准差，在 σ = 0.7° 时，中心距就变成了 2.1°。参见[根包导入方式](examples/spacing/moon.pkg)。
 
-| 现有接口 | 输入和输出 | 限制 |
-|---|---|---|
-| [Spacing::degrees](spacing.mbt) | 带单位的中心距、载频和 σ → 视角 | 只做角度换算，尚未绑定物理屏幕 |
-| [geometry](docs/geometry.md) | 已知宽度、缓冲区像素与视距 → 视角换算、图像边界和局部采样检查 | 平面屏幕、方形像素、正对中心。由宿主提供测量值 |
-| [Streak::respond](staircase/rule.mbt) | 连对状态、一次有效应答 → 新状态和刺激强度方向 | 仅实现 3-down/1-up 计数，不输出阈值 |
+**量化示例需要包含 `d0e4b6b` 的 Science 源码。** 可下载并解压[该提交的源码 ZIP](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip)，在含 `moon.mod` 的根目录运行 `moon run examples/quantization --target native`。单独检出 `docs-science-gallery` 文档分支或使用该分支打出的源码包时，没有 `quantization` 包和示例。
 
-下一步将接入线性光 Gabor 采样、侧翼排列、阈值估计、可回放的试次及 CSV/JSON 导出。研究者可以分别测量多频率检测阈值、比较侧翼条件，或用合成观察者评估实验方法。[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 是计划使用发布包的 Rabbita 应用，目前只有协议预览。
+## 选择要导入的包
+
+根包 `pu-007/gaborsight-science` 的 [Spacing::degrees](spacing.mbt) 区分波长、标准差和度。载频与 σ 须为有限正数，间距须有限且非负。按需在根包路径后追加子包名，例如 [Gabor 示例的导入配置](examples/gabor/moon.pkg)。
+
+- [geometry](docs/geometry.md) 用已知宽度、缓冲区像素与视距检查轴向载波的采样条件。假设屏幕平坦、像素为正方形、观察者正对中心。
+- [photometry](photometry/README.mbt.md) 提供单通道 sRGB 编解码、线性光调制和 Michelson 对比度计算。
+- [quantization](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) 的 `gray8` 将单通道 `Srgb` 量化为 8 位灰度。可选就近取整 `Nearest` 或以整幅缓冲区左上角为固定原点的 4×4 有序抖动 `Bayer4`。
+- [gabor](gabor/pkg.generated.mbti) 的 `Gabor::sample` 返回单点相对线性光。以中心为原点，向右、向上为正，输入角度。
+- [tumbling_e](tumbling_e/pkg.generated.mbti) 的 `Opening::foreground` 在 5×5 二值掩码上查询笔画。每格边长为整数像素。
+- [staircase](staircase/rule.mbt) 从 `@staircase.Zero` 开始，每次有效回答调用 `state.respond(correct=...)`，用返回的新状态继续。连对三次下降，答错一次上升。
+
+调用方决定步长、反转和停止条件。整帧生成、侧翼排列、阈值估计、会话回放和 CSV/JSON 导出仍在计划中。[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 计划使用发布后的包。
 
 ## 方法与证据
 
-- [科学模型与参数约定](docs/methods.md) 给出坐标、方位、单位、亮度、任务、估计量和时序边界。
-- [验证计划和参考文献](docs/validation.md) 区分已有回归、待验证的预测和需要实机测量的部分。
-- [软件设计与记录格式](docs/design.md) 解释应用如何提供时钟、随机状态和审计事件。
-- [来源和迁移差异](docs/provenance.md) 记录与本人原作 [GaborSight](https://github.com/pu-007/gaborsight-archive) 的关系。
+参阅[科学方法](docs/methods.md)、[验证与参考文献](docs/validation.md)、[实验设计](docs/design.md)和[原作迁移记录](docs/provenance.md)。在 Linux 上安装 Z3 4.15.4 后运行 `moonx validation/prove.mbtx`，可检查[三下一上规则的单步契约和六次连对证明](docs/proof.md)。
 
 [MIT](LICENSE)。仅供研究、教学和训练辅助，未经过医疗器械认证，无诊断、疗效或临床测量保证，不能替代专业诊疗。
-
-## 从实验问题选择入口
-
-若已有渲染器，可以只导入根包换算刺激间距。需要从测量值计算视角时，可单独导入 `pu-007/gaborsight-science/geometry`，见[全屏示例](examples/geometry/main.mbt)。若已有自己的任务，直接导入 `pu-007/gaborsight-science/staircase`，从 `@staircase.Zero` 开始，每次有效作答调用 `state.respond(correct=...)`，用新状态继续。步长、反转和停止规则仍由调用方决定。这三个包没有相互依赖。后续刺激扩展优先做 Tumbling E，供拥挤任务复用。
-
-## 如何复查结果
-
-`moon test --target all --deny-warn` 在四个稳定后端运行当前用例。安装 Z3 后，`moonx validation/prove.mbtx` 会检查计数规则的单步契约和连续六次正确时的动作序列。另用 Python 有理数参考验证间距示例。工作流、实际误差与证明局限见[维护手册](docs/maintenance.md)和[验证记录](docs/proof.md)。Z3 与 Python 只用于开发验证。

@@ -1,6 +1,6 @@
 # 构建、复核和发布
 
-[文档目录](README.md) · [证明](proof.md) · [CI](../.github/workflows/ci.yml)
+[文档目录](README.md) · [证明](proof.md) · [CI](https://github.com/pu-007/gaborsight-science/blob/main/.github/workflows/ci.yml)
 
 检出 `main`，执行 `moon version --all`、`moon tree`，确认模块名和默认目标。开发用 `moon test staircase --deny-warn` 先复现最小情况。合并前在根目录按以下顺序验收。
 

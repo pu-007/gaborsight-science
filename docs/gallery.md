@@ -1,0 +1,86 @@
+# 从样本重建首页插图 · Rebuild the figures
+
+[中文首页](../README.md) · [English](../README.en.md) · [方法](methods.md) · [验证](validation.md)
+
+两张图取自 `11faeaf4ce55bccee7a2555382edfe8ab77e2633` 的 native 示例。先核对线性光和掩码，再看图。图像只用于检查合成数据，未测量设备亮度、视觉角度或时延。
+
+Both figures use the native examples at the commit above. Check the linear light values and masks before inspecting the figures. These synthetic data do not measure display luminance, visual angle or latency.
+
+## Gabor
+
+[样本与频谱图](images/gabor.webp)取自 [Gabor 示例](../examples/gabor/main.mbt)与[复指数参考](../validation/gabor.py)。每列上方是一个 129×129 网格，间隔 1/64°。向右为 +x，向上为 +y。载频 2 cpd，σu = 0.5°，σv = 0.25°，背景 0.5，名义对比度 0.4。灰度直接取 `round(255 × L)`，中点取偶，未做 sRGB 编码。
+
+The [Gabor figure](images/gabor.webp) pairs each 129×129 grid from the [example](../examples/gabor/main.mbt) with a spectrum computed by the [validator](../validation/gabor.py). Samples are 1/64° apart, +x right and +y up. All three use 2 cpd, σu = 0.5°, σv = 0.25°, background 0.5 and nominal contrast 0.4. Grey levels use `round(255 × L)` with ties to even, without sRGB encoding.
+
+| 从左到右 / Field | 方向 θ / Direction | 相位 φ / Phase | 中心 L / Centre | 频谱峰值格点 / Peak bins (fx, fy) |
+|---|---:|---:|---:|---|
+| `x` | 0° | 0° | 0.7 | ±(4, 0) |
+| `oblique` | 30° | 60° | 0.6 | ±(3, 2) |
+| `y` | 90° | 0° | 0.7 | ±(0, 4) |
+
+下排取 `|FFT₂(L − 0.5)| / 129²`，计算前翻转行序。每轴显示以零频为中心的 17 格，每格 64/129 cpd。三列共用 `inferno` 色标，黑到亮黄对应 0 到 0.02。实值输入的正负频率幅值相等。中列双峰在第一、三象限，理论载频向量 `(√3, 1)` cpd 落在格点之间，不能从最亮一格反推精确方向。`flat` 是零对比度对照，全部 16,641 点恰为 0.5，故省略。
+
+The lower row shows `|FFT₂(L − 0.5)| / 129²` after reversing the input rows. Each axis spans the central 17 bins at 64/129 cpd per bin. All panels use `inferno` from black (0) to pale yellow (0.02). Real input gives equal magnitudes at opposite frequencies. The middle peaks lie in quadrants I and III. The theoretical vector `(√3, 1)` cpd falls between bins, so the brightest bin alone cannot recover the exact angle. The omitted zero-contrast control `flat` returns exactly 0.5 at all 16,641 points.
+
+## Tumbling E
+
+[四向图](images/tumbling-e.webp)按[示例](../examples/tumbling_e/main.mbt)顺序排放[验证器](../validation/tumbling_e.py)的四张 320×320 图。每格放大为 64×64 像素，四周各留一格白边。右、下、左、上开口的主干依次在左、上、右、下。逐格核对可发现单看前景总数会漏掉的镜像错误。
+
+The [four masks](images/tumbling-e.webp) follow the [example order](../examples/tumbling_e/main.mbt). Each 320×320 [validation image](../validation/tumbling_e.py) uses 64×64 pixels per cell, with one cell of white margin added on all sides here. The solid stems run along the left, top, right and bottom edges respectively. Comparing each cell catches reflections that preserve the foreground count.
+
+## 在仓库根复现 · Reproduce from the repository root
+
+在同一 Bash 会话中运行。绘图环境如下，依赖仅用于离屏复查。使用新目录保存原始浮点数、截面、完整频谱、误差和掩码。
+
+Run both blocks in the same Bash session. The following versions were used for offscreen inspection. A fresh directory keeps the raw samples, profiles, full spectra, errors and masks separate from the repository.
+
+| MoonBit | Python | NumPy | Matplotlib | Pillow | ImageMagick |
+|---|---|---|---|---|---|
+| 0.1.20261207 | 3.14.10 | 2.5.5 | 3.11.2 | 13.0.0 | 7.1.2-38 |
+
+```bash
+set -eo pipefail
+out=$(mktemp -d)
+echo "$out"
+export MPLBACKEND=Agg MPLCONFIGDIR="$out/mpl"
+moon run examples/gabor --target native | python3 validation/gabor.py --images "$out/native"
+moon run examples/tumbling_e --target native | python3 validation/tumbling_e.py --images "$out/masks"
+```
+
+用 `.npz` 中的幅值着色，沿纵轴从正频率读向负频率。上排、下排分别用最近邻放大 3 倍和 21 倍。最后比较无损压缩前后的 RGB 字节。字体栅格化和压缩器版本可能改变文件大小。
+
+Map `.npz` magnitudes to colour, reading positive vertical frequencies first. Enlarge the upper and lower rows by 3× and 21× using nearest neighbours. Compare decoded RGB bytes before and after lossless compression. Font rasterisation and encoder versions can affect file sizes.
+
+```bash
+(
+  cd "$out/native"
+  python3 -c 'import matplotlib as mpl, numpy as np
+for key in ("x", "oblique", "y"):
+    m = np.load(key + ".npz")["magnitude"]
+    rgb = mpl.colormaps["inferno"](m[72:55:-1, 56:73] / 0.02, bytes=True)
+    rgb[:, :, :3].tofile(key + ".rgb")'
+  font=$(python3 -c 'from matplotlib.font_manager import findfont; print(findfont("DejaVu Sans"))')
+  for pair in x:0 oblique:30 y:90; do
+    key=${pair%:*}
+    angle=${pair#*:}
+    magick -background '#101826' -fill white -font "$font" -pointsize 51 \
+      -size 387x90 -gravity center label:"θ = $angle°" \
+      \( "$key.png" -sample 300% \) \
+      \( -depth 8 -size 17x17 "rgb:$key.rgb" -sample 2100% -bordercolor '#000004' -border 15 \) \
+      -append -bordercolor '#101826' -border 9 "$key-column.png"
+  done
+  magick x-column.png oblique-column.png y-column.png +append \
+    -bordercolor '#101826' -border 9 -depth 8 -type TrueColor ../gabor.png
+  magick ../masks/{Right,Down,Left,Up}-64x.png -bordercolor white -border 64 +append ../tumbling-e.png
+  for name in gabor tumbling-e; do
+    magick "../$name.png" -depth 8 "rgb:../$name.rgb"
+    magick "../$name.png" -strip -define webp:lossless=true -define webp:method=6 "../$name.webp"
+    magick "../$name.webp" -depth 8 rgb:- | cmp - "../$name.rgb"
+  done
+)
+```
+
+| 图 / Figure | px | RGB (bytes) | PNG (bytes) | WebP (bytes) |
+|---|---:|---:|---:|---:|
+| Gabor | 1233×900 | 3,329,100 | 30,352 | 15,726 |
+| Tumbling E | 1792×448 | 2,408,448 | 764 | 130 |
