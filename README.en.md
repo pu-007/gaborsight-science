@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Documentation](docs/README.md) · [Package guide](docs/composition.md) · [Rebuild the figures](docs/gallery.md) · [Build and release](docs/maintenance.md)
 
-GaborSight Science is a pure MoonBit toolkit for visual psychophysics. Convert spacing from a paper into degrees, sample a Gabor patch at angular coordinates, query the strokes of a Tumbling E or decide which way to adjust stimulus strength after a response. The packages run without a screen, browser or database.
+GaborSight Science is a pure MoonBit toolkit for visual psychophysics. Convert spacing from a paper into degrees, sample a Gabor patch at angular coordinates or [render it into a greyscale frame](frame/README.mbt.md), query the strokes of a Tumbling E or decide which way to adjust stimulus strength after a response. The packages run without a screen, browser or database.
 
 ## Why does a 0° Gabor have vertical stripes?
 
@@ -26,7 +26,7 @@ Both figures use synthetic samples. The [original Gabor script](validation/gabor
 
 ## Run from source
 
-The library has yet to be published on Mooncakes. Use [MoonBit](https://www.moonbitlang.com/download) 0.1.20261207 with moonc v1.0.0-rc2, a C compiler and Node.js. The last two independent checks also require Python 3.10+.
+These commands use the current checkout. The version `0.1.0` in `moon.mod` does not establish which packages are available on Mooncakes. Use [MoonBit](https://www.moonbitlang.com/download) 0.1.20261207 with moonc v1.0.0-rc2, a C compiler and Node.js. The independent checks also require Python 3.10+.
 
 ```bash
 git clone https://github.com/pu-007/gaborsight-science.git
@@ -38,11 +38,13 @@ moon run examples/geometry
 set -o pipefail
 moon run examples/gabor | python3 validation/gabor.py
 moon run examples/tumbling_e | python3 validation/tumbling_e.py
+moon run examples/quantization --target native | python3 validation/quantization.py
+moon run examples/generate_stimulus | python3 validation/frame.py
 ```
 
 The second line of the [spacing example](examples/spacing/main.mbt) should read `3 wavelengths at 6 cpd = 0.5 deg`. Mistaking three wavelengths for three Gaussian standard deviations would give a centre-to-centre spacing of 2.1° at σ = 0.7°. See [how to import the root package](examples/spacing/moon.pkg).
 
-**The quantisation example requires Science source that includes `d0e4b6b`.** Download and extract the [source ZIP at that commit](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip), then run `moon run examples/quantization --target native` from the directory containing `moon.mod`. A standalone checkout of the `docs-science-gallery` documentation branch and its source package both lack the `quantization` package and example.
+The last command checks every pixel in [seven scenes](examples/generate_stimulus/main.mbt) and ends with `Exact gray8 matches: 42461`. In `center`, a single 2 cpd Gabor occupies a 5×5 pixel frame. The centre sample has relative linear light 0.7. Encoding it once as sRGB and rounding to the nearest 8-bit level gives 218. The gallery above scales linear light directly by 255, so its grey levels follow a different convention.
 
 ## Choose a package
 
@@ -50,15 +52,16 @@ The root package `pu-007/gaborsight-science` provides [Spacing::degrees](spacing
 
 - [geometry](docs/geometry.md) checks axial carrier sampling using a known width, buffer pixels and viewing distance. It assumes a flat screen with square pixels viewed head-on at its centre.
 - [photometry](photometry/README.mbt.md) provides single-channel sRGB transfer functions, linear light modulation and Michelson contrast.
-- [quantization](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) provides `gray8` to convert a single `Srgb` channel to 8-bit greyscale. Choose `Nearest` for rounding to the nearest level or `Bayer4` for 4×4 ordered dithering anchored at the top left of the full buffer.
+- [quantization](quantization/README.mbt.md) provides `gray8` to convert a single `Srgb` channel to 8-bit greyscale. Choose `Nearest` for rounding to the nearest level or `Bayer4` for 4×4 ordered dithering anchored at the top left of the full buffer.
+- [frame](frame/README.mbt.md) provides `generate_stimulus` to sample one Gabor inside a rectangular window and fill the rest with background. It returns linear light, sRGB and 8-bit grey levels in row-major order.
 - [gabor](gabor/pkg.generated.mbti) provides `Gabor::sample` for relative linear light at a point. Supply offsets in degrees from the centre, positive right and up.
 - [tumbling_e](tumbling_e/pkg.generated.mbti) provides `Opening::foreground` to query strokes on a binary 5×5 mask with an integer number of pixels per cell edge.
 - In [staircase](staircase/rule.mbt), start at `@staircase.Zero`. Call `state.respond(correct=...)` per valid response and carry forward the returned state. Three consecutive hits decrease intensity, one miss increases it.
 
-The caller chooses step size, reversal and stopping rules. Full-frame generation, flanker layouts, threshold estimation, session replay and CSV/JSON export are planned. [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) plans to use the published packages.
+The caller chooses step size, reversal and stopping rules. Combining multiple stimuli, flanker layouts, threshold estimation, session replay and CSV/JSON export are planned. [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) plans to use the published packages.
 
 ## Methods and evidence
 
-See the [methods](docs/methods.md), [validation and references](docs/validation.md), [experiment design](docs/design.md) and [provenance](docs/provenance.md). With Z3 4.15.4 on Linux, run `moonx validation/prove.mbtx` to check the [three-down one-up contract and six-hit lemma](docs/proof.md).
+See the [methods](docs/methods.md), [validation and references](docs/validation.md), [experiment design](docs/design.md) and [provenance](docs/provenance.md). With Z3 4.15.4 on Linux, run `moonx validation/prove.mbtx` to check the [staircase and row-major frame indexing proofs](docs/proof.md).
 
 [MIT](LICENSE). For research, teaching and training support. The toolkit has no medical device certification and offers no assurance of diagnosis, treatment efficacy or clinical measurement. It cannot replace professional care.

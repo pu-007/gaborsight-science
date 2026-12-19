@@ -6,15 +6,36 @@ import {
 }
 ----
 
+///|
+async fn check_report(dir : String, pkg : String, minimum : Int) -> Unit {
+  let path = "\{dir}/verif/\{pkg}/\{pkg}.proof.json"
+  let report = @json.parse(@fs.read_text(path))
+  guard report is {
+    "result": "success",
+    "summary": {
+      "valid": Number(count, ..),
+      "invalid": 0,
+      "timeout": 0,
+      "oom": 0,
+      "step_limit": 0,
+      "unknown": 0,
+      "failure": 0,
+      ..
+    },
+    "failures": [],
+    ..
+  } && count >= minimum.to_double() && count == count.to_int().to_double() else {
+    fail("Expected at least \{minimum} valid goals and no failures for \{pkg}: \{report.stringify()}")
+  }
+  println("\{pkg}: \{report.stringify()}")
+}
+
 ///| Use a fresh destination. A skipped package must not reuse yesterday's proof.
 fn main {
   ignore(@process.run("z3", ["--version"], accepted_exit_code=code => code == 0))
   let dir = @process.run("mktemp", ["-d"], stdout=Collect, accepted_exit_code=code => code == 0).stdout_text().trim().to_owned()
   defer @fs.remove(dir, recursive=true)
   ignore(@process.run("moon", ["prove", "--deny-warn", "--target-dir", dir], accepted_exit_code=code => code == 0))
-  let report = @json.parse(@fs.read_text("\{dir}/verif/staircase/staircase.proof.json"))
-  guard report is { "result": "success", "summary": { "valid": Number(n, ..), .. }, "failures": [], .. } && n >= 2 else {
-    fail("Missing or failed staircase proof goals")
-  }
-  println(report.stringify())
+  check_report(dir, "staircase", 2)
+  check_report(dir, "frame", 7)
 }

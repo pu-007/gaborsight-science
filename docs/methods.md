@@ -1,6 +1,6 @@
 # 视觉心理物理方法与约定
 
-角间距、显示几何、光度、Gabor 采样、Tumbling E 掩码和三下一上计数见[组合式设计](composition.md)。灰度量化另需包含 `d0e4b6b` 的 Science 源码。以下也记录后续实现的设计基线。任何默认值都不能作为临床处方。
+角间距、显示几何、光度、Gabor 采样、灰度量化、单帧生成、Tumbling E 掩码和三下一上计数见[组合式设计](composition.md)。以下也记录后续实现的设计基线。任何默认值都不能作为临床处方。
 
 ## 从屏幕到视角
 
@@ -31,15 +31,21 @@ C 是名义载波 Michelson 对比度，范围 [0,1]。有限包络、相位和�
 
 ## 从线性光到 8 位灰度
 
-**适用版本。** 在包含 `d0e4b6b` 的 Science 源码中，或解压[该提交的源码 ZIP](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip) 后，从模块根目录运行 `moon run examples/quantization --target native | python3 validation/quantization.py`。单独检出的 `docs-science-gallery` 分支及其源码包不含量化包、示例或对照脚本。
+从源码根目录运行 `moon run examples/quantization --target native | python3 validation/quantization.py`。两种量化方式都应报告 `integer mismatches=0`。
 
 对 [0,1] 中的 sRGB 码值 s，s ≤ 0.04045 时解码为 s/12.92，其余取 `((s+0.055)/1.055)^2.4`。编码时，L ≤ 0.0031308 取 12.92L，其余取 `1.055 L^(1/2.4) − 0.055`。[photometry](../photometry/README.mbt.md) 提供单通道编解码和线性域调制。
 
-对 `Gabor::sample` 返回的线性光调用一次 `LinearLight::encode`，再将 `Srgb` 传给 [quantization 的 gray8](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md)，得到 0 至 255 的 `Byte`。已有 `Srgb` 时直接量化。`Nearest` 将 `255s` 舍入到最近整数，恰好半级时向上取整。`Bayer4(x~, y~)` 以整幅缓冲区左上角为固定原点，x 向右、y 向下，按 4×4 阈值表有序抖动。裁块需加回偏移，负坐标报 `NegativePixel`，实际宽高由调用方检查。
+对 `Gabor::sample` 返回的线性光调用一次 `LinearLight::encode`，再将 `Srgb` 传给 [quantization 的 gray8](../quantization/README.mbt.md)，得到 0 至 255 的 `Byte`。已有 `Srgb` 时直接量化。`Nearest` 将 `255s` 舍入到最近整数，恰好半级时向上取整。`Bayer4(x~, y~)` 以整幅缓冲区左上角为固定原点，x 向右、y 向下，按 4×4 阈值表有序抖动。裁块需加回偏移，负坐标报 `NegativePixel`，实际宽高由调用方检查。
 
 线性光 `0.5` 编码后约为 `0.735357`，就近量化得到 188。[首页原图](gallery.md)为便于检查线性样本，直接将 `255L` 舍入到最近整数，中点取偶，背景为 128。该图未调用 `gray8`。这两种数值都不能替代光度计实测。
 
-## 多刺激与整帧生成（计划）
+## 单目标灰度帧
+
+用 [generate_stimulus](../frame/README.mbt.md) 在矩形窗口中生成一个 Gabor，窗外填背景。宽、高和窗口位置以缓冲像素为单位。行列从左上角的 0 开始，向下、向右递增。按像素中心与窗口中心的角坐标之差采样，注意角坐标的 y 轴向上。Bayer 抖动使用整帧坐标，不能在窗口左上角重新起算。
+
+运行 `moon run examples/generate_stimulus | python3 validation/frame.py`，七个场景应有 42,461 个灰度码逐点匹配。`center` 的 5×5 帧中，行 2、列 2 对应索引 12；相对线性光为 0.7，编码并就近量化得 218。`samples` 保留量化前的线性光与 sRGB，不能用 `gray8 / 255` 还原线性光。
+
+## 多刺激叠加（计划）
 
 多刺激默认计划在共享背景上叠加调制量 `L0 · (1 + Σ Ci gi)`。检查每帧范围，越界显式失败，禁止静默裁剪或缩放。独立保存目标与侧翼的 C、位置、相位和方向。历史乘性叠加含交叉项，不作为等价基线。
 

@@ -7,6 +7,14 @@
 - 算法不读取环境时钟、全局随机数和平台存储。无效事件要能审计。数值夹具注明来源、独立推导和容差。旧实现只供比对。不要提交真实参与者记录或未授权资产。
 - 运行 `moon fmt`、`moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test --deny-warn`、`moon test --target js --deny-warn`、`moon run examples/spacing`、`moon info`。逐项审阅接口差异，补充破坏性变更说明。发布另行核对包名、版本、许可证、内容和 `moon publish --dry-run`。
 
+## 开发与交接
+
+开发阶段每仓同一时间只有一位作者写入。先查重，核对工作目录、Git 根、远端、分支和工作树状态。从最新 `origin/main` 建独立工作树，不沿用旧分支。先报范围、完整基线 SHA 和失败样本。
+
+按[维护手册](docs/maintenance.md)验收后再查远端。若主线前进，先核对差异，安全接续后重测。只用 `git push origin HEAD:main` 普通快进，不建 PR、不等合并。核实远端 SHA 和该 SHA 的主线 CI，把固定提交交 `gs-lead` 安排独立工程与视觉复核。修复用追加提交并重测。禁止强推、绕过保护、改权限、合并 PR、删分支或改写历史。发布另行授权。
+
+面向读者的文档先写用途、命令、单位、预期结果和易错点。脱敏初稿由 `gs-lead` 统一协调 Writer，简体中文用 `qu-ai-wei` 润色，原作者核对命令、版本和结论后写回。仅用合成数据，图像离屏生成。
+
 ## MoonBit 原生开发路径
 
 基线 `moon 0.1.20261207` / `moonc v1.0.0-rc2`。在本仓根运行 `moon version --all`、`moon tree`，再读 `moon.mod`、目标 `moon.pkg` 和最近的 `pkg.generated.mbti`。当前零外部依赖。怀疑 API 变更时先询问编译器。
@@ -29,7 +37,7 @@ moon explain --diagnostic 0025
 
 ## 证据与官方技能
 
-[文档目录](docs/README.md) → [组合式边界](docs/composition.md) → [可执行证明](docs/proof.md) → [验收顺序](docs/maintenance.md)。先选最小包。新算法不能要求训练用户、设备或宿主时钟。修改间距要重跑 Python 有理数对照，修改阶梯要检查 `.mbtp`、运行 `moonx validation/prove.mbtx`，确认不是零证明或过期报告。刺激变更需保留原始像素、误差、截面和实际查看过的图，审查人标出图上位置、异常与未验证条件。当前示例只输出数字。
+[文档目录](docs/README.md) → [组合式边界](docs/composition.md) → [可执行证明](docs/proof.md) → [验收顺序](docs/maintenance.md)。先选最小包。新算法不能要求训练用户、设备或宿主时钟。修改间距要重跑 Python 有理数对照。修改阶梯或单帧索引要检查 `.mbtp`、运行 `moonx validation/prove.mbtx`，确认两包本次均有有效目标且无失败，数学整数与机器整数分别记录。刺激变更需保留原始像素、误差、截面和实际查看过的图，审查人标出图上位置、异常与未验证条件。
 
 [官方技能库](https://github.com/moonbitlang/skills/tree/964304f806ba0892f2df26bfa41259e1e8116ce4/skills) 中，优先用 `moonbit-orientation` 核对版本，`moonbit-agent-guide` 写包与脚本，`moonbit-spec-test-development`、`moonbit-extract-spec-test` 明确规范和反例，`moonbit-proof` 编写契约，`moonbit-refactoring` 做符号重构。`moonbit-c-binding` 只用于单独评估原生绑定。技能缺失时使用上列原生命令与本仓测试。已安装的 RC2 不接受旧 JSON 清单模板。
 
