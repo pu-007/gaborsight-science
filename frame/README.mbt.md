@@ -1,5 +1,11 @@
 # 从单个 Gabor 到灰度缓冲
 
+![灰色背景上，明暗条纹从左上斜向右下，包络中心在画面中心的右上方。](images/oblique.webp)
+
+**图 1 · [打开 240×176 原尺寸帧](images/oblique.webp)**。这是 `oblique` 场景实际输出的 8 位灰度码。背景的相对线性光恒为 0.5，Bayer 抖动后却有 187、188 两种码值。要核对亮度，请读 `samples`，直接用 `gray8 / 255` 得不到线性光。
+
+## 先核对 5×5 的中心点
+
 导入 `pu-007/gaborsight-science/frame`、`pu-007/gaborsight-science/geometry` 和 `pu-007/gaborsight-science/photometry`。`generate_stimulus` 不读设备状态。返回 `width_px`、`height_px`、每点的受检线性光与 sRGB，以及没有文件头、行填充或透明通道的 `Bytes`。索引 `r * width_px + c`，从左上角第 0 行、第 0 列起。
 
 ```mbt check
@@ -30,6 +36,24 @@ test "中心亮峰" {
 }
 ```
 
+这里和图 1 的尺度都是 5100 px。小图的频率为 2 cycles/degree（cpd），方向和相位均为 0°，两轴高斯标准差为 0.25° 和 0.5°。中心在零基行 2、列 2，索引 `2 × 5 + 2 = 12`。用[示例](../examples/generate_stimulus/main.mbt)开头的三个场景对照：
+
+- `center`：零相位中心的线性光为 `0.5 × (1 + 0.4) = 0.7`，经一次 sRGB 编码约为 0.854306，就近量化得 **218**。
+- `flat`：名义对比度改为 0，25 点的线性光均为 0.5，编码约为 0.735357，就近量化全帧 **188**。若直接对 `0.5 × 255` 取整，会误得 128。
+- `dither`：同一平场改用 `Bayer4`，从左上角的 188 起，**188 与 187 交替**。裁出窗口时仍按整帧行列查阈值。
+
+## 从斜纹读出方向和截面
+
+图 1 用 600 mm 对应 5100 px，视距 600 mm。窗口从零基列 69、行 11 起，宽 162 px、高 140 px，中心在列 149.5、行 80.5。载频 4.5 cpd，频率向量从正右逆时针转 33°，条纹与它垂直。相位 57°，沿频率向量和条纹的标准差分别是 0.24°、0.33°，名义对比度 0.82，背景 0.5。
+
+**图 2 · [打开 1200×840 诊断图：斜纹和橙线、线性光截面、绝对误差与对称双峰](images/diagnostics.webp)**。窄栏请打开原尺寸图查看色标。下文行列号均从 0 起。
+
+- **左上和右上**：橙线是**第 82 行（零基 81）**。沿线从左到右取 240 点，蓝色实线为程序输出的线性光，橙色虚线为独立参考，两线重合。列 146 处峰值约 **0.904768**（码 244），列 158 处谷值约 **0.116475**（码 95）。
+- **左下**：伪彩显示相对线性光的绝对差 `|L − Lref|`，色标乘 **10⁻¹⁶**。最大差 `8.882e−16` 在行 75、列 125。亮色表示差值较大，不表示该处刺激更亮。
+- **右下**：从线性光减去背景 0.5，再取二维 DFT 模长除以 42,240。向右、向上为正，两轴显示 ±0.1 cycles/px。双峰约在 **±(0.04167, 0.02841) cycles/px**。这里每格的单位是周期/缓冲像素，不能把峰坐标当作 cpd。
+
+两图来自 [Science 1a518e6 的 native 示例](https://github.com/pu-007/gaborsight-science/blob/1a518e6f68e2abc4984459f72b05a9c89c8a3273/examples/generate_stimulus/main.mbt)与[离屏验证程序](../validation/frame.py)。`oblique.png`（7,438 B）和 `diagnostics.png`（163,831 B）转为无损 WebP 后分别为 5,360 B 和 65,500 B，解码为 RGBA 后逐字节一致。
+
 ## 哪些点会被采样？
 
 - 帧宽高 `W,H` 是正的 Int32 缓冲像素数。分配前先用除法检查乘积，再限制为 4,194,304 点（仅两个 binary64 值和一个字节的有效数据已达 68 MiB，另有后端对象开销）。分别报 `InvalidSize`、`AreaOverflow` 或 `PixelLimit`。上限不保证宿主有足够内存。
@@ -40,23 +64,34 @@ test "中心亮峰" {
 
 ## 反例与复算
 
-`d0e4b6b` 没有此包。先加声明和[黑盒测试](frame_test.mbt)，`moon test frame --deny-warn` 报 `0068` 缺实现，非旧算法算错。上例中心 `g=1`，线性光 `0.5×1.4=0.7`；零对比度全帧 0.5，就近 188，Bayer 交替 188/187。[轴向测试](sampling_test.mbt) 在 `[5,10]` px 及其镜像取几何阈值的 binary64 前驱、等号、后继，要求通过、拒绝、拒绝。
+`d0e4b6b` 没有此包。先加声明和[黑盒测试](frame_test.mbt)，`moon test frame --deny-warn` 报 `0068` 缺实现，非旧算法算错。[轴向测试](sampling_test.mbt) 在 `[5,10]` px 及其镜像取局部 Nyquist 阈值的 binary64 前驱、等号、后继，要求通过、拒绝、拒绝。恰好 2 px/周期也拒绝。
 
 [示例](../examples/generate_stimulus/main.mbt)逐帧输出参数和 `row column linear srgb gray8`。独立 [Python 对照](../validation/frame.py) 固定七组参数，逐点用 `atan2` 角差、复数旋转和复指数求线性场，分段传递函数求 sRGB。两者预设绝对差均不超过 `1e−12`：普通算例中角坐标约 1°、相位量级数十弧度，为双精度几何、投影和超越函数的舍入留余量，不推广到极端输入。零对比度线性值必须精确。普通样例用独立 sRGB 比较字节，所有样例还从实际 binary64 sRGB 转精确分数，与由 2×2 种子展开的 Bayer 阈值或 1/2 比较。临界 `near_half` 的 `255s=1/2−2⁻⁵⁷`，不能按舍入后的乘积进一；`rank_tie` 的 `255s=7+31/32` 恰好在第 15 秩进一。
 
 `small` 的 12×8 帧中窗口从 `(3,1)` 开始，跨度 8×6，中心为 `(1,0)` px。初版手算夹具误取 `(1,1)`，首个窗内点误写为 0.6524321838050962，按边界重算为 0.6422767836776544，未放宽容差。另在参考端刻意注入取角点、y 反号、交换轴、先减像素再转角四种错误，各有 48 点不符；重置 Bayer 原点有 10 点不符。这些是验证灵敏度的负对照，不是实测实现缺陷。
 
-在 Science 根目录运行。数值对照只需 Python 3.10+ 标准库（去掉 `--images` 及目录参数）。离屏图环境为 Python 3.14.10、Pillow 13.0.0、NumPy 2.5.5、Matplotlib 3.11.2。
+### 重建两张图和 240 点截面
+
+在 Science 根目录用 Bash 运行。数值对照只需 Python 3.10+ 标准库（去掉 `--images` 及目录参数）。离屏图使用 Python 3.14.10，预先在独立环境安装 `python3 -m pip install Pillow==13.0.0 numpy==2.5.5 matplotlib==3.11.2`。
 
 ```sh
 set -eo pipefail
 out=$(mktemp -d)
+export MPLBACKEND=Agg MPLCONFIGDIR="$out/mpl"
 git rev-parse HEAD | tee "$out/commit.txt"
 moon test frame --target all --deny-warn
 for backend in native js wasm wasm-gc; do
   moon run examples/generate_stimulus --target "$backend" > "$out/$backend.txt"
   python3 validation/frame.py --images "$out/$backend" < "$out/$backend.txt" | tee "$out/$backend.log"
 done
+awk '$1=="oblique" {inside=1; next} NF==16 {inside=0} inside && $1==81' \
+  "$out/native.txt" > "$out/row81.txt"
+wc -l "$out/row81.txt"
+echo "$out"
 ```
 
-Moon 0.1.20261207、moonc v1.0.0-rc2 四端每端 42,461 点，字节全部匹配。各端最大线性绝对差 `8.882e−16` 在 `oblique` 第 75 行 125 列，最大 sRGB 差 `7.772e−16` 在第 57 行 161 列。`.gray8` 和同名 PNG 是原字节及原尺寸图。`diagnostics.png` 左上橙线标出第 81 行，右上截面与参考重合；左下为相对线性光的绝对误差伪彩，右下为减背景后二维 DFT 模长除以像素数，显示中心 ±0.1 cycles/px。240×176 图中斜纹中心偏右上（列 149.5、行 80.5），双峰在约 ±(0.042,0.028) cycles/px。不是设备测量。
+每端应输出 `Exact gray8 matches: 42461`（七个场景合计）。`native/oblique.gray8` 是原始字节，`native/oblique.png` 和 `native/diagnostics.png` 对应图 1、图 2。`row81.txt` 应有 240 行，依次为行号、列号、线性光、sRGB 和灰度码。Moon 0.1.20261207、moonc v1.0.0-rc2 四端实得字节全部匹配；最大线性光差见图 2，最大 sRGB 绝对差为 `7.772e−16`（零基行 57、列 161）。
+
+**实机未验**：离屏重建未测浏览器呈现、设备色彩管理、物理亮度、真实观察角或光学时延。
+
+**临床未验**：仅使用合成单帧，无参与者数据，不能推断检测阈值、训练效果或疗效。
