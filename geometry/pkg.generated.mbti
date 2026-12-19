@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science/geometry"
+
+// Values
+pub fn check_bounds(image_width_px~ : Int32, image_height_px~ : Int32, center_x_px~ : Double, center_y_px~ : Double, width_px~ : Double, height_px~ : Double) -> Unit raise GeometryError
+
+// Errors
+pub(all) suberror GeometryError {
+  InvalidInput(String)
+  Unrepresentable
+  OutsideImage
+  Undersampled(pixels_per_cycle~ : Double)
+}
+
+// Types and methods
+pub struct Display {
+  // private fields
+}
+pub fn Display::check_sampling(Self, min_px~ : Double, max_px~ : Double, frequency_cpd~ : Double) -> Double raise GeometryError
+pub fn Display::new(reference_mm~ : Double, reference_px~ : Double, distance_mm~ : Double) -> Self raise GeometryError
+pub fn Display::nyquist_cpd(Self, min_px~ : Double, max_px~ : Double) -> Double raise GeometryError
+pub fn Display::offset_px(Self, position_deg~ : Double) -> Double raise GeometryError
+pub fn Display::position_deg(Self, offset_px~ : Double) -> Double raise GeometryError
+pub fn Display::px_per_mm(Self) -> Double
+pub fn Display::separation_deg(Self, a_px~ : Double, b_px~ : Double) -> Double raise GeometryError
+pub fn Display::width_deg(Self, width_px~ : Double) -> Double raise GeometryError
+pub fn Display::width_px(Self, width_deg~ : Double) -> Double raise GeometryError
+
+// Type aliases
+
+// Traits

@@ -19,6 +19,7 @@ moon check --deny-warn
 moon test --deny-warn
 moon test --target js --deny-warn
 moon run examples/spacing
+moon run examples/geometry
 ```
 
 [间距示例](examples/spacing/main.mbt) 将 2、3、4、8 个波长换算为视角。第二行应为 `3 wavelengths at 6 cpd = 0.5 deg`。示例的 [moon.pkg](examples/spacing/moon.pkg) 展示了如何导入包。
@@ -26,9 +27,10 @@ moon run examples/spacing
 | 现有接口 | 输入和输出 | 限制 |
 |---|---|---|
 | [Spacing::degrees](spacing.mbt) | 带单位的中心距、载频和 σ → 视角 | 只做角度换算，尚未绑定物理屏幕 |
+| [geometry](docs/geometry.md) | 已知宽度、缓冲区像素与视距 → 视角换算、图像边界和局部采样检查 | 平面屏幕、方形像素、正对中心。由宿主提供测量值 |
 | [Streak::respond](staircase/rule.mbt) | 连对状态、一次有效应答 → 新状态和刺激强度方向 | 仅实现 3-down/1-up 计数，不输出阈值 |
 
-下一步将接入显示几何、线性光 Gabor 采样、侧翼排列、阈值估计、可回放的试次及 CSV/JSON 导出。研究者可以分别测量多频率检测阈值、比较侧翼条件，或用合成观察者评估实验方法。[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 是计划使用发布包的 Rabbita 应用，目前只有协议预览。
+下一步将接入线性光 Gabor 采样、侧翼排列、阈值估计、可回放的试次及 CSV/JSON 导出。研究者可以分别测量多频率检测阈值、比较侧翼条件，或用合成观察者评估实验方法。[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 是计划使用发布包的 Rabbita 应用，目前只有协议预览。
 
 ## 方法与证据
 
@@ -41,7 +43,7 @@ moon run examples/spacing
 
 ## 从实验问题选择入口
 
-若已有渲染器，可以只导入根包换算刺激间距。若已有自己的任务，直接导入 `pu-007/gaborsight-science/staircase`，从 `@staircase.Zero` 开始，每次有效作答调用 `state.respond(correct=...)`，用新状态继续。步长、反转和停止规则仍由调用方决定。两条路径没有相互依赖。后续刺激扩展优先做 Tumbling E，供拥挤任务复用。
+若已有渲染器，可以只导入根包换算刺激间距。需要从测量值计算视角时，可单独导入 `pu-007/gaborsight-science/geometry`，见[全屏示例](examples/geometry/main.mbt)。若已有自己的任务，直接导入 `pu-007/gaborsight-science/staircase`，从 `@staircase.Zero` 开始，每次有效作答调用 `state.respond(correct=...)`，用新状态继续。步长、反转和停止规则仍由调用方决定。这三个包没有相互依赖。后续刺激扩展优先做 Tumbling E，供拥挤任务复用。
 
 ## 如何复查结果
 
