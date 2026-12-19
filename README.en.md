@@ -42,6 +42,8 @@ moon run examples/tumbling_e | python3 validation/tumbling_e.py
 
 The second line of the [spacing example](examples/spacing/main.mbt) should read `3 wavelengths at 6 cpd = 0.5 deg`. Mistaking three wavelengths for three Gaussian standard deviations would give a centre-to-centre spacing of 2.1° at σ = 0.7°. See [how to import the root package](examples/spacing/moon.pkg).
 
+**The quantisation example requires Science source that includes `d0e4b6b`.** Download and extract the [source ZIP at that commit](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip), then run `moon run examples/quantization --target native` from the directory containing `moon.mod`. A standalone checkout of the `docs-science-gallery` documentation branch and its source package both lack the `quantization` package and example.
+
 ## Choose a package
 
 The root package `pu-007/gaborsight-science` provides [Spacing::degrees](spacing.mbt) for wavelengths, standard deviations and degrees. Frequency and σ must be finite and positive, spacing finite and nonnegative. Append a package name to the root path as in the [Gabor imports](examples/gabor/moon.pkg).

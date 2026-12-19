@@ -8,10 +8,12 @@
 |---|---|---|---|
 | 已有渲染器，需要从论文条件布置刺激 | 根包 `Spacing::degrees`、独立的 [geometry](geometry.md) 包 | 侧翼排列 | 调用方拿到单位明确的参数，不初始化实验 |
 | 需要按视角求一个点的线性光 | [gabor](../gabor/README.mbt.md) 依赖 [photometry](../photometry/README.mbt.md)，后者也可单独使用 | 通用正弦光栅、Gaussian Blob、多刺激叠加与整帧生成 | [示例](../examples/gabor/main.mbt)输出角坐标和线性光，[频谱](gallery.md)由验证脚本计算 |
-| 需要把一个 sRGB 码值转为字节 | [quantization](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) 依赖 `photometry`，无需导入 `gabor` | 整帧缓冲区 | `gray8` 对单点就近量化或按绝对像素坐标抖动，调用方检查图像边界 |
+| 需要把一个 sRGB 码值转为字节 | [quantization](https://github.com/pu-007/gaborsight-science/blob/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40/quantization/README.mbt.md) 需包含 `d0e4b6b` 的源码，依赖 `photometry`，无需导入 `gabor` | 整帧缓冲区 | `gray8` 对单点就近量化或按绝对像素坐标抖动，调用方检查图像边界 |
 | 需要判断 E 视标某点是否着色 | [tumbling_e](../tumbling_e/README.md) 的 `Opening::foreground` | 拥挤阵列 | [示例](../examples/tumbling_e/main.mbt)输出四份格表，无需字体或光度包 |
 | 已有自己的图像或声音任务，只需要调整强度 | `staircase` 的 `Streak::respond` | 可配置 1/2/3-down 1-up、加权上下步长、边界、估计器和模拟观察者 | 自己提交有效回答，不引入 Gabor 类型、计时或会话要求 |
 | 需要完整视觉实验 | 暂无高层 API | 随机化、恒定刺激法、2IFC、有效性、恢复和导出 | 由显式种子与原始输入流复算同一份结果 |
+
+量化包和示例不在单独检出的 `docs-science-gallery` 文档分支或该分支的源码包内。可用[固定版本源码](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip)按[方法说明](methods.md)运行示例并逐点复算。
 
 ## Tumbling E 的采样边界
 

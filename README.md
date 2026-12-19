@@ -42,6 +42,8 @@ moon run examples/tumbling_e | python3 validation/tumbling_e.py
 
 [间距示例](examples/spacing/main.mbt)的第二行应为 `3 wavelengths at 6 cpd = 0.5 deg`。如果把 3 个波长误读为 3 倍高斯标准差，在 σ = 0.7° 时，中心距就变成了 2.1°。参见[根包导入方式](examples/spacing/moon.pkg)。
 
+**量化示例需要包含 `d0e4b6b` 的 Science 源码。** 可下载并解压[该提交的源码 ZIP](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip)，在含 `moon.mod` 的根目录运行 `moon run examples/quantization --target native`。单独检出 `docs-science-gallery` 文档分支或使用该分支打出的源码包时，没有 `quantization` 包和示例。
+
 ## 选择要导入的包
 
 根包 `pu-007/gaborsight-science` 的 [Spacing::degrees](spacing.mbt) 区分波长、标准差和度。载频与 σ 须为有限正数，间距须有限且非负。按需在根包路径后追加子包名，例如 [Gabor 示例的导入配置](examples/gabor/moon.pkg)。

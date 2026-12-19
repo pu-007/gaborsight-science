@@ -1,6 +1,8 @@
 # 实验引擎设计草案
 
-当前实现见[组合式设计](composition.md)。根包换算间距，`geometry` 处理显示几何，`gabor` 通过 `photometry` 计算单点线性光，`quantization` 将已编码的单通道 sRGB 值量化为一个字节，`tumbling_e` 查询二值笔画，`staircase` 独立处理应答规则。下面列出引擎规划，其中整帧生成和会话管理尚未实现。
+当前实现见[组合式设计](composition.md)。根包换算间距，`geometry` 处理显示几何，`gabor` 通过 `photometry` 计算单点线性光，`tumbling_e` 查询二值笔画，`staircase` 独立处理应答规则。
+
+包含 [d0e4b6b](https://github.com/pu-007/gaborsight-science/tree/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40) 的 Science 源码还提供 `quantization`，将已编码的单通道 sRGB 值量化为一个字节。独立的 `docs-science-gallery` 文档分支及其源码包不含该包和示例。下面列出引擎规划，其中整帧生成和会话管理尚未实现。
 
 | 方向 | 职责 | 边界 |
 |---|---|---|

@@ -1,6 +1,6 @@
 # 视觉心理物理方法与约定
 
-当前可调用的包和示例见[组合式设计](composition.md)，包括角间距、显示几何、光度、Gabor 采样、灰度量化、Tumbling E 掩码和三下一上计数。以下也记录后续实现的设计基线。任何默认值都不能作为临床处方。
+角间距、显示几何、光度、Gabor 采样、Tumbling E 掩码和三下一上计数见[组合式设计](composition.md)。灰度量化另需包含 `d0e4b6b` 的 Science 源码。以下也记录后续实现的设计基线。任何默认值都不能作为临床处方。
 
 ## 从屏幕到视角
 
@@ -30,6 +30,8 @@ L = L0 · (1 + Cg)
 C 是名义载波 Michelson 对比度，范围 [0,1]。有限包络、相位和离散采样会改变实际极值。用实际极值计算的 `(Lmax−Lmin)/(Lmax+Lmin)` 可能与 C 不同。线性背景 L0 必须满足输出范围约束，L0 = 0.5 时单个刺激可覆盖全范围。sRGB 编码值 0.5 对应线性值约 0.214，二者不能混用。
 
 ## 从线性光到 8 位灰度
+
+**适用版本。** 在包含 `d0e4b6b` 的 Science 源码中，或解压[该提交的源码 ZIP](https://github.com/pu-007/gaborsight-science/archive/d0e4b6bdee57310647d2d6bb7e9df34d21dc4b40.zip) 后，从模块根目录运行 `moon run examples/quantization --target native | python3 validation/quantization.py`。单独检出的 `docs-science-gallery` 分支及其源码包不含量化包、示例或对照脚本。
 
 对 [0,1] 中的 sRGB 码值 s，s ≤ 0.04045 时解码为 s/12.92，其余取 `((s+0.055)/1.055)^2.4`。编码时，L ≤ 0.0031308 取 12.92L，其余取 `1.055 L^(1/2.4) − 0.055`。[photometry](../photometry/README.mbt.md) 提供单通道编解码和线性域调制。
 
