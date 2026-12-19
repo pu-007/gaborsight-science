@@ -1,26 +1,61 @@
 # GaborSight Science
 
-[中文](README.md) · [Methods and evidence index in Chinese](docs/README.md) · [License](LICENSE)
+[中文](README.md) · [Documentation](docs/README.md) · [Package guide](docs/composition.md) · [Rebuild the figures](docs/gallery.md) · [Build and release](docs/maintenance.md)
 
-GaborSight Science is a MoonBit toolkit for visual psychophysics. Three independent packages convert centre-to-centre spacing into degrees, calculate display geometry and sampling limits, or advance a three-down one-up response counter. None requires a browser, database, display device or user profile. No package has been published yet.
+GaborSight Science is a pure MoonBit toolkit for visual psychophysics. Convert spacing from a paper into degrees, sample a Gabor patch at angular coordinates, query the strokes of a Tumbling E or decide which way to adjust stimulus strength after a response. The packages run without a screen, browser or database.
 
-## Run the examples
+## Why does a 0° Gabor have vertical stripes?
 
-Use [MoonBit](https://www.moonbitlang.com/download) 0.1.20261207 with moonc v1.0.0-rc2, a C compiler and Node.js.
+`direction_deg` sets the direction of the spatial frequency vector. Light and dark bands alternate as you move in that direction. The stripes run perpendicular to it. Join the two bright peaks in each lower panel to see the frequency axis of the patch above.
 
-```sh
+![Gabor stripes run vertically, diagonally down to the right and horizontally. The corresponding spectral peaks align left to right, lower left to upper right and bottom to top.](docs/images/gabor.webp)
+
+*[Linear light samples at 2 cycles per degree](examples/gabor/main.mbt) above their [spectral magnitudes after background subtraction](validation/gabor.py). The middle patch has direction 30° and phase 60°. Both outer patches have zero phase.*
+
+On the left, relative linear light is `0.7` at the centre. Move a quarter cycle (`0.125°`) to the right and the carrier crosses zero, returning the sample to the background `0.5`. On the right, move the same distance upwards for the same result. See the [executable sampling test](gabor/README.mbt.md).
+
+## Which way does the Tumbling E open?
+
+![Four black E masks with two white gaps opening to the right, down, left and up in turn.](docs/images/tumbling-e.webp)
+
+*The [mask example](examples/tumbling_e/main.mbt) prints `Right`, `Down`, `Left`, `Up` in clockwise order. Follow the two gaps to the open edge. The strokes occupy 17 of 25 cells in every orientation.*
+
+The [mask](tumbling_e/README.md) uses zero-based rows and columns from the top left. For `Right`, `foreground(row=1, column=0)` returns `true`. At the right edge of the same row, column index 4 returns `false`.
+
+Both figures use synthetic samples. The [reproduction guide](docs/gallery.md) explains sampling, enlargement and colour mapping. Web page dimensions and grey levels cannot establish visual angle, physical luminance or presentation timing.
+
+## Run from source
+
+The library has yet to be published on Mooncakes. Use [MoonBit](https://www.moonbitlang.com/download) 0.1.20261207 with moonc v1.0.0-rc2, a C compiler and Node.js. The last two independent checks also require Python 3.10+.
+
+```bash
 git clone https://github.com/pu-007/gaborsight-science.git
 cd gaborsight-science
 moon check --deny-warn
+moon test --target all --deny-warn
 moon run examples/spacing
 moon run examples/geometry
-moon test --target all --deny-warn
+set -o pipefail
+moon run examples/gabor | python3 validation/gabor.py
+moon run examples/tumbling_e | python3 validation/tumbling_e.py
 ```
 
-The [example](examples/spacing/main.mbt) imports the root package [as `@science`](examples/spacing/moon.pkg). `@science.Wavelengths(3.0).degrees(frequency_cpd=6.0, sigma_deg=0.7)` returns 0.5 degrees. Three Gaussian standard deviations at the same settings span 2.1 degrees. Supply finite positive frequency and sigma and a finite nonnegative separation. Invalid values, overflow and a nonzero value rounding to zero raise an error.
+The second line of the [spacing example](examples/spacing/main.mbt) should read `3 wavelengths at 6 cpd = 0.5 deg`. Mistaking three wavelengths for three Gaussian standard deviations would give a centre-to-centre spacing of 2.1° at σ = 0.7°. See [how to import the root package](examples/spacing/moon.pkg).
 
-The [geometry example](examples/geometry/main.mbt) imports `pu-007/gaborsight-science/geometry`. Supply a known length in millimetres, its extent in drawing-buffer pixels and viewing distance in millimetres. The model assumes a flat display with square pixels viewed head-on at its centre. It converts angles and positions, checks image bounds and rejects axial carriers at or above the local sampling threshold. See [methods and numerical checks](docs/geometry.md).
+## Choose a package
 
-For a custom task import `pu-007/gaborsight-science/staircase`. Start at `@staircase.Zero` and call `state.respond(correct=true)` once per valid response. The pair contains the next state and a direction for stimulus strength. The caller chooses step size, limits and stopping conditions. See the [six-response test](staircase/rule_test.mbt) and [formal contract](staircase/model.mbtp). With Z3 4.15.4 on PATH, run `moonx validation/prove.mbtx` on Linux to verify the implementation and the six-hit lemma.
+The root package `pu-007/gaborsight-science` provides [Spacing::degrees](spacing.mbt) for wavelengths, standard deviations and degrees. Frequency and σ must be finite and positive, spacing finite and nonnegative. Append a package name to the root path as in the [Gabor imports](examples/gabor/moon.pkg).
 
-Stimulus generation, Tumbling E, observers, threshold estimation, sessions and export are planned. The toolkit supports research and teaching. It provides no clinical diagnosis or assurance of display calibration. Original code is MIT licensed. See [provenance](docs/provenance.md) for the earlier TypeScript project.
+- [geometry](docs/geometry.md) checks axial carrier sampling using a known width, buffer pixels and viewing distance. It assumes a flat screen with square pixels viewed head-on at its centre.
+- [photometry](photometry/README.mbt.md) provides single-channel sRGB transfer functions, linear light modulation and Michelson contrast.
+- [gabor](gabor/pkg.generated.mbti) provides `Gabor::sample` for relative linear light at a point. Supply offsets in degrees from the centre, positive right and up.
+- [tumbling_e](tumbling_e/pkg.generated.mbti) provides `Opening::foreground` to query strokes on a binary 5×5 mask with an integer number of pixels per cell edge.
+- In [staircase](staircase/rule.mbt), start at `@staircase.Zero`. Call `state.respond(correct=...)` per valid response and carry forward the returned state. Three consecutive hits decrease intensity, one miss increases it.
+
+The caller chooses step size, reversal and stopping rules. Pixel quantisation, full-frame generation, flanker layouts, threshold estimation, session replay and CSV/JSON export are planned. [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) plans to use the published packages.
+
+## Methods and evidence
+
+See the [methods](docs/methods.md), [validation and references](docs/validation.md), [experiment design](docs/design.md) and [provenance](docs/provenance.md). With Z3 4.15.4 on Linux, run `moonx validation/prove.mbtx` to check the [three-down one-up contract and six-hit lemma](docs/proof.md).
+
+[MIT](LICENSE). For research, teaching and training support. The toolkit has no medical device certification and offers no assurance of diagnosis, treatment efficacy or clinical measurement. It cannot replace professional care.
