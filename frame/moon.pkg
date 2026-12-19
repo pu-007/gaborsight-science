@@ -4,3 +4,5 @@ import {
   "pu-007/gaborsight-science/photometry",
   "pu-007/gaborsight-science/quantization",
 }
+
+proof_enabled = true

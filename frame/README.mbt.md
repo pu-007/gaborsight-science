@@ -95,3 +95,20 @@ echo "$out"
 **实机未验**：离屏重建未测浏览器呈现、设备色彩管理、物理亮度、真实观察角或光学时延。
 
 **临床未验**：仅使用合成单帧，无参与者数据，不能推断检测阈值、训练效果或疗效。
+
+## 行优先索引的证明边界
+
+[渲染器](render.mbt)按索引遍历，而非先遍历行列再乘加。`checked_area` 先拒绝非正宽高，在做 Int32 乘法前检查 `width ≤ 2147483647 / height`，再检查 `count = width × height ≤ 4194304`。两次 `makei` 使用同一 `count`。这里依赖标准库按指定长度构造数组并只传入 `0 ≤ index < count` 的索引；黑盒测试还检查返回的 `samples.length()` 和 `gray8.length()`。
+
+- [pixel_at](index.mbt) 是采样和 Bayer 定位共用的私有运行时函数。前提是宽度为正、索引非负且小于资源上限。契约 `row_major` 验证商、余数给出的行列非负、列小于宽度，且 `0 ≤ row × width ≤ index`、`row × width + column = index`。因此在上述遍历范围内，重组的索引小于实际长度。
+- [pixel_in_buffer](index.mbtp) 从另一方向验证合法坐标。给定上述尺寸检查、长度等于面积、`0 ≤ row < height` 和 `0 ≤ column < width`，先证下一行起点不超过长度，再证 `0 ≤ row × width ≤ row × width + column < length`。中间乘积和最终和都在 Int32 正范围内或等于零。
+
+```sh
+moon test frame --filter '*bright pixel*' --target all --deny-warn
+moon prove frame --deny-warn
+cat _build/verif/frame/frame.proof.json
+```
+
+RC2、Z3 4.15.4 默认数学整数环境下，`pixel_at'vc` 与 `pixel_in_buffer'vc` 共 7 个目标通过。额外用 `MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon prove frame --deny-warn --target-dir "$(mktemp -d)"` 检查机器整数：6 个目标通过，通用引理有 5 个目标超时，未完成这套证明。未形式化验证 `checked_area`、标准库分配和回调、整个渲染流程或浮点运算。
+
+负对照仅在副本交换 `pixel_at` 的商和余数。1×5 帧把单点亮窗移到零基行 1、列 0 时，索引 1 应为 218，实际为 188。此时 `pixel_at'vc` 后置条件超时；具体反例来自运行测试，超时只说明未证成。

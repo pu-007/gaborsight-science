@@ -80,8 +80,7 @@ pub fn generate_stimulus(
     )
   }
   let samples : ReadOnlyArray[Sample] = ReadOnlyArray::makei(count, index => {
-    let column = index % width_px
-    let row = index / width_px
+    let (row, column) = pixel_at(index, width_px)
     let light = if column >= window.left_px &&
       column < window.left_px + window.width_px &&
       row >= window.top_px &&
@@ -112,7 +111,10 @@ pub fn generate_stimulus(
   let gray8 = Bytes::makei(count, index => {
     let mode : @quantization.Mode = match mode {
       Nearest => Nearest
-      Bayer4 => Bayer4(x=index % width_px, y=index / width_px)
+      Bayer4 => {
+        let (row, column) = pixel_at(index, width_px)
+        Bayer4(x=column, y=row)
+      }
     }
     @quantization.gray8(samples[index].srgb, mode~) catch {
       err => raise Quantization(err)

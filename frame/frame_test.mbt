@@ -178,3 +178,35 @@ test "window outside any edge is not clipped, including Int32 overflow" {
     _ => fail("empty window")
   }
 }
+
+///|
+test "one bright pixel visits every row-major slot including the last byte" {
+  for (width, height) in [(1, 1), (1, 5), (7, 1), (3, 2), (2, 3)] {
+    let mut expected_index = 0
+    for row in 0..<height {
+      for column in 0..<width {
+        let frame = render(width~, height~, window={
+          left_px: column,
+          top_px: row,
+          width_px: 1,
+          height_px: 1,
+        })
+        assert_eq(frame.gray8.length(), width * height)
+        assert_eq(frame.samples.length(), frame.gray8.length())
+        for index in 0..<frame.gray8.length() {
+          let bright = index == expected_index
+          assert_eq(frame.gray8[index].to_int(), if bright { 218 } else { 188 })
+          assert_eq(
+            frame.samples[index].linear.value,
+            if bright {
+              0.7
+            } else {
+              0.5
+            },
+          )
+        }
+        expected_index += 1
+      }
+    }
+  }
+}
