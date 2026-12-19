@@ -1,0 +1,124 @@
+///|
+fn checked_area(width : Int32, height : Int32) -> Int32 raise FrameError {
+  guard width > 0 && height > 0 else { raise InvalidSize }
+  guard width <= 2147483647 / height else { raise AreaOverflow }
+  let count = width * height
+  guard count <= 4194304 else { raise PixelLimit }
+  count
+}
+
+///|
+fn signed_gap(
+  display : @geometry.Display,
+  pixel_px : Double,
+  center_px : Double,
+) -> Double raise @geometry.GeometryError {
+  let gap = display.separation_deg(a_px=pixel_px, b_px=center_px)
+  if pixel_px < center_px {
+    -gap
+  } else {
+    gap
+  }
+}
+
+///|
+/// Render a single pixel-aligned window. Reject invalid size, bounds, carrier,
+/// local sampling or light before exposing any output. No external state.
+pub fn generate_stimulus(
+  display~ : @geometry.Display,
+  width_px~ : Int32,
+  height_px~ : Int32,
+  window~ : Window,
+  target~ : Target,
+  background~ : @photometry.LinearLight,
+  mode~ : Mode,
+) -> Frame raise FrameError {
+  let count = checked_area(width_px, height_px)
+  let half_width = width_px.to_double() / 2
+  let half_height = height_px.to_double() / 2
+  let left = window.left_px.to_double() - half_width
+  let top = half_height - window.top_px.to_double()
+  let span_x = window.width_px.to_double()
+  let span_y = window.height_px.to_double()
+  let center_x = left + span_x / 2
+  let center_y = top - span_y / 2
+  @geometry.check_bounds(
+    image_width_px=width_px,
+    image_height_px=height_px,
+    center_x_px=center_x,
+    center_y_px=center_y,
+    width_px=span_x,
+    height_px=span_y,
+  ) catch {
+    err => raise Geometry(err)
+  }
+  let frequency_cpd = target.frequency_cpd
+  let patch = @gabor.Gabor::new(
+    frequency_cpd~,
+    sigma_u_deg=target.sigma_u_deg,
+    sigma_v_deg=target.sigma_v_deg,
+    direction_deg=target.direction_deg,
+    phase_deg=target.phase_deg,
+    background~,
+    contrast=target.contrast,
+  ) catch {
+    err => raise Carrier(err)
+  }
+  let direction = target.direction_deg.mod(180).abs()
+  if direction != 90 {
+    ignore(
+      display.check_sampling(min_px=left, max_px=left + span_x, frequency_cpd~) catch {
+        err => raise SamplingX(err)
+      },
+    )
+  }
+  if direction != 0 {
+    ignore(
+      display.check_sampling(min_px=top - span_y, max_px=top, frequency_cpd~) catch {
+        err => raise SamplingY(err)
+      },
+    )
+  }
+  let samples : ReadOnlyArray[Sample] = ReadOnlyArray::makei(count, index => {
+    let (row, column) = pixel_at(index, width_px)
+    let light = if column >= window.left_px &&
+      column < window.left_px + window.width_px &&
+      row >= window.top_px &&
+      row < window.top_px + window.height_px {
+      let x_deg = signed_gap(
+        display,
+        column.to_double() + 0.5 - half_width,
+        center_x,
+      ) catch {
+        err => raise Geometry(err)
+      }
+      let y_deg = signed_gap(
+        display,
+        half_height - row.to_double() - 0.5,
+        center_y,
+      ) catch {
+        err => raise Geometry(err)
+      }
+      patch.sample(x_deg~, y_deg~) catch {
+        err => raise Carrier(err)
+      }
+    } else {
+      background
+    }
+    let encoded = light.encode() catch { err => raise Encoding(err) }
+    { linear: light, srgb: encoded, }
+  })
+  let gray8 = Bytes::makei(count, index => {
+    let mode : @quantization.Mode = match mode {
+      Nearest => Nearest
+      Bayer4 => {
+        let (row, column) = pixel_at(index, width_px)
+        Bayer4(x=column, y=row)
+      }
+    }
+    @quantization.gray8(samples[index].srgb, mode~) catch {
+      err => raise Quantization(err)
+    }
+  })
+  { width_px, height_px, samples, gray8, }
+}

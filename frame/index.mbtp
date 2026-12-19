@@ -1,0 +1,34 @@
+///|
+predicate row_major(index : Int32, width : Int32, pixel : (Int32, Int32)) {
+  match pixel {
+    (row, column) => row >= 0 && column >= 0 && column < width &&
+      row * width >= 0 && row * width <= index && row * width + column == index
+  }
+}
+
+///|
+predicate valid_pixel(
+  width : Int32, height : Int32, length : Int32, row : Int32, column : Int32,
+) {
+  width > 0 && height > 0 && width <= 2147483647 / height && length == width * height &&
+    length <= 4194304 && row >= 0 && row < height && column >= 0 && column < width
+}
+
+///|
+predicate inside_buffer(width : Int32, length : Int32, row : Int32, column : Int32) {
+  0 <= row * width && row * width <= row * width + column && row * width + column < length
+}
+
+///|
+lemma pixel_in_buffer(
+  width : Int32, height : Int32, length : Int32, row : Int32, column : Int32,
+) where {
+  proof_require: valid_pixel(width, height, length, row, column),
+  proof_ensure: inside_buffer(width, length, row, column),
+} {
+  proof_assert row * width >= 0
+  proof_assert row + 1 <= height
+  proof_assert (row + 1) * width <= height * width
+  proof_assert row * width + width <= length
+  proof_assert row * width + column < length
+}
