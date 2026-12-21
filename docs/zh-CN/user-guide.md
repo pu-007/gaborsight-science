@@ -63,6 +63,8 @@
 
 详见 [`frame/README.mbt.md`](../../frame/README.mbt.md) 中的 5×5 可执行测试与 240×176 斜纹诊断图。
 
+画布较大而目标窗口较小时，可调用[`generate_local_stimulus`](api-reference.md)。它按原画布几何和 Bayer 原点采样，只分配目标窗口。宿主将 `LocalFrame.pixels.gray8` 贴到 `LocalFrame.window`，再用 `background_srgb` 填充其余画布。3840×2160 画布上的 2×2 目标因此只返回四个样本，不触发全幅面积上限。2160×2160 窗口仍会报告 `LocalPixelLimit(4665600, 4194304)`。
+
 两帧均使用 `Nearest`，请比较索引 12 的 218 与 188。
 
 ## 6. 试次时间轴与自适应阶梯规则

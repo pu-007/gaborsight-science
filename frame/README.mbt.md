@@ -62,6 +62,46 @@ test "中心亮峰" {
 - 同一 `Target.frequency_cpd` 构造[载波](../gabor/README.mbt.md)并检查采样。方向为从右逆时针量的频率向量角，而非条纹角。令 `a = left_px − W/2`、`b = H/2 − top_px`。水平方向（模 180° 为 0°）查 x 闭区间 `[a,a+窗口宽]`；垂直方向查 y 闭区间 `[b−窗口高,b]`。其他方向在两轴都查**完整**载频，较投影检查保守，可能拒绝本可通过的斜纹。零对比度也校验。取区间离零最近的 `p`，导数给出的局部阈值为 `π(S²+p²)/(360S)` cpd。以 `Display::nyquist_cpd` 的可表示阈值为准，达到或超过即拒绝，`SamplingX/Y` 保留底层错误及欠采样时的 px/周期。只限制载波，不保证高斯、矩形截断、量化或显示链无混叠。
 - 先在线性域取 `L = L0 (1 + Cg)`。每个点（含背景）只[编码](../photometry/README.mbt.md)一次，再按[就近半值进一或 Bayer4](../quantization/README.mbt.md)量化。Bayer 的坐标是整帧 `(c,r)`，原点不随窗口移动。`Geometry`、`Carrier`、`Encoding`、`Quantization` 保留错误来源。白点正调制等越界直接失败，不裁切、不返回部分帧。设备亮度、物理时延、浏览器呈现、刺激叠加和临床用途不在此模型内。
 
+## 只生成局部窗口
+
+generate_stimulus 会为整幅缓冲分配样本与灰度码，因此仍先应用全幅 4,194,304 点上限。要在 4K 画布里只请求局部刺激，用 generate_local_stimulus。画布尺寸和窗口位置仍以全幅左上角零基缓冲像素给出，角坐标仍相对全画布与窗口中心计算，Bayer 仍从全画布原点取相位。只有 window.width_px × window.height_px 个样本和字节被分配。返回 LocalFrame.window 是贴图位置，LocalFrame.pixels 是紧密的行优先局部帧。其余画布由调用方填背景。
+
+局部输出沿用同一面积上限。LocalPixelLimit 携带 Int64 请求面积和 Int32 上限。整数检查先验证窗口正尺寸与边界，再把两个正 Int32 窗口尺寸扩宽后相乘，超限时不会分配数组。原有全帧接口和 FrameError 行为保留。
+
+```mbt check
+///|
+test "4K target window allocates four pixels in full-canvas coordinates" {
+  let crop = @frame.generate_local_stimulus(
+    display=@geometry.Display::new(
+      reference_mm=85.6,
+      reference_px=856,
+      distance_mm=500,
+    ),
+    canvas_width_px=3840,
+    canvas_height_px=2160,
+    window={ left_px: 1919, top_px: 1079, width_px: 2, height_px: 2, },
+    target={
+      frequency_cpd: 2,
+      sigma_u_deg: 0.25,
+      sigma_v_deg: 0.5,
+      direction_deg: 0,
+      phase_deg: 0,
+      contrast: 0.4,
+    },
+    background=@photometry.LinearLight::new(0.5),
+    mode=@frame.Nearest,
+  )
+  assert_eq(crop.pixels.samples.length(), 4)
+  assert_eq(crop.pixels.gray8.length(), 4)
+  for i in 0..<4 {
+    assert_eq(crop.pixels.gray8[i].to_int(), 218)
+  }
+  assert_eq(@frame.pixel_limit(), 4194304)
+}
+```
+
+对于 Bayer 背景，宿主需按全局坐标生成 4×4 的 187/188 平面图块并从全画布原点铺开。移动目标后也要恢复旧窗口区域的背景。完整误差与边界样例见黑盒 frame/local_frame_test.mbt。
+
 ## 反例与复算
 
 `d0e4b6b` 没有此包。先加声明和[黑盒测试](frame_test.mbt)，`moon test frame --deny-warn` 报 `0068` 缺实现，非旧算法算错。[轴向测试](sampling_test.mbt) 在 `[5,10]` px 及其镜像取局部 Nyquist 阈值的 binary64 前驱、等号、后继，要求通过、拒绝、拒绝。恰好 2 px/周期也拒绝。

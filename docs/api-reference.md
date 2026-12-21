@@ -83,6 +83,10 @@ Interface: [`frame/pkg.generated.mbti`](../frame/pkg.generated.mbti) · Runnable
 - `pub(all) suberror FrameError { InvalidSize; AreaOverflow; PixelLimit; Geometry(@geometry.GeometryError); SamplingX(@geometry.GeometryError); SamplingY(@geometry.GeometryError); Carrier(@gabor.GaborError); Encoding(@photometry.PhotometryError); Quantization(@quantization.QuantizationError) }`
 - `pub fn generate_stimulus(display~ : @geometry.Display, width_px~ : Int32, height_px~ : Int32, window~ : Window, target~ : Target, background~ : @photometry.LinearLight, mode~ : Mode) -> Frame raise FrameError`
   - **Domain & layout:** `width_px > 0`, `height_px > 0`, `width_px * height_px <= 4_194_304`. Window dimensions must be positive and the window must fit the buffer. Invalid bounds raise `Geometry`, failed sampling checks raise `SamplingX` or `SamplingY`. Row-major index `row * width_px + column` from top-left `(0, 0)`.
+- `pub struct LocalFrame { canvas_width_px; canvas_height_px; window : Window; pixels : Frame; background_srgb : @photometry.Srgb }` — `pixels` contains only the target window, row-major from its top-left. `window` retains its top-left-origin full-canvas location.
+- `pub(all) suberror LocalFrameError { LocalPixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32); Render(FrameError) }`
+- `pub fn pixel_limit() -> Int32` — output limit, currently `4_194_304` samples.
+- `pub fn generate_local_stimulus(display~, canvas_width_px~, canvas_height_px~, window~, target~, background~, mode~) -> LocalFrame raise LocalFrameError` — canvas and window use buffer pixels. Checks canvas and window dimensions, window bounds, then the window area. Allocates only `window.width_px * window.height_px` samples and bytes. Pixel centers, visual angles and axial Nyquist checks use the original canvas. `Bayer4` uses full-canvas coordinates `(window.left_px + column, window.top_px + row)`. Resource errors report the Int64 requested area and the output limit. Geometry, carrier, sampling, encoding and quantization failures are wrapped in `Render(FrameError)`.
 
 ## 7. Tumbling E Optotype Mask — `pu-007/gaborsight-science/tumbling_e`
 

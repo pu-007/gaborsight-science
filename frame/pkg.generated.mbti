@@ -9,7 +9,11 @@ import {
 }
 
 // Values
+pub fn generate_local_stimulus(display~ : @geometry.Display, canvas_width_px~ : Int32, canvas_height_px~ : Int32, window~ : Window, target~ : Target, background~ : @photometry.LinearLight, mode~ : Mode) -> LocalFrame raise LocalFrameError
+
 pub fn generate_stimulus(display~ : @geometry.Display, width_px~ : Int32, height_px~ : Int32, window~ : Window, target~ : Target, background~ : @photometry.LinearLight, mode~ : Mode) -> Frame raise FrameError
+
+pub fn pixel_limit() -> Int32
 
 // Errors
 pub(all) suberror FrameError {
@@ -24,12 +28,25 @@ pub(all) suberror FrameError {
   Quantization(@quantization.QuantizationError)
 }
 
+pub(all) suberror LocalFrameError {
+  LocalPixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32)
+  Render(FrameError)
+}
+
 // Types and methods
 pub struct Frame {
   width_px : Int32
   height_px : Int32
   samples : ReadOnlyArray[Sample]
   gray8 : Bytes
+}
+
+pub struct LocalFrame {
+  canvas_width_px : Int32
+  canvas_height_px : Int32
+  window : Window
+  pixels : Frame
+  background_srgb : @photometry.Srgb
 }
 
 pub(all) enum Mode {

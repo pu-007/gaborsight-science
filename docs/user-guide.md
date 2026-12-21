@@ -64,6 +64,8 @@ All stimulus modulation happens in **relative linear light** (`photometry::Linea
 
 See the executable 5×5 test and 240×176 oblique diagnostics in [`frame/README.mbt.md`](../frame/README.mbt.md).
 
+For a large canvas with a small target, [`generate_local_stimulus`](api-reference.md) keeps the same full-canvas geometry and Bayer origin while allocating only the target window. Paste `LocalFrame.pixels.gray8` at `LocalFrame.window` and fill the remaining canvas from `background_srgb`. A 3840×2160 canvas with a 2×2 target therefore returns four samples instead of failing the full-frame pixel limit. A 2160×2160 local window still reports `LocalPixelLimit(4665600, 4194304)`.
+
 With `Nearest`, compare byte 12 in the two frames. Expect 218 for the target and 188 for the blank.
 
 ## 6. Trials, Timing & Adaptive Staircase Rules

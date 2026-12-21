@@ -76,6 +76,10 @@
 - `pub struct Frame { width_px : Int32; height_px : Int32; samples : ReadOnlyArray[Sample]; gray8 : Bytes }`
 - `pub(all) suberror FrameError { InvalidSize; AreaOverflow; PixelLimit; Geometry(@geometry.GeometryError); SamplingX(@geometry.GeometryError); SamplingY(@geometry.GeometryError); Carrier(@gabor.GaborError); Encoding(@photometry.PhotometryError); Quantization(@quantization.QuantizationError) }`
 - `pub fn generate_stimulus(display~ : @geometry.Display, width_px~ : Int32, height_px~ : Int32, window~ : Window, target~ : Target, background~ : @photometry.LinearLight, mode~ : Mode) -> Frame raise FrameError` — 帧与窗口宽高须为正，窗口左上角从零计，窗口越界报 `Geometry`，载频按轴检查，不足时报 `SamplingX` 或 `SamplingY`。限制 `width_px * height_px <= 4_194_304`，按行优先 `row * width_px + column` 存储。
+- `pub struct LocalFrame { canvas_width_px; canvas_height_px; window : Window; pixels : Frame; background_srgb : @photometry.Srgb }` — `pixels` 仅含目标窗口，按窗口左上角行优先存储；`window` 保留原画布左上角零基位置。
+- `pub(all) suberror LocalFrameError { LocalPixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32); Render(FrameError) }`
+- `pub fn pixel_limit() -> Int32` — 当前输出上限为 `4_194_304` 点。
+- `pub fn generate_local_stimulus(display~, canvas_width_px~, canvas_height_px~, window~, target~, background~, mode~) -> LocalFrame raise LocalFrameError` — 画布与窗口均以缓冲像素表示。检查画布与窗口尺寸、窗口边界及局部面积，只分配 `window.width_px * window.height_px` 个样本和字节。像素中心、视角及轴向 Nyquist 检查采用原画布。`Bayer4` 使用全幅坐标 `(window.left_px + column, window.top_px + row)`。资源错误报告 Int64 请求面积与上限；几何、载波、采样、编码和量化错误包装在 `Render(FrameError)`。
 
 ## 7. Tumbling E 视标掩码 — `pu-007/gaborsight-science/tumbling_e`
 

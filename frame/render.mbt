@@ -22,18 +22,23 @@ fn signed_gap(
 }
 
 ///|
-/// Render a single pixel-aligned window. Reject invalid size, bounds, carrier,
-/// local sampling or light before exposing any output. No external state.
-pub fn generate_stimulus(
-  display~ : @geometry.Display,
-  width_px~ : Int32,
-  height_px~ : Int32,
-  window~ : Window,
-  target~ : Target,
-  background~ : @photometry.LinearLight,
-  mode~ : Mode,
-) -> Frame raise FrameError {
-  let count = checked_area(width_px, height_px)
+priv struct PreparedWindow {
+  half_width : Double
+  half_height : Double
+  center_x : Double
+  center_y : Double
+  carrier : @gabor.Gabor
+}
+
+///|
+fn prepare_window(
+  display : @geometry.Display,
+  width_px : Int32,
+  height_px : Int32,
+  window : Window,
+  target : Target,
+  background : @photometry.LinearLight,
+) -> PreparedWindow raise FrameError {
   let half_width = width_px.to_double() / 2
   let half_height = height_px.to_double() / 2
   let left = window.left_px.to_double() - half_width
@@ -53,7 +58,7 @@ pub fn generate_stimulus(
     err => raise Geometry(err)
   }
   let frequency_cpd = target.frequency_cpd
-  let patch = @gabor.Gabor::new(
+  let carrier = @gabor.Gabor::new(
     frequency_cpd~,
     sigma_u_deg=target.sigma_u_deg,
     sigma_v_deg=target.sigma_v_deg,
@@ -79,46 +84,88 @@ pub fn generate_stimulus(
       },
     )
   }
+  { half_width, half_height, center_x, center_y, carrier, }
+}
+
+///|
+fn sample_at(
+  display : @geometry.Display,
+  prepared : PreparedWindow,
+  row : Int32,
+  column : Int32,
+) -> @photometry.LinearLight raise FrameError {
+  let x_deg = signed_gap(
+    display,
+    column.to_double() + 0.5 - prepared.half_width,
+    prepared.center_x,
+  ) catch {
+    err => raise Geometry(err)
+  }
+  let y_deg = signed_gap(
+    display,
+    prepared.half_height - row.to_double() - 0.5,
+    prepared.center_y,
+  ) catch {
+    err => raise Geometry(err)
+  }
+  prepared.carrier.sample(x_deg~, y_deg~) catch {
+    err => raise Carrier(err)
+  }
+}
+
+///|
+fn encode_sample(light : @photometry.LinearLight) -> Sample raise FrameError {
+  let encoded = light.encode() catch { err => raise Encoding(err) }
+  { linear: light, srgb: encoded, }
+}
+
+///|
+fn encode_byte(
+  srgb : @photometry.Srgb,
+  mode : Mode,
+  row : Int32,
+  column : Int32,
+) -> Byte raise FrameError {
+  let mode : @quantization.Mode = match mode {
+    Nearest => Nearest
+    Bayer4 => Bayer4(x=column, y=row)
+  }
+  @quantization.gray8(srgb, mode~) catch {
+    err => raise Quantization(err)
+  }
+}
+
+///|
+/// Render a single pixel-aligned window. Reject invalid size, bounds, carrier,
+/// local sampling or light before exposing any output. No external state.
+pub fn generate_stimulus(
+  display~ : @geometry.Display,
+  width_px~ : Int32,
+  height_px~ : Int32,
+  window~ : Window,
+  target~ : Target,
+  background~ : @photometry.LinearLight,
+  mode~ : Mode,
+) -> Frame raise FrameError {
+  let count = checked_area(width_px, height_px)
+  let prepared = prepare_window(
+    display, width_px, height_px, window, target, background,
+  )
   let samples : ReadOnlyArray[Sample] = ReadOnlyArray::makei(count, index => {
     let (row, column) = pixel_at(index, width_px)
     let light = if column >= window.left_px &&
       column < window.left_px + window.width_px &&
       row >= window.top_px &&
       row < window.top_px + window.height_px {
-      let x_deg = signed_gap(
-        display,
-        column.to_double() + 0.5 - half_width,
-        center_x,
-      ) catch {
-        err => raise Geometry(err)
-      }
-      let y_deg = signed_gap(
-        display,
-        half_height - row.to_double() - 0.5,
-        center_y,
-      ) catch {
-        err => raise Geometry(err)
-      }
-      patch.sample(x_deg~, y_deg~) catch {
-        err => raise Carrier(err)
-      }
+      sample_at(display, prepared, row, column)
     } else {
       background
     }
-    let encoded = light.encode() catch { err => raise Encoding(err) }
-    { linear: light, srgb: encoded, }
+    encode_sample(light)
   })
   let gray8 = Bytes::makei(count, index => {
-    let mode : @quantization.Mode = match mode {
-      Nearest => Nearest
-      Bayer4 => {
-        let (row, column) = pixel_at(index, width_px)
-        Bayer4(x=column, y=row)
-      }
-    }
-    @quantization.gray8(samples[index].srgb, mode~) catch {
-      err => raise Quantization(err)
-    }
+    let (row, column) = pixel_at(index, width_px)
+    encode_byte(samples[index].srgb, mode, row, column)
   })
   { width_px, height_px, samples, gray8, }
 }
