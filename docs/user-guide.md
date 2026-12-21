@@ -100,11 +100,11 @@ The example starts from seed 1. Each trial has one target interval and one blank
 
 - **Trial 1, attempt 1.** Draw the plan. State `1` advances to `48271` and the target goes in interval 1.
 - **Trial 1, attempt 2.** Reuse the saved plan. The next state remains `48271`.
-- **Trial 2, attempt 1.** Draw from `48271` and advance to `182605794`.
+- **Trial 2, attempt 1.** Draw from `48271` and advance to `182605794`. The target is again in interval 1.
 
-![Trial 1 attempt 2 reuses the saved plan. Trial 2 starts at the saved state 48271 and advances to 182605794.](images/two-interval-replay.svg)
+![Trial 1 attempt 2 reuses the saved plan. Trial 2 starts at state 48271 and advances to 182605794. All three rows show interval 1 for this seed. Other seeds can place the target in interval 2.](images/two-interval-replay.svg)
 
-*Synthetic planner output. Rebuild it from the repository root with `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg`.* To enlarge the figure, select **Raw** on the GitHub file page or download the SVG, open it separately, and zoom in. [Replay figure SVG file](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt)
+*Synthetic planner output. Rebuild it from the repository root with `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg`.* To enlarge the figure, select **Raw** on the GitHub file page or download the SVG, open it separately, and zoom in. On a narrow screen, open the **…** menu in the **Preview** bar and choose **View** or **Download**. [Replay figure SVG file](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt)
 
 Record the algorithm version and both states with the plan. On interruption, keep the same trial and reuse its plan for the next attempt. To reconstruct a lost plan, check that the recorded version matches `algorithm_version`, validate the saved pre-state with `State::new`, and call `plan` on that pre-state. Verify the recorded post-state and target. Draw from the post-state only when beginning a new trial. See the [two-interval planner API](api-reference.md#9-two-interval-plan) and [简体中文](zh-CN/user-guide.md#生成并重放两时段计划).
 
