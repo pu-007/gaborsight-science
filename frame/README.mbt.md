@@ -68,6 +68,8 @@ generate_stimulus 会为整幅缓冲分配样本与灰度码，因此仍先应�
 
 局部输出沿用同一面积上限。LocalPixelLimit 携带 Int64 请求面积和 Int32 上限。整数检查先验证窗口正尺寸与边界，再把两个正 Int32 窗口尺寸扩宽后相乘，超限时不会分配数组。原有全帧接口和 FrameError 行为保留。
 
+在仓库根运行 `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn`，核对局部缓冲索引 `0` 至 `3` 的四个字节。
+
 ```mbt check
 ///|
 test "4K target window allocates four pixels in full-canvas coordinates" {
@@ -100,7 +102,7 @@ test "4K target window allocates four pixels in full-canvas coordinates" {
 }
 ```
 
-对于 Bayer 背景，宿主需按全局坐标生成 4×4 的 187/188 平面图块并从全画布原点铺开。移动目标后也要恢复旧窗口区域的背景。完整误差与边界样例见黑盒 frame/local_frame_test.mbt。
+填充窗外时，宿主对 `background_srgb` 使用与窗口相同的量化模式。用 `Bayer4(x=column, y=row)` 时，行列取全画布坐标。此例的 0.5 线性光背景若用 Bayer4，可从全画布原点铺开由 187 和 188 组成的 4×4 图块。移动目标后也要按原相位恢复旧窗口区域的背景。误差与边界样例见[局部帧黑盒测试](local_frame_test.mbt)。
 
 ## 反例与复算
 
@@ -149,6 +151,8 @@ moon prove frame --deny-warn
 cat _build/verif/frame/frame.proof.json
 ```
 
-RC2、Z3 4.15.4 默认数学整数环境下，`pixel_at'vc` 与 `pixel_in_buffer'vc` 共 7 个目标通过。额外用 `MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon prove frame --deny-warn --target-dir "$(mktemp -d)"` 检查机器整数：6 个目标通过，通用引理有 5 个目标超时，未完成这套证明。未形式化验证 `checked_area`、标准库分配和回调、整个渲染流程或浮点运算。
+历史基线 `1f2ce7c` 的默认数学整数模型通过 7 个 `frame` 目标，机器整数模型通过 6 个，另有 5 个 `pixel_in_buffer` 目标超时。引理修订后，MoonBit RC2 与 Z3 4.15.4 的默认数学整数模型通过 18 个 `frame` 目标，独立机器整数模型通过 19 个，均无失败。阶梯规则在默认模型下另有 2 个目标通过。详见[当前证明结果](../docs/proof.md#当前证明结果)和[复现命令](../docs/proof.md#复现)。
+
+证明覆盖 `pixel_at` 的索引拆分契约，以及 `pixel_in_buffer` 在合法坐标和面积前提下的索引界。未形式化覆盖 `checked_area`、局部窗口边界与 Int64 面积检查、局部到全幅的坐标换算、标准库分配及回调索引、调用方满足契约前提、完整渲染流程或浮点运算。局部帧的坐标、面积、Bayer 相位和输出由[黑盒测试](local_frame_test.mbt)核对。
 
 负对照仅在副本交换 `pixel_at` 的商和余数。1×5 帧把单点亮窗移到零基行 1、列 0 时，索引 1 应为 218，实际为 188。此时 `pixel_at'vc` 后置条件超时；具体反例来自运行测试，超时只说明未证成。

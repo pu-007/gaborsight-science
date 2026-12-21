@@ -49,6 +49,8 @@ MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon pro
 cat "$out/verif/frame/frame.proof.json"
 ```
 
+### 当前证明结果
+
 2026-12-21 使用 MoonBit RC2 和 Z3 4.15.4，默认模型下单帧 18 个、阶梯 2 个目标通过，机器整数模型下单帧 19 个目标通过，均无失败。基线 `1f2ce7c` 的机器整数模型为 6 个通过、5 个超时。旧超时均位于 `pixel_in_buffer`，涉及行起点非负、下一行起点上界、行末上界、索引小于长度和最终后置条件。求解器会拆分命题，计数随模型和拆分结果而变。
 
 ## 仅在隔离副本复现的反例

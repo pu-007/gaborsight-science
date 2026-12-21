@@ -62,11 +62,15 @@ All stimulus modulation happens in **relative linear light** (`photometry::Linea
 - Outside `Window`, pixels hold the background value without silently altering the Gaussian envelope.
 - Read `frame.samples` for linear light and sRGB values; use `frame.gray8` only as the 8-bit encoded output buffer.
 
-See the executable 5×5 test and 240×176 oblique diagnostics in [`frame/README.mbt.md`](../frame/README.mbt.md).
+### Check the center of a 5×5 frame
 
-For a large canvas with a small target, [`generate_local_stimulus`](api-reference.md) keeps the same full-canvas geometry and Bayer origin while allocating only the target window. Paste `LocalFrame.pixels.gray8` at `LocalFrame.window` and fill the remaining canvas from `background_srgb`. A 3840×2160 canvas with a 2×2 target therefore returns four samples instead of failing the full-frame pixel limit. A 2160×2160 local window still reports `LocalPixelLimit(4665600, 4194304)`.
+Run `moon run examples/generate_stimulus` and compare `center` and `flat`, two 5×5 frames from the [example](../examples/generate_stimulus/main.mbt). In each frame, zero-based row 2 and column 2 give byte index `12`. With `Nearest`, expect `218` for the target and `188` for the blank. See the [5×5 center test](../frame/README.mbt.md#先核对-55-的中心点) and the [240×176 oblique diagnostics](../frame/README.mbt.md#从斜纹读出方向和截面).
 
-With `Nearest`, compare byte 12 in the two frames. Expect 218 for the target and 188 for the blank.
+### Render a 2×2 window on a 4K canvas
+
+[`generate_local_stimulus`](api-reference.md#6-single-target-grayscale-frame--pu-007gaborsight-scienceframe) uses the full-canvas geometry and allocates only the target window. In the [runnable 4K example](../frame/README.mbt.md#只生成局部窗口), the 2×2 window on a 3840×2160 canvas returns four samples and four gray bytes. Read only local indices `0` through `3` in `LocalFrame.pixels.gray8`. All four bytes are `218` with `Nearest`. A 2160×2160 local window exceeds the cap and reports `LocalPixelLimit(4665600, 4194304)`.
+
+Paste the local buffer at `LocalFrame.window` and fill the rest of the canvas by quantizing `background_srgb` with the same mode. For `Bayer4`, use each background pixel's full-canvas column and row, so the background and target share the phase anchored at `(0, 0)`.
 
 ## 6. Trials, Timing & Adaptive Staircase Rules
 
