@@ -1,0 +1,107 @@
+# API Reference
+
+[Home](../README.md) · [Docs Index](README.md) · [简体中文](zh-CN/api-reference.md) · [← User Guide](user-guide.md) · [Next: Examples Gallery →](examples.md)
+
+Every package in `pu-007/gaborsight-science` can be imported independently without a browser, DOM, clock, or database. Signatures below match the compiler-generated `pkg.generated.mbti` files at the current commit.
+
+All arguments are required except `pixels_per_cell`.
+
+## 1. Root Package — `pu-007/gaborsight-science`
+
+Interface: [`pkg.generated.mbti`](../pkg.generated.mbti) · Example: [`examples/spacing/main.mbt`](../examples/spacing/main.mbt)
+
+- `pub(all) enum Spacing { Degrees(Double); Wavelengths(Double); Sigmas(Double) }`
+- `pub fn Spacing::degrees(Self, frequency_cpd~ : Double, sigma_deg~ : Double) -> Double raise`
+  - **Units & domain:** `frequency_cpd > 0` (cycles/degree, finite), `sigma_deg > 0` (degrees, finite), spacing payload `>= 0` (finite).
+  - **Returns:** Angular separation in degrees (`n / frequency_cpd` for `Wavelengths(n)`, `n * sigma_deg` for `Sigmas(n)`, `d` for `Degrees(d)`).
+  - **Errors:** Raises on non-finite inputs, non-positive `frequency_cpd` or `sigma_deg`, negative spacing, overflow, or non-zero spacing underflowing to zero.
+
+## 2. Display Geometry — `pu-007/gaborsight-science/geometry`
+
+Interface: [`geometry/pkg.generated.mbti`](../geometry/pkg.generated.mbti) · Deep dive: [`docs/geometry.md`](geometry.md) · Example: [`examples/geometry/main.mbt`](../examples/geometry/main.mbt)
+
+- `pub struct Display` (opaque; constructed via `Display::new`)
+- `pub(all) suberror GeometryError { InvalidInput(String); Unrepresentable; OutsideImage; Undersampled(pixels_per_cycle~ : Double) }`
+- `pub fn Display::new(reference_mm~ : Double, reference_px~ : Double, distance_mm~ : Double) -> Self raise GeometryError`
+  - **Units & domain:** All three finite, positive binary64 normal numbers (`mm` for physical size/distance, buffer `px` for `reference_px`).
+  - **Errors:** `InvalidInput` for non-finite/non-positive inputs; `Unrepresentable` if density or scale overflows or underflows to subnormal/zero.
+- `pub fn Display::px_per_mm(Self) -> Double` — returns calibrated pixel density `ρ = reference_px / reference_mm` (px/mm).
+- `pub fn Display::width_deg(Self, width_px~ : Double) -> Double raise GeometryError` — centered full width `width_px >= 0` (px) → visual angle in degrees.
+- `pub fn Display::width_px(Self, width_deg~ : Double) -> Double raise GeometryError` — centered visual angle in `[0, 180)` deg → buffer pixels.
+- `pub fn Display::position_deg(Self, offset_px~ : Double) -> Double raise GeometryError` — signed single-axis pixel coordinate (`+` right or up) → angle in degrees.
+- `pub fn Display::offset_px(Self, position_deg~ : Double) -> Double raise GeometryError` — signed angle in `(-90, 90)` deg → buffer pixel coordinate.
+- `pub fn Display::separation_deg(Self, a_px~ : Double, b_px~ : Double) -> Double raise GeometryError` — angular distance `|θ(b) − θ(a)|` in degrees between two coordinates on the same axis.
+- `pub fn Display::nyquist_cpd(Self, min_px~ : Double, max_px~ : Double) -> Double raise GeometryError` — binary64 axial Nyquist rejection threshold `T` (cpd) over closed interval `[min_px, max_px]` (`min_px <= max_px`).
+- `pub fn Display::check_sampling(Self, min_px~ : Double, max_px~ : Double, frequency_cpd~ : Double) -> Double raise GeometryError` — returns `pixels_per_cycle` when `0 < frequency_cpd < T`; raises `Undersampled(pixels_per_cycle~)` when `frequency_cpd >= T`.
+- `pub fn check_bounds(image_width_px~ : Int32, image_height_px~ : Int32, center_x_px~ : Double, center_y_px~ : Double, width_px~ : Double, height_px~ : Double) -> Unit raise GeometryError` — checks that a centered rectangle fits inside an `image_width_px × image_height_px` buffer without clipping; raises `OutsideImage` if any edge exceeds `±W/2` or `±H/2`.
+
+## 3. Photometry — `pu-007/gaborsight-science/photometry`
+
+Interface: [`photometry/pkg.generated.mbti`](../photometry/pkg.generated.mbti) · Runnable guide: [`photometry/README.mbt.md`](../photometry/README.mbt.md) · Example: [`examples/photometry/main.mbt`](../examples/photometry/main.mbt)
+
+- `pub struct LinearLight { value : Double }` (read-only `.value` in `[0, 1]`)
+- `pub struct Srgb { value : Double }` (read-only `.value` in `[0, 1]`)
+- `pub(all) suberror PhotometryError { InvalidSrgb; InvalidLight; InvalidContrast; InvalidSample; ReversedExtrema; ZeroDenominator; OutOfRange; Underflow }`
+- `pub fn LinearLight::new(Double) -> Self raise PhotometryError` — finite value in `[0, 1]`.
+- `pub fn LinearLight::encode(Self) -> Srgb raise PhotometryError` — W3C single-channel linear → sRGB transfer function.
+- `pub fn LinearLight::modulate(Self, contrast~ : Double, sample~ : Double) -> Self raise PhotometryError` — computes `L0 · (1 + contrast · sample)` for `contrast ∈ [0, 1]`, `sample ∈ [-1, 1]`; rejects overflow (`OutOfRange`) and positive-result underflow (`Underflow`) without silent clamping.
+- `pub fn Srgb::new(Double) -> Self raise PhotometryError` — finite value in `[0, 1]`.
+- `pub fn Srgb::decode(Self) -> LinearLight raise PhotometryError` — W3C single-channel sRGB → linear transfer function.
+- `pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError` — computes `(maximum − minimum) / (maximum + minimum)`; raises `ReversedExtrema` if `minimum > maximum` or `ZeroDenominator` if both are `0`.
+
+## 4. 8-Bit Quantization — `pu-007/gaborsight-science/quantization`
+
+Interface: [`quantization/pkg.generated.mbti`](../quantization/pkg.generated.mbti) · Runnable guide: [`quantization/README.mbt.md`](../quantization/README.mbt.md) · Example: [`examples/quantization/main.mbt`](../examples/quantization/main.mbt)
+
+- `pub(all) enum Mode { Nearest; Bayer4(x~ : Int32, y~ : Int32) }`
+- `pub(all) suberror QuantizationError { NegativePixel(x~ : Int32, y~ : Int32) }`
+- `pub fn gray8(@photometry.Srgb, mode~ : Mode) -> Byte raise QuantizationError`
+  - **Units & domain:** Accepts already-encoded `Srgb` (never re-encodes). `Bayer4` requires `x >= 0, y >= 0` in full-buffer coordinates (`x` right, `y` down).
+  - **Returns:** 8-bit grayscale `Byte` in `0..=255`.
+  - **Errors:** `NegativePixel(x~, y~)` if either coordinate is negative.
+
+## 5. Gabor Point Sampling — `pu-007/gaborsight-science/gabor`
+
+Interface: [`gabor/pkg.generated.mbti`](../gabor/pkg.generated.mbti) · Runnable guide: [`gabor/README.mbt.md`](../gabor/README.mbt.md) · Example: [`examples/gabor/main.mbt`](../examples/gabor/main.mbt)
+
+- `pub struct Gabor` (opaque; immutable after construction)
+- `pub(all) suberror GaborError { InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidDirection; InvalidPhase; InvalidPosition; Unrepresentable; Photometry(@photometry.PhotometryError) }`
+- `pub fn Gabor::new(frequency_cpd~ : Double, sigma_u_deg~ : Double, sigma_v_deg~ : Double, direction_deg~ : Double, phase_deg~ : Double, background~ : @photometry.LinearLight, contrast~ : Double) -> Self raise GaborError`
+  - **Units & domain:** `frequency_cpd > 0` (cpd), `sigma_u_deg > 0` and `sigma_v_deg > 0` (deg), finite `direction_deg` and `phase_deg` (deg), `contrast ∈ [0, 1]`.
+- `pub fn Gabor::sample(Self, x_deg~ : Double, y_deg~ : Double) -> @photometry.LinearLight raise GaborError`
+  - **Units & domain:** Finite angular offsets from stimulus center (`+x` right, `+y` up, deg). Rejects `|f·u| >= 2^51` cycles or non-finite/underflowing intermediate products with `Unrepresentable`.
+
+## 6. Single-Target Grayscale Frame — `pu-007/gaborsight-science/frame`
+
+Interface: [`frame/pkg.generated.mbti`](../frame/pkg.generated.mbti) · Runnable guide: [`frame/README.mbt.md`](../frame/README.mbt.md) · Example: [`examples/generate_stimulus/main.mbt`](../examples/generate_stimulus/main.mbt)
+
+- `pub(all) struct Window { left_px : Int32; top_px : Int32; width_px : Int32; height_px : Int32 }`
+- `pub(all) struct Target { frequency_cpd : Double; sigma_u_deg : Double; sigma_v_deg : Double; direction_deg : Double; phase_deg : Double; contrast : Double }`
+- `pub(all) enum Mode { Nearest; Bayer4 }`
+- `pub struct Sample { linear : @photometry.LinearLight; srgb : @photometry.Srgb }`
+- `pub struct Frame { width_px : Int32; height_px : Int32; samples : ReadOnlyArray[Sample]; gray8 : Bytes }`
+- `pub(all) suberror FrameError { InvalidSize; AreaOverflow; PixelLimit; Geometry(@geometry.GeometryError); SamplingX(@geometry.GeometryError); SamplingY(@geometry.GeometryError); Carrier(@gabor.GaborError); Encoding(@photometry.PhotometryError); Quantization(@quantization.QuantizationError) }`
+- `pub fn generate_stimulus(display~ : @geometry.Display, width_px~ : Int32, height_px~ : Int32, window~ : Window, target~ : Target, background~ : @photometry.LinearLight, mode~ : Mode) -> Frame raise FrameError`
+  - **Domain & layout:** `width_px > 0`, `height_px > 0`, `width_px * height_px <= 4_194_304`. Window dimensions must be positive and the window must fit the buffer. Invalid bounds raise `Geometry`, failed sampling checks raise `SamplingX` or `SamplingY`. Row-major index `row * width_px + column` from top-left `(0, 0)`.
+
+## 7. Tumbling E Optotype Mask — `pu-007/gaborsight-science/tumbling_e`
+
+Interface: [`tumbling_e/pkg.generated.mbti`](../tumbling_e/pkg.generated.mbti) · Package guide: [`tumbling_e/README.md`](../tumbling_e/README.md) · Example: [`examples/tumbling_e/main.mbt`](../examples/tumbling_e/main.mbt)
+
+- `pub(all) enum Opening { Right; Down; Left; Up }` (`#derive(Eq, @debug.Debug)`)
+- `pub(all) suberror MaskError { InvalidScale(Int32); OutOfBounds(row~ : Int32, column~ : Int32) }` (`#derive(Eq, @debug.Debug)`)
+- `pub fn Opening::clockwise(Self) -> Self` — rotates the opening 90° clockwise (`Right → Down → Left → Up → Right`).
+- `pub fn Opening::foreground(Self, row~ : Int32, column~ : Int32, pixels_per_cell? : Int32) -> Bool raise MaskError`
+  - **Defaults & domain:** `pixels_per_cell` defaults to `1`, valid range `1..=429496729` (so `5 * pixels_per_cell` fits in `Int32`). `row` and `column` must lie in `0..<(5 * pixels_per_cell)`.
+
+## 8. 3-Down/1-Up Staircase Rule — `pu-007/gaborsight-science/staircase`
+
+Interface: [`staircase/pkg.generated.mbti`](../staircase/pkg.generated.mbti) · Implementation: [`staircase/rule.mbt`](../staircase/rule.mbt) · Proof: [`docs/proof.md`](proof.md)
+
+- `pub(all) enum Streak { Zero; One; Two }` (`#derive(Eq, @debug.Debug)`)
+- `pub(all) enum Step { Hold; Increase; Decrease }` (`#derive(Eq, @debug.Debug)`)
+- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)`
+  - **Behavior:** Pure state transition for valid responses only. `Zero→One(Hold)`, `One→Two(Hold)`, `Two→Zero(Decrease)` on `correct=true`; any `correct=false` returns `(Zero, Increase)`.
+
+
+[Executable examples](../staircase/rule_test.mbt) · `moon test staircase --deny-warn`

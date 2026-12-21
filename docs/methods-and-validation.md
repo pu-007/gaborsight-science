@@ -1,0 +1,39 @@
+# Methods & Validation
+
+[Home](../README.md) · [Docs Index](README.md) · [简体中文](zh-CN/methods-and-validation.md) · [← Examples Gallery](examples.md)
+
+This hub links the mathematical conventions, numerical cross-checks, negative controls, formal verification boundaries, and literature references behind `pu-007/gaborsight-science`. All checks use synthetic data; code verification does not establish physical display luminance, optical timing, or clinical efficacy.
+
+## Core Reference Documents
+
+| Topic | Document | What It Covers |
+|---|---|---|
+| **Psychophysical equations & units** | [docs/methods.md](methods.md) | Screen-to-angle formulas, Gabor sampling, W3C sRGB transfer, single-target frame, and 3-down/1-up staircase assumptions |
+| **Display geometry & FP bounds** | [docs/geometry.md](geometry.md) | Rational half-width rounding (`m − u/2`), 80-digit decimal inverse bounds, exact `BigInt` Nyquist checks, and 4-backend error table |
+| **Validation matrix & literature** | [docs/validation.md](validation.md) | Per-package tolerances, negative controls, figure audit procedure, and PubMed / W3C reading list |
+| **Formal verification (Z3)** | [docs/proof.md](proof.md) | `staircase` (2/2 valid goals) and `frame` row-major indexing (7/7 valid goals in mathematical-int model; 6 valid / 5 timeout in machine-int model) |
+| **Figure reproduction** | [docs/gallery.md](gallery.md) | Exact commands, commit SHAs, byte sizes, and lossless WebP verification for raster figures |
+| **Composable architecture** | [docs/composition.md](composition.md) | Package independence boundaries and Tumbling E / adaptive-method scope |
+| **Experiment engine design** | [docs/design.md](design.md) | Planned multi-stimulus, 2IFC scheduling, invalid-trial audit, and JSON/CSV export contracts |
+| **Provenance & migration** | [docs/provenance.md](provenance.md) | Origin from `gaborsight-archive`, MIT licensing, and documented bug fixes relative to the prototype |
+| **Build & release checklist** | [docs/maintenance.md](maintenance.md) | Full verification sequence (`fmt`, `check`, `build`, `test --target all`, `info`, `prove`, `package`) |
+
+## Frame acceptance criteria
+
+The [independent reference](../validation/frame.py) uses `atan2` for angular separation and a complex exponential for the carrier. Across 42,461 samples in seven scenes, absolute errors for linear light and sRGB must each be at most `1e-12`. Zero-contrast linear values and all bytes must match exactly. In `near_half`, `255s = 1/2 − 2⁻⁵⁷`. Rounding the product to 0.5 first gives the wrong byte.
+
+For the [Gabor reference](../validation/gabor.py), require absolute error ≤ `1e-13` and exact background at zero contrast. At the axial Nyquist limit, reject equality. The ideal equal-step staircase balances when `p³ = 1/2` under independent responses at fixed accuracy. See [Levitt (1971)](https://pubmed.ncbi.nlm.nih.gov/5541744/) and [García-Pérez (1998)](https://pubmed.ncbi.nlm.nih.gov/9797963/) for assumptions and finite-step effects.
+
+## Linear Light vs. Encoded sRGB vs. 8-Bit Bytes
+
+Keep the three photometric representations separate throughout every pipeline:
+
+1. **Relative linear light (`LinearLight`, `0.0..=1.0`)** — physical-ratio space where stimulus modulation `L0 · (1 + Cg)` and Michelson contrast `(Lmax − Lmin) / (Lmax + Lmin)` are defined.
+2. **Encoded sRGB (`Srgb`, `0.0..=1.0`)** — obtained by calling `LinearLight::encode()` exactly once (`L = 0.5 → s ≈ 0.735357`, `L = 0.7 → s ≈ 0.854306`).
+3. **8-bit grayscale byte (`Byte`, `0..=255`)** — obtained by calling `quantization::gray8(s, mode~)` (`L = 0.5 → 188` in `Nearest`, `187`/`188` in `Bayer4`; `L = 0.7 → 218` in `Nearest`). Direct linear-light inspection plots (`round(255 × L)`) map `0.5 → 128` and must never be compared directly with `gray8`.
+
+## Verification Summary & Unverified Scope
+
+- **Cross-backend numerical parity (`native`, `js`, `wasm`, `wasm-gc`)**: verified by `moon test --target all --deny-warn` and the Python reference scripts in `validation/`.
+- **Formal proofs (`moonx validation/prove.mbtx`)**: verified with MoonBit RC2 and Z3 `4.15.4` under the default mathematical-integer model (`staircase`: 2 valid goals; `frame`: 7 valid goals; 0 invalid/timeout). See [proof scope](proof.md) for the separate, incomplete machine-integer check.
+- **Unverified physical/clinical conditions**: browser presentation, compositor scaling, ICC color management, physical display luminance (requires photometer), optical onset latency (requires photodiode), and clinical outcomes are outside the library's verified scope.

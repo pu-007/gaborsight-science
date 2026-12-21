@@ -1,0 +1,96 @@
+# API 参考
+
+[简体中文首页](../../README.zh-CN.md) · [文档索引](README.md) · [English](../api-reference.md) · [← 用户指南](user-guide.md) · [下一节：示例与图版 →](examples.md)
+
+`pu-007/gaborsight-science` 各包均可脱离浏览器、DOM、系统时钟与数据库独立导入。以下签名与当前提交中编译器生成的 `pkg.generated.mbti` 一致。
+
+除 `pixels_per_cell` 外，函数签名中列出的参数均须传入。
+
+## 1. 根包 — `pu-007/gaborsight-science`
+
+接口：[`pkg.generated.mbti`](../../pkg.generated.mbti) · 示例：[`examples/spacing/main.mbt`](../../examples/spacing/main.mbt)
+
+- `pub(all) enum Spacing { Degrees(Double); Wavelengths(Double); Sigmas(Double) }`
+- `pub fn Spacing::degrees(Self, frequency_cpd~ : Double, sigma_deg~ : Double) -> Double raise`
+  - **单位与输入域**：`frequency_cpd > 0`（cpd，有限），`sigma_deg > 0`（度，有限），间距值 `>= 0`（有限）。
+  - **返回值**：角间距（度）：`Wavelengths(n)` 返回 `n / frequency_cpd`，`Sigmas(n)` 返回 `n * sigma_deg`，`Degrees(d)` 返回 `d`。
+  - **异常**：非有限值、非正频率或 `sigma_deg`、负间距、溢出或非零输入下溢为零时抛出错误。
+
+## 2. 显示几何 — `pu-007/gaborsight-science/geometry`
+
+接口：[`geometry/pkg.generated.mbti`](../../geometry/pkg.generated.mbti) · 详述：[`docs/geometry.md`](../geometry.md) · 示例：[`examples/geometry/main.mbt`](../../examples/geometry/main.mbt)
+
+- `pub struct Display`（不透明结构，由 `Display::new` 构造）
+- `pub(all) suberror GeometryError { InvalidInput(String); Unrepresentable; OutsideImage; Undersampled(pixels_per_cycle~ : Double) }`
+- `pub fn Display::new(reference_mm~ : Double, reference_px~ : Double, distance_mm~ : Double) -> Self raise GeometryError`
+  - **单位与输入域**：三者均为有限正 binary64 正规数（`mm` 与缓冲 `px`）。越界或下溢报 `Unrepresentable`。
+- `pub fn Display::px_per_mm(Self) -> Double` — 返回像素密度 `ρ = reference_px / reference_mm`（px/mm）。
+- `pub fn Display::width_deg(Self, width_px~ : Double) -> Double raise GeometryError` — 居中全宽 `width_px >= 0`（px）→ 视角（度）。
+- `pub fn Display::width_px(Self, width_deg~ : Double) -> Double raise GeometryError` — 居中视角 `[0, 180)` 度 → 缓冲像素。
+- `pub fn Display::position_deg(Self, offset_px~ : Double) -> Double raise GeometryError` — 单轴有符号像素坐标（向右/向上为正）→ 角坐标（度）。
+- `pub fn Display::offset_px(Self, position_deg~ : Double) -> Double raise GeometryError` — 单轴角坐标 `(-90, 90)` 度 → 缓冲像素坐标。
+- `pub fn Display::separation_deg(Self, a_px~ : Double, b_px~ : Double) -> Double raise GeometryError` — 同轴两点角距 `|θ(b) − θ(a)|`（度）。
+- `pub fn Display::nyquist_cpd(Self, min_px~ : Double, max_px~ : Double) -> Double raise GeometryError` — 闭区间 `[min_px, max_px]` 上的 binary64 轴向 Nyquist 拒绝阈值 `T`（cpd）。
+- `pub fn Display::check_sampling(Self, min_px~ : Double, max_px~ : Double, frequency_cpd~ : Double) -> Double raise GeometryError` — `0 < frequency_cpd < T` 时返回 `pixels_per_cycle`；`frequency_cpd >= T` 报 `Undersampled(pixels_per_cycle~)`。
+- `pub fn check_bounds(image_width_px~ : Int32, image_height_px~ : Int32, center_x_px~ : Double, center_y_px~ : Double, width_px~ : Double, height_px~ : Double) -> Unit raise GeometryError` — 校验矩形不超出 `image_width_px × image_height_px` 缓冲范围，越界报 `OutsideImage`。
+
+## 3. 光度 — `pu-007/gaborsight-science/photometry`
+
+接口：[`photometry/pkg.generated.mbti`](../../photometry/pkg.generated.mbti) · 可运行指南：[`photometry/README.mbt.md`](../../photometry/README.mbt.md) · 示例：[`examples/photometry/main.mbt`](../../examples/photometry/main.mbt)
+
+- `pub struct LinearLight { value : Double }`、`pub struct Srgb { value : Double }`（`.value` 只读，范围 `[0, 1]`）
+- `pub(all) suberror PhotometryError { InvalidSrgb; InvalidLight; InvalidContrast; InvalidSample; ReversedExtrema; ZeroDenominator; OutOfRange; Underflow }`
+- `pub fn LinearLight::new(Double) -> Self raise PhotometryError`
+- `pub fn LinearLight::encode(Self) -> Srgb raise PhotometryError`
+- `pub fn LinearLight::modulate(Self, contrast~ : Double, sample~ : Double) -> Self raise PhotometryError`
+- `pub fn Srgb::new(Double) -> Self raise PhotometryError`
+- `pub fn Srgb::decode(Self) -> LinearLight raise PhotometryError`
+- `pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError`
+
+构造值须有限且在 `[0, 1]`。在相对线性光域以 `contrast ∈ [0, 1]`、`sample ∈ [-1, 1]` 调制，越界报 `OutOfRange`，正值下溢报 `Underflow`。`encode` 与 `decode` 在该域与 sRGB 之间转换。Michelson 对比度为 `(maximum − minimum) / (maximum + minimum)`，反序报 `ReversedExtrema`，全黑报 `ZeroDenominator`。
+
+## 4. 8 位灰度量化 — `pu-007/gaborsight-science/quantization`
+
+接口：[`quantization/pkg.generated.mbti`](../../quantization/pkg.generated.mbti) · 可运行指南：[`quantization/README.mbt.md`](../../quantization/README.mbt.md) · 示例：[`examples/quantization/main.mbt`](../../examples/quantization/main.mbt)
+
+- `pub(all) enum Mode { Nearest; Bayer4(x~ : Int32, y~ : Int32) }`
+- `pub(all) suberror QuantizationError { NegativePixel(x~ : Int32, y~ : Int32) }`
+- `pub fn gray8(@photometry.Srgb, mode~ : Mode) -> Byte raise QuantizationError` — 仅接收已编码的 `Srgb`，返回 `0..=255`；`Bayer4` 坐标为整帧左上角零基坐标，负值报 `NegativePixel`。
+
+## 5. Gabor 单点采样 — `pu-007/gaborsight-science/gabor`
+
+接口：[`gabor/pkg.generated.mbti`](../../gabor/pkg.generated.mbti) · 可运行指南：[`gabor/README.mbt.md`](../../gabor/README.mbt.md) · 示例：[`examples/gabor/main.mbt`](../../examples/gabor/main.mbt)
+
+- `pub struct Gabor`、`pub(all) suberror GaborError { InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidDirection; InvalidPhase; InvalidPosition; Unrepresentable; Photometry(@photometry.PhotometryError) }`
+- `pub fn Gabor::new(frequency_cpd~ : Double, sigma_u_deg~ : Double, sigma_v_deg~ : Double, direction_deg~ : Double, phase_deg~ : Double, background~ : @photometry.LinearLight, contrast~ : Double) -> Self raise GaborError`
+- `pub fn Gabor::sample(Self, x_deg~ : Double, y_deg~ : Double) -> @photometry.LinearLight raise GaborError` — 载频（cpd）和两轴 σ（度）须有限且为正，方向与相位（度）有限，对比度在 `[0, 1]`。`|fu| ≥ 2^51` 周期报 `Unrepresentable`。输入相对刺激中心的角偏移（`+x` 向右、`+y` 向上，度），返回 `LinearLight`。
+
+## 6. 单目标灰度帧 — `pu-007/gaborsight-science/frame`
+
+接口：[`frame/pkg.generated.mbti`](../../frame/pkg.generated.mbti) · 可运行指南：[`frame/README.mbt.md`](../../frame/README.mbt.md) · 示例：[`examples/generate_stimulus/main.mbt`](../../examples/generate_stimulus/main.mbt)
+
+- `pub(all) struct Window { left_px : Int32; top_px : Int32; width_px : Int32; height_px : Int32 }`
+- `pub(all) struct Target { frequency_cpd : Double; sigma_u_deg : Double; sigma_v_deg : Double; direction_deg : Double; phase_deg : Double; contrast : Double }`
+- `pub(all) enum Mode { Nearest; Bayer4 }`
+- `pub struct Sample { linear : @photometry.LinearLight; srgb : @photometry.Srgb }`
+- `pub struct Frame { width_px : Int32; height_px : Int32; samples : ReadOnlyArray[Sample]; gray8 : Bytes }`
+- `pub(all) suberror FrameError { InvalidSize; AreaOverflow; PixelLimit; Geometry(@geometry.GeometryError); SamplingX(@geometry.GeometryError); SamplingY(@geometry.GeometryError); Carrier(@gabor.GaborError); Encoding(@photometry.PhotometryError); Quantization(@quantization.QuantizationError) }`
+- `pub fn generate_stimulus(display~ : @geometry.Display, width_px~ : Int32, height_px~ : Int32, window~ : Window, target~ : Target, background~ : @photometry.LinearLight, mode~ : Mode) -> Frame raise FrameError` — 帧与窗口宽高须为正，窗口左上角从零计，窗口越界报 `Geometry`，载频按轴检查，不足时报 `SamplingX` 或 `SamplingY`。限制 `width_px * height_px <= 4_194_304`，按行优先 `row * width_px + column` 存储。
+
+## 7. Tumbling E 视标掩码 — `pu-007/gaborsight-science/tumbling_e`
+
+接口：[`tumbling_e/pkg.generated.mbti`](../../tumbling_e/pkg.generated.mbti) · 包说明：[`tumbling_e/README.md`](../../tumbling_e/README.md) · 示例：[`examples/tumbling_e/main.mbt`](../../examples/tumbling_e/main.mbt)
+
+- `pub(all) enum Opening { Right; Down; Left; Up }`、`pub(all) suberror MaskError { InvalidScale(Int32); OutOfBounds(row~ : Int32, column~ : Int32) }`
+- `pub fn Opening::clockwise(Self) -> Self` — 顺时针转 90°。
+- `pub fn Opening::foreground(Self, row~ : Int32, column~ : Int32, pixels_per_cell? : Int32) -> Bool raise MaskError` — `pixels_per_cell` 默认 `1`（范围 `1..=429496729`），行列范围 `0..<(5 * pixels_per_cell)`。
+
+## 8. 三下一上阶梯规则 — `pu-007/gaborsight-science/staircase`
+
+接口：[`staircase/pkg.generated.mbti`](../../staircase/pkg.generated.mbti) · 实现：[`staircase/rule.mbt`](../../staircase/rule.mbt) · 证明：[`docs/proof.md`](../proof.md)
+
+- `pub(all) enum Streak { Zero; One; Two }`、`pub(all) enum Step { Hold; Increase; Decrease }`
+- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — 仅消费有效回答；连对三次依次返回 `Hold`、`Hold`、`Decrease` 并清零，任一答错返回 `(Zero, Increase)`。
+
+
+[可运行测试](../../staircase/rule_test.mbt) · `moon test staircase --deny-warn`

@@ -1,17 +1,31 @@
-# Science 文档索引
+# GaborSight Science Documentation
 
-[中文首页](../README.md) · [English](../README.en.md) · [维护入口](../AGENTS.md)
+[Home](../README.md) · [简体中文](zh-CN/README.md) · [Maintenance](maintenance.md)
 
-| 要解决的问题 | 从哪里开始 | 如何核实 |
+Documentation is organized by reader task. Code, public `.mbti` interfaces, and passing tests in the current commit are authoritative.
+
+## Five Core Paths
+
+| Entry | Goal | Chinese |
 |---|---|---|
-| 代码如何独立调用 | [组合式设计](composition.md) | [间距示例](../examples/spacing/main.mbt)、[阶梯测试](../staircase/rule_test.mbt) |
-| 论文中的量对应哪个参数 | [科学方法](methods.md) | [单位测试](../spacing_test.mbt)、[验证与论文](validation.md) |
-| 如何读出 Gabor 方向、检查 E 开口并重建插图 | [样本与频谱](gallery.md) | [Gabor 对照](../gabor/README.mbt.md)、[四向格表](../tumbling_e/README.md) |
-| 如何把线性光转为 8 位灰度 | [单通道量化与 Bayer 阈值表](../quantization/README.mbt.md) | [示例](../examples/quantization/main.mbt)、[独立对照](validation.md) |
-| 如何生成单个 Gabor 的灰度帧 | [5×5 中心点与斜纹截面](../frame/README.mbt.md) | [七个场景](../examples/generate_stimulus/main.mbt)、[逐点对照](../validation/frame.py)、[索引证明](proof.md) |
-| 阶梯清零是否正确 | [证明和反例](proof.md) | [模型](../staircase/model.mbtp)、[运行代码](../staircase/rule.mbt) |
-| 哪些状态可以回放 | [引擎设计](design.md) | 当前是接口规划，尚未实现会话引擎 |
-| 如何核对原作和版权 | [来源与行为差异](provenance.md) | [MIT](../LICENSE) |
-| 如何复现或发布 | [维护手册](maintenance.md) | [检查流程](https://github.com/pu-007/gaborsight-science/blob/main/.github/workflows/ci.yml) |
+| [Quickstart](quickstart.md) | Set up the toolchain, run checks, and verify your first 5×5 and 240×176 frames | [快速上手](zh-CN/quickstart.md) |
+| [User Guide](user-guide.md) | Follow one continuous experiment from display calibration to frames and 3-down/1-up steps | [用户指南](zh-CN/user-guide.md) |
+| [API Reference](api-reference.md) | Inspect every public package, signature, input domain, unit, error, and runnable test | [API 参考](zh-CN/api-reference.md) |
+| [Examples Gallery](examples.md) | Browse single-source runnable examples, scientific plates, and rebuild commands | [示例与图版](zh-CN/examples.md) |
+| [Methods & Validation](methods-and-validation.md) | Verify equations, literature, tolerances, counterexamples, and formal proof bounds | [方法与验证](zh-CN/methods-and-validation.md) |
 
-阅读时以源码、公开接口和本次提交的测试为准。方法说明中的计划项会在接口稳定后补调用示例。
+## Focused Tutorials & Topic Pages
+
+- **Gabor orientation & spectrum**: [Why a 0° Gabor Has Vertical Stripes](tutorials/gabor-orientation.md) ([简体中文](zh-CN/tutorials/gabor-orientation.md))
+- **Tumbling E optotype mask**: [Reading the Tumbling E Mask](tutorials/tumbling-e-mask.md) ([简体中文](zh-CN/tutorials/tumbling-e-mask.md))
+The following technical notes are in Chinese. The [figure guide](gallery.md) includes both languages.
+
+- **Composable package boundaries**: [docs/composition.md](composition.md)
+- **Figure plates & reproduction**: [docs/gallery.md](gallery.md)
+- **Display geometry & floating-point bounds**: [docs/geometry.md](geometry.md)
+- **Psychophysical methods & conventions**: [docs/methods.md](methods.md)
+- **Validation matrix & literature**: [docs/validation.md](validation.md)
+- **Formal verification (Z3 proofs)**: [docs/proof.md](proof.md)
+- **Experiment engine design (planned)**: [docs/design.md](design.md)
+- **Provenance & migration differences**: [docs/provenance.md](provenance.md)
+- **Build, verification & release**: [docs/maintenance.md](maintenance.md)

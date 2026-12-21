@@ -13,7 +13,7 @@
 
 按[维护手册](docs/maintenance.md)验收后再查远端。若主线前进，先核对差异，安全接续后重测。只用 `git push origin HEAD:main` 普通快进，不建 PR、不等合并。核实远端 SHA 和该 SHA 的主线 CI，把固定提交交 `gs-lead` 安排独立工程与视觉复核。修复用追加提交并重测。禁止强推、绕过保护、改权限、合并 PR、删分支或改写历史。发布另行授权。
 
-面向读者的文档先写用途、命令、单位、预期结果和易错点。脱敏初稿由 `gs-lead` 统一协调 Writer，简体中文用 `qu-ai-wei` 润色，原作者核对命令、版本和结论后写回。仅用合成数据，图像离屏生成。
+面向读者的文档（`README.md` 与 `docs/`）默认英文，首屏提供“简体中文”切换，中文页（`README.zh-CN.md`、`docs/zh-CN/`）可返回对应英文章节；保留 `README.en.md` 兼容入口。文档按 Quickstart、User Guide、API Reference、Examples Gallery、Methods & Validation 五类任务组织，每个例子只维护一个可运行来源。常规文档由原作者直接撰写与更新；仅当关键读者稿确需润色时，才由 `gs-lead` 按需合并必要段落交 Writer（简体中文用 `qu-ai-wei`），原作者核对命令、版本和结论后写回，常规改动不送审也不等待编辑确认。仅用合成数据，示意图优先矢量，精确像素图保留原始缓冲与无损图，图像离屏生成。
 
 ## MoonBit 原生开发路径
 

@@ -1,6 +1,6 @@
-# 从样本重建首页插图 · Rebuild the figures
+# Rebuild the figures · 从样本重建插图
 
-[中文首页](../README.md) · [English](../README.en.md) · [方法](methods.md) · [验证](validation.md)
+[English](../README.md) · [简体中文](../README.zh-CN.md) · [方法](methods.md) · [验证](validation.md)
 
 两张图取自 `11faeaf4ce55bccee7a2555382edfe8ab77e2633` 的 native 示例。先核对线性光和掩码，再看图。图像只用于检查合成数据，未测量设备亮度、视觉角度或时延。
 
@@ -57,7 +57,8 @@ Map `.npz` magnitudes to colour, reading positive vertical frequencies first. En
   python3 -c 'import matplotlib as mpl, numpy as np
 for key in ("x", "oblique", "y"):
     m = np.load(key + ".npz")["magnitude"]
-    rgb = mpl.colormaps["inferno"](m[72:55:-1, 56:73] / 0.02, bytes=True)
+    palette = mpl.colormaps["inferno"]
+    rgb = palette(m[72:55:-1, 56:73] / 0.02, bytes=True)
     rgb[:, :, :3].tofile(key + ".rgb")'
   font=$(python3 -c 'from matplotlib.font_manager import findfont; print(findfont("DejaVu Sans"))')
   for pair in x:0 oblique:30 y:90; do
@@ -84,3 +85,23 @@ for key in ("x", "oblique", "y"):
 |---|---:|---:|---:|---:|
 | Gabor | 1233×900 | 3,329,100 | 30,352 | 15,726 |
 | Tumbling E | 1792×448 | 2,408,448 | 764 | 130 |
+
+## 矢量示意图版 · Vector Schematic Plates
+
+[Science eb4e1d139105bd9a44e5cb1c2fec2a01187f93f5](https://github.com/pu-007/gaborsight-science/tree/eb4e1d139105bd9a44e5cb1c2fec2a01187f93f5) supplies the formulas and API conventions. Use the script alongside this page for the synthetic scenarios. 五张图以该提交的公式和接口为依据，合成情景与本页同版脚本一同维护。
+
+以下五张矢量 SVG 图版仅使用 Python 3.10+ 标准库由 [`validation/figures.py`](../validation/figures.py) 确定性重建，配色采用色盲友好调色板并配合线型与形状标记：
+
+The five vector SVG plates below are rebuilt deterministically with the Python 3.10+ standard library via [`validation/figures.py`](../validation/figures.py), using a colorblind-safe palette paired with distinct line styles and markers:
+
+```bash
+python3 validation/figures.py
+```
+
+| 图版 / Plate | 文件 / File | 主题 / Subject |
+|---|---|---|
+| Screen Geometry | [`images/screen-geometry.svg`](images/screen-geometry.svg) | Flat-screen scale `S = ρD`, centered vs. off-axis angles, CSS-to-buffer px, axial Nyquist |
+| sRGB & Quantization | [`images/srgb-quantization.svg`](images/srgb-quantization.svg) | Linear `round(255L)` vs. sRGB `gray8` (`0.5 → 128 vs 188`, `0.7 → 218`), 4×4 Bayer ranks |
+| 2IFC Timeline (planned) | [`images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | Planned schedule vs. software `rAF` callbacks vs. unverified physical emission |
+| Staircase Trajectory | [`images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | Implemented `Streak::respond` trace + planned reversal/stopping/unestimated reasons |
+| Flanker Spacing & E Mask | [`images/flanker-spacing.svg`](images/flanker-spacing.svg) | `Wavelengths(3) = 0.5°` vs. `Sigmas(3) = 2.1°` at `6 cpd, σ = 0.7°` + 5×5 `Opening::Right` |

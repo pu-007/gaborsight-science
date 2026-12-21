@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Flanker Spacing Units (Wavelengths vs Sigmas) and Tumbling E 5x5 Mask</title>
+  <desc id="desc">Side-by-side angular scale comparing 3 wavelengths (0.5 deg) versus 3 Gaussian standard deviations (2.1 deg) at f=6 cpd and sigma=0.7 deg, paired with the 5x5 Tumbling E 1/5-stroke reference mask (Right opening, 17 of 25 cells foreground).</desc>
+  <defs>
+    <style>
+      text { font-family: DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .subtitle { font-size: 12px; fill: #4B5563; }
+      .sec { font-size: 13.5px; font-weight: 700; }
+      .lbl { font-size: 11.5px; }
+      .small { font-size: 10.5px; fill: #4B5563; }
+      .mono { font-family: DejaVu Sans Mono, Liberation Mono, monospace; font-size: 11px; }
+      .tick { font-size: 10.5px; fill: #4B5563; }
+    </style>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#111827"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0072B2"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D55E00"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#009E73"/>
+    </marker>
+    <pattern id="hatch-orange" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#D55E00" stroke-width="1.5" opacity="0.45"/>
+    </pattern>
+    <pattern id="hatch-blue" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#0072B2" stroke-width="1.5" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="960" height="420" fill="#FFFFFF"/>
+
+<text x="28" y="34" class="title">Flanker Spacing Units (&#955; vs. &#963;) &amp; Tumbling E 5&#215;5 Reference Mask</text>
+<text x="28" y="54" class="subtitle">Compare Spacing::Wavelengths(3) = 0.5&#176; vs. Spacing::Sigmas(3) = 2.1&#176; at f = 6 cpd, &#963; = 0.7&#176; · Right: 1/5-stroke E mask</text>
+<rect x="24" y="70" width="560" height="306" rx="8" fill="#F8FAFC" stroke="#E5E7EB"/>
+<text x="42" y="94" class="sec">A. Center-to-Center Flanker Spacing (f = 6 cpd, &#963; = 0.7&#176;)</text>
+<line x1="90.0" y1="318" x2="522.0" y2="318" stroke="#111827" stroke-width="1.5"/>
+<line x1="90.0" y1="114" x2="90.0" y2="322" stroke="#E5E7EB" stroke-width="1"/>
+<text x="90.0" y="338" text-anchor="middle" class="tick">0&#176;</text>
+<line x1="180.0" y1="114" x2="180.0" y2="322" stroke="#E5E7EB" stroke-width="1"/>
+<text x="180.0" y="338" text-anchor="middle" class="tick">0.5&#176;</text>
+<line x1="270.0" y1="114" x2="270.0" y2="322" stroke="#E5E7EB" stroke-width="1"/>
+<text x="270.0" y="338" text-anchor="middle" class="tick">1&#176;</text>
+<line x1="360.0" y1="114" x2="360.0" y2="322" stroke="#E5E7EB" stroke-width="1"/>
+<text x="360.0" y="338" text-anchor="middle" class="tick">1.5&#176;</text>
+<line x1="468.0" y1="114" x2="468.0" y2="322" stroke="#E5E7EB" stroke-width="1"/>
+<text x="468.0" y="338" text-anchor="middle" class="tick">2.1&#176;</text>
+<text x="306.0" y="358" text-anchor="middle" class="lbl" font-weight="700">Angular Separation from Target Center (degrees)</text>
+<text x="42" y="132" class="lbl" font-weight="700" fill="#0072B2">Wavelengths(3) = 3 / 6 cpd = 0.5&#176;</text>
+<circle cx="90.0" cy="166" r="20" fill="url(#hatch-blue)" stroke="#0072B2" stroke-width="2"/>
+<text x="90.0" y="170" text-anchor="middle" class="small" font-weight="700">T</text>
+<circle cx="180.0" cy="166" r="20" fill="#E0F2FE" stroke="#0072B2" stroke-width="2"/>
+<text x="180.0" y="170" text-anchor="middle" class="small" font-weight="700">F</text>
+<line x1="90.0" y1="196" x2="180.0" y2="196" stroke="#0072B2" stroke-width="1.8" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)"/>
+<text x="135.0" y="212" text-anchor="middle" class="mono" fill="#0072B2">0.5&#176; (3&#955;)</text>
+<text x="42" y="238" class="lbl" font-weight="700" fill="#D55E00">Sigmas(3) = 3 &#215; 0.7&#176; = 2.1&#176; (4.2&#215; as far)</text>
+<circle cx="90.0" cy="270" r="20" fill="url(#hatch-orange)" stroke="#D55E00" stroke-width="2"/>
+<text x="90.0" y="274" text-anchor="middle" class="small" font-weight="700">T</text>
+<circle cx="468.0" cy="270" r="20" fill="#FFEDD5" stroke="#D55E00" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="468.0" y="274" text-anchor="middle" class="small" font-weight="700">F</text>
+<line x1="90.0" y1="300" x2="468.0" y2="300" stroke="#D55E00" stroke-width="1.8" marker-start="url(#arrow-orange)" marker-end="url(#arrow-orange)"/>
+<text x="279.0" y="294" text-anchor="middle" class="mono" fill="#D55E00">2.1&#176; (3&#963;)</text>
+<rect x="602" y="70" width="334" height="306" rx="8" fill="#F8FAFC" stroke="#E5E7EB"/>
+<text x="620" y="94" class="sec">B. Tumbling E 5&#215;5 (Right)</text>
+<text x="620" y="112" class="small">17/25 foreground cells · row/col from top-left</text>
+<text x="681.0" y="130" text-anchor="middle" class="small">c=0</text>
+<text x="715.0" y="130" text-anchor="middle" class="small">c=1</text>
+<text x="749.0" y="130" text-anchor="middle" class="small">c=2</text>
+<text x="783.0" y="130" text-anchor="middle" class="small">c=3</text>
+<text x="817.0" y="130" text-anchor="middle" class="small">c=4</text>
+<text x="654" y="159.0" text-anchor="end" class="small">r=0</text>
+<rect x="664" y="138" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="698" y="138" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="732" y="138" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="766" y="138" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="800" y="138" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<text x="654" y="193.0" text-anchor="end" class="small">r=1</text>
+<rect x="664" y="172" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="666" y="174" width="30" height="30" fill="none" stroke="#56B4E9" stroke-width="2.2"/>
+<rect x="698" y="172" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="732" y="172" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="766" y="172" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="800" y="172" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="802" y="174" width="30" height="30" fill="none" stroke="#D55E00" stroke-width="2.2"/>
+<text x="654" y="227.0" text-anchor="end" class="small">r=2</text>
+<rect x="664" y="206" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="698" y="206" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="732" y="206" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="766" y="206" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="800" y="206" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<text x="654" y="261.0" text-anchor="end" class="small">r=3</text>
+<rect x="664" y="240" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="698" y="240" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="732" y="240" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="766" y="240" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<rect x="800" y="240" width="34" height="34" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
+<text x="654" y="295.0" text-anchor="end" class="small">r=4</text>
+<rect x="664" y="274" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="698" y="274" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="732" y="274" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="766" y="274" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<rect x="800" y="274" width="34" height="34" fill="#111827" stroke="#4B5563" stroke-width="1"/>
+<line x1="840" y1="189.0" x2="868" y2="189.0" stroke="#009E73" stroke-width="2" marker-end="url(#arrow-teal)"/>
+<line x1="840" y1="257.0" x2="868" y2="257.0" stroke="#009E73" stroke-width="2" marker-end="url(#arrow-teal)"/>
+<text x="874" y="227.0" class="small" fill="#009E73" font-weight="700">2 gaps</text>
+<text x="620" y="330" class="mono" fill="#0072B2">(r=1, c=0) &#8594; true (stem)</text>
+<text x="620" y="348" class="mono" fill="#D55E00">(r=1, c=4) &#8594; false (gap)</text>
+<text x="620" y="366" class="small">Multi-item crowding array: planned (docs/design.md)</text>
+<text x="28" y="400" class="small">Exact spacing &amp; mask definitions · Rebuild: python3 validation/figures.py · Verified: spacing.mbt &amp; tumbling_e/mask.mbt</text>
+</svg>

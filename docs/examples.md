@@ -1,0 +1,37 @@
+# Examples Gallery
+
+[Home](../README.md) · [Docs Index](README.md) · [简体中文](zh-CN/examples.md) · [← API Reference](api-reference.md) · [Next: Methods & Validation →](methods-and-validation.md)
+
+Every runnable example has **one** authoritative source file under `examples/*/main.mbt`. Other documentation pages link here rather than duplicating source code.
+
+## Runnable Examples
+
+| Example | Source | Run & Verify Command | Key Expected Output |
+|---|---|---|---|
+| **Single-target Gabor frame** | [`examples/generate_stimulus/main.mbt`](../examples/generate_stimulus/main.mbt) | `moon run examples/generate_stimulus --target native \| python3 validation/frame.py` | `Exact gray8 matches: 42461` (`center` index 12: `L=0.7 → gray8=218`) |
+| **Spacing unit conversion** | [`examples/spacing/main.mbt`](../examples/spacing/main.mbt) | `moon run examples/spacing \| python3 validation/spacing.py` | `3 wavelengths at 6 cpd = 0.5 deg` (4 lines, max abs err `≤ 1 ULP`) |
+| **Display geometry & Nyquist** | [`examples/geometry/main.mbt`](../examples/geometry/main.mbt) | `moon run examples/geometry \| python3 validation/geometry.py` | Fullscreen `3840 px = 42.013578861543714 deg`, 36 samples pass |
+| **Gabor angular sampling** | [`examples/gabor/main.mbt`](../examples/gabor/main.mbt) | `moon run examples/gabor \| python3 validation/gabor.py` | 2 cpd, 4 × (129×129) = 66,564 samples, max abs err `2.220446e-16` |
+| **Tumbling E 4-way masks** | [`examples/tumbling_e/main.mbt`](../examples/tumbling_e/main.mbt) | `moon run examples/tumbling_e \| python3 validation/tumbling_e.py` | 5×5 `Right`, `Down`, `Left`, `Up`, 100/100 cells exact (17 foreground each) |
+| **sRGB & Michelson photometry** | [`examples/photometry/main.mbt`](../examples/photometry/main.mbt) | `moon run examples/photometry \| python3 validation/photometry.py` | `L=0.5 → s≈0.735357`, 786 checks pass (260 decode, 260 encode, 86 modulate, 152 michelson, 28 errors) |
+| **8-bit grayscale quantization** | [`examples/quantization/main.mbt`](../examples/quantization/main.mbt) | `moon run examples/quantization --target native \| python3 validation/quantization.py` | `L=0.5 → nearest=188`, `integer mismatches=0` for both `Nearest` and `Bayer4` |
+
+Run pipelines in Bash with `set -o pipefail` from the repository root. The table includes values from the source stream and the validator. Remove the pipe and Python command to see the stream. Run `moon test --target all --deny-warn` for the four-backend test suite.
+
+## Scientific Figure Plates
+
+All figures use synthetic data, explicit coordinates and units, colorblind-safe styling, and deterministic rebuild entry points.
+
+| Plate | Type | Full-Size Asset | Rebuild Entry |
+|---|---|---|---|
+| **Screen scale & visual angle** | Vector SVG | [`docs/images/screen-geometry.svg`](images/screen-geometry.svg) | `python3 validation/figures.py` |
+| **Gabor orientation & 2D FFT spectrum** | Lossless WebP (1233×900) | [`docs/images/gabor.webp`](images/gabor.webp) | [Figure reproduction guide](gallery.md) · [Tutorial](tutorials/gabor-orientation.md) |
+| **Linear light vs. sRGB quantization** | Vector SVG | [`docs/images/srgb-quantization.svg`](images/srgb-quantization.svg) | `python3 validation/figures.py` |
+| **Single-target oblique frame & diagnostics** | Lossless WebP (240×176 & 1200×840) | [`frame/images/oblique.webp`](../frame/images/oblique.webp) · [`frame/images/diagnostics.webp`](../frame/images/diagnostics.webp) | [`frame/README.mbt.md`](../frame/README.mbt.md) |
+| **Two-interval forced-choice timeline** | Vector SVG (planned schematic) | [`docs/images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | `python3 validation/figures.py` |
+| **3-down/1-up staircase & threshold** | Vector SVG (synthetic schematic) | [`docs/images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | `python3 validation/figures.py` |
+| **Flanker spacing & Tumbling E mask** | Vector SVG + Lossless WebP (1792×448) | [`docs/images/flanker-spacing.svg`](images/flanker-spacing.svg) · [`docs/images/tumbling-e.webp`](images/tumbling-e.webp) | `python3 validation/figures.py` · [Tutorial](tutorials/tumbling-e-mask.md) |
+
+## Related design
+
+[Experiment Engine Design](design.md) covers planned multi-stimulus layouts, observer simulation, replay and export.
