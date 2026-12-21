@@ -95,11 +95,15 @@
 moon run examples/two_interval
 ```
 
-示例从种子 1 开始。第 1 题从状态 1 推进到 48271，目标在第一时段。第 1 题第 2 次尝试读取同一个计划。第 2 题从 48271 开始，推进到 182605794。每道两时段迫选题恰有一个目标时段和一个空白时段。
+示例从种子 1 开始。每题恰有一个目标时段和一个空白时段。
+
+- **第 1 题，第 1 次尝试。** 生成计划，状态从 `1` 推进到 `48271`，目标在第一时段。
+- **第 1 题，第 2 次尝试。** 重用已保存的计划，后继状态仍为 `48271`。
+- **第 2 题，第 1 次尝试。** 从 `48271` 抽取，状态推进到 `182605794`。
 
 ![第 1 题第 2 次尝试沿用已保存的计划。第 2 题从已保存的状态 48271 推进到 182605794。](../images/two-interval-replay.svg)
 
-*合成计划的实际输出。在仓库根运行 `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` 重建。* [原尺寸 SVG](../images/two-interval-replay.svg) · [示例源码](../../examples/two_interval/main.mbt)
+*合成计划的实际输出。在仓库根运行 `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` 重建。* 如需放大，在 GitHub 文件页点 **Raw** 单独打开 SVG，或下载后在本地打开，再放大查看。[重放图 SVG 文件](../images/two-interval-replay.svg) · [示例源码](../../examples/two_interval/main.mbt)
 
 随计划记录算法版本和前后两个状态。中断后保留题号，下一次尝试读取原计划。需要重建已丢失的计划时，确认记录的版本与 `algorithm_version` 一致，用 `State::new` 校验保存的前状态，再从该前状态调用 `plan`，比对记录的后状态与目标位置。只有开始新题才从后状态抽取。详见[计划接口](api-reference.md#9-两时段计划)和 [English](../user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)。
 
