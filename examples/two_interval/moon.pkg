@@ -1,0 +1,5 @@
+import {
+  "pu-007/gaborsight-science/two_interval" @plan,
+}
+
+pkgtype(kind: "executable")

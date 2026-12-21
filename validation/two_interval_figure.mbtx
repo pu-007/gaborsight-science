@@ -1,0 +1,55 @@
+----
+import {
+  "moonbitlang/core/async/process",
+}
+----
+
+///|
+fn main {
+  let result = @process.run(
+    "moon",
+    ["run", "examples/two_interval", "--target", "native"],
+    stdout=Collect,
+    accepted_exit_code=code => code == 0,
+  ).stdout_text()
+  let lines = result.trim().split("\n").to_array()
+  guard lines.length() == 5 else {
+    fail("Expected version, header, and three rows")
+  }
+  let columns = [24, 95, 189, 363, 492, 621]
+  println(
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 752 258' role='img' aria-labelledby='title description'>",
+  )
+  println("<title id='title'>Two-interval plan and replay</title>")
+  println(
+    "<desc id='description'>Synthetic output. Trial 1 attempt 2 reads the saved plan. Its states and target match attempt 1. Trial 2 draws from the saved state after trial 1. No presentation timing is measured.</desc>",
+  )
+  println("<rect width='752' height='258' fill='#f8fafc'/>")
+  println("<g font-family='system-ui, sans-serif' fill='#172b36'>")
+  println(
+    "<text x='24' y='36' font-size='24' font-weight='700'>Two-interval plan and replay</text>",
+  )
+  println(
+    "<text x='24' y='65' font-size='15'>Synthetic output · \{lines[0]} · seed 1</text>",
+  )
+  println(
+    "<rect x='16' y='140' width='720' height='38' rx='4' fill='#dcefea'/>",
+  )
+  for row in 0..<4 {
+    let cells = lines[row + 1].split("\t").to_array()
+    guard cells.length() == columns.length() else {
+      fail("Unexpected example row")
+    }
+    let y = if row == 0 { 100 } else { 88 + row * 38 }
+    for col in 0..<columns.length() {
+      let weight = if row == 0 || row == 2 { 700 } else { 400 }
+      println(
+        "<text x='\{columns[col]}' y='\{y}' font-size='16' font-weight='\{weight}'>\{cells[col]}</text>",
+      )
+    }
+  }
+  println(
+    "<text x='24' y='236' font-size='15'>Plan order only. No software or physical onset measurements.</text>",
+  )
+  println("</g></svg>")
+}

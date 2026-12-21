@@ -1,0 +1,39 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "pu-007/gaborsight-science/two_interval"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let algorithm_version : String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror StateError {
+  InvalidState(Int64)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Interval {
+  First
+  Second
+}
+
+pub struct Plan {
+  state_before : State
+  state_after : State
+  target_interval : Interval
+}
+pub fn Plan::target_flags(Self) -> (Bool, Bool)
+
+pub struct State {
+  value : Int64
+}
+pub fn State::new(Int64) -> Self raise StateError
+pub fn State::plan(Self) -> Plan
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,34 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 752 258' role='img' aria-labelledby='title description'>
+<title id='title'>Two-interval plan and replay</title>
+<desc id='description'>Synthetic output. Trial 1 attempt 2 reads the saved plan. Its states and target match attempt 1. Trial 2 draws from the saved state after trial 1. No presentation timing is measured.</desc>
+<rect width='752' height='258' fill='#f8fafc'/>
+<g font-family='system-ui, sans-serif' fill='#172b36'>
+<text x='24' y='36' font-size='24' font-weight='700'>Two-interval plan and replay</text>
+<text x='24' y='65' font-size='15'>Synthetic output · minstd-rand-2ifc-v1 · seed 1</text>
+<rect x='16' y='140' width='720' height='38' rx='4' fill='#dcefea'/>
+<text x='24' y='100' font-size='16' font-weight='700'>Trial</text>
+<text x='95' y='100' font-size='16' font-weight='700'>Attempt</text>
+<text x='189' y='100' font-size='16' font-weight='700'>Action</text>
+<text x='363' y='100' font-size='16' font-weight='700'>State before</text>
+<text x='492' y='100' font-size='16' font-weight='700'>State after</text>
+<text x='621' y='100' font-size='16' font-weight='700'>Target interval</text>
+<text x='24' y='126' font-size='16' font-weight='400'>1</text>
+<text x='95' y='126' font-size='16' font-weight='400'>1</text>
+<text x='189' y='126' font-size='16' font-weight='400'>Draw</text>
+<text x='363' y='126' font-size='16' font-weight='400'>1</text>
+<text x='492' y='126' font-size='16' font-weight='400'>48271</text>
+<text x='621' y='126' font-size='16' font-weight='400'>1</text>
+<text x='24' y='164' font-size='16' font-weight='700'>1</text>
+<text x='95' y='164' font-size='16' font-weight='700'>2</text>
+<text x='189' y='164' font-size='16' font-weight='700'>Reuse saved plan</text>
+<text x='363' y='164' font-size='16' font-weight='700'>1</text>
+<text x='492' y='164' font-size='16' font-weight='700'>48271</text>
+<text x='621' y='164' font-size='16' font-weight='700'>1</text>
+<text x='24' y='202' font-size='16' font-weight='400'>2</text>
+<text x='95' y='202' font-size='16' font-weight='400'>1</text>
+<text x='189' y='202' font-size='16' font-weight='400'>Draw</text>
+<text x='363' y='202' font-size='16' font-weight='400'>48271</text>
+<text x='492' y='202' font-size='16' font-weight='400'>182605794</text>
+<text x='621' y='202' font-size='16' font-weight='400'>1</text>
+<text x='24' y='236' font-size='15'>Plan order only. No software or physical onset measurements.</text>
+</g></svg>

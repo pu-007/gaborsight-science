@@ -1,0 +1,23 @@
+///|
+predicate valid_state(value : Int64) {
+  value >= 1L && value <= 2147483646L
+}
+
+///|
+predicate plan_post(before : State, plan : Plan) {
+  plan.state_before.value == before.value &&
+  valid_state(plan.state_after.value) &&
+  plan.state_after.value == (48271L * before.value) % 2147483647L &&
+  (match plan.target_interval {
+    First => plan.state_after.value <= 1073741823L
+    Second => plan.state_after.value > 1073741823L
+  })
+}
+
+///|
+predicate target_flags_post(target : Interval, flags : (Bool, Bool)) {
+  match (target, flags) {
+    (First, (first, second)) => first && !second
+    (Second, (first, second)) => !first && second
+  }
+}

@@ -109,3 +109,14 @@ Interface: [`staircase/pkg.generated.mbti`](../staircase/pkg.generated.mbti) · 
 
 
 [Executable examples](../staircase/rule_test.mbt) · `moon test staircase --deny-warn`
+
+## 9. Two-Interval Plan
+
+Import `pu-007/gaborsight-science/two_interval`.
+
+- `algorithm_version : String` is `minstd-rand-2ifc-v1`. Store and check this version when reconstructing a plan.
+- `State::new(value : Int64) -> State raise StateError` accepts a unitless seed or recorded state from `1` through `2147483646` inclusive. It raises `InvalidState(value)` for other values and performs no draw. Read the integer from `State.value`.
+- `State::plan(Self) -> Plan` returns immutable `state_before`, `state_after` and `target_interval` fields. It advances once with `(48271 × state_before.value) mod 2147483647` in Int64. A result up to and including `1073741823` assigns `First` and a larger result assigns `Second`. This v1 mapping uses the two equal halves of the legal output domain. Short runs can repeat either position.
+- `Plan::target_flags(Self) -> (Bool, Bool)` gives the two target flags in presentation order. Read the same `Plan` for retries. This method draws no state. The host owns trial and attempt IDs, conditions, version checking, and timing.
+
+The recurrence is the non-cryptographic C++ `std::minstd_rand` engine. This interface explicitly rejects zero and out-of-range states. [Engine specification](https://eel.is/c++draft/rand.predef) · [Generated interface](../two_interval/pkg.generated.mbti) · [Known-vector tests](../two_interval/plan_test.mbt) · [Replay example](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)

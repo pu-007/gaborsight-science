@@ -1,4 +1,4 @@
-# 阶梯规则与单帧索引的形式化验证
+# 阶梯规则、单帧索引与两时段计划的形式化验证
 
 [文档目录](README.md) · [数学假设](methods.md) · [数值与模拟](validation.md) · [官方验证说明](https://docs.moonbitlang.com/en/latest/language/verification.html)
 
@@ -24,6 +24,12 @@
 
 [渲染器](../frame/render.mbt) 在采样和 Bayer 定位时调用 `pixel_at`。这两项证明不覆盖外层调用链，包括面积检查、数组分配和回调传入的索引。浮点运算和最终灰度码另用[逐点数值对照](../frame/README.mbt.md)检查。
 
+## 两时段计划
+
+[计划契约](../two_interval/model.mbtp)以合法状态 `1..=2147483646` 为前提，验证 [State::plan](../two_interval/plan.mbt) 保存输入状态、按递推计算一个仍在域内的输出状态，并按阈值选择目标时段。`Plan::target_flags` 的后置条件要求两个标志恰有一个为真，并与目标位置相符。默认数学整数模型有 2 个通过目标，独立机器整数模型有 9 个通过目标（包括运算安全性），均无失败。
+
+构造器的非法状态拒绝、版本化重放向量和误重抽反例由[黑盒测试](../two_interval/plan_test.mbt)核对。证明范围限于单次计划的整数转移和结构，随机质量、宿主是否重复抽取或正确存取状态、呈现调度与实际发光均未形式化验证。
+
 ## 复现
 
 在仓库根使用 MoonBit RC2 与 Z3 4.15.4。安装一次即可，示例使用 `uv tool install z3-solver==4.15.4.0`，确保 `z3 --version` 能找到它。
@@ -34,12 +40,13 @@ moon prove frame --deny-warn
 moon prove --deny-warn
 cat _build/verif/frame/frame.proof.json
 cat _build/verif/staircase/staircase.proof.json
+cat _build/verif/two_interval/two_interval.proof.json
 moonx validation/prove.mbtx
 moon test frame --filter '*bright pixel*' --deny-warn
 moon test staircase --filter '*six*' --deny-warn
 ```
 
-直接 `moon prove` 保留 WhyML 和报告供定位。[CI 脚本](../validation/prove.mbtx) 在 Linux 新建临时目标目录，证明整个模块，只读取该目录内的两份报告，退出时清理。默认数学整数模型下，[staircase](../staircase/moon.pkg) 至少 2 个有效目标，[frame](../frame/moon.pkg) 至少 7 个。两份报告均须为 `success`，`failures` 为空，`invalid`、`timeout`、`oom`、`step_limit`、`unknown`、`failure` 均为 0。数量只防漏，审核还需对照具体契约。
+直接 `moon prove` 保留 WhyML 和报告供定位。[CI 脚本](../validation/prove.mbtx) 在 Linux 新建临时目标目录，证明整个模块，只读取该目录内的报告，退出时清理。默认数学整数模型下，[staircase](../staircase/moon.pkg) 至少 2 个有效目标，[frame](../frame/moon.pkg) 至少 7 个，[two_interval](../two_interval/moon.pkg) 至少 2 个。三份报告均须为 `success`，`failures` 为空，`invalid`、`timeout`、`oom`、`step_limit`、`unknown`、`failure` 均为 0。数量只防漏，审核还需对照具体契约。
 
 用独立目标目录检查机器整数模型。命令须成功，报告须含非零个有效目标，且 `failures` 为空。
 
@@ -47,6 +54,8 @@ moon test staircase --filter '*six*' --deny-warn
 out=$(mktemp -d)
 MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon prove frame --deny-warn --target-dir "$out"
 cat "$out/verif/frame/frame.proof.json"
+MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon prove two_interval --deny-warn --target-dir "$out"
+cat "$out/verif/two_interval/two_interval.proof.json"
 ```
 
 ### 当前证明结果

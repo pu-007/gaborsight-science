@@ -87,9 +87,25 @@
 
 *图版 4 · 阶梯轨迹与阈值报告契约（合成示意图，重建命令：`python3 validation/figures.py`）。区分已实现的 `Streak::respond` 状态转移与规划中的反转/停止/阈值估计器，后者须报告有效试次数、停止规则和未估计原因，禁止以 0 补缺。[原尺寸 SVG](../images/staircase-trajectory.svg) · [形式化证明](../proof.md)*
 
-### 规划中的两时段迫选（2IFC）时间轴
+### 生成并重放两时段计划
 
-多试次编排、随机化与会话导出仍在[实验引擎设计草案](../design.md)规划中。宿主实现 2IFC 时须严格区分三个时间层：
+在仓库根运行以下命令。
+
+```sh
+moon run examples/two_interval
+```
+
+示例从种子 1 开始。第 1 题从状态 1 推进到 48271，目标在第一时段。第 1 题第 2 次尝试读取同一个计划。第 2 题从 48271 开始，推进到 182605794。每道两时段迫选题恰有一个目标时段和一个空白时段。
+
+![第 1 题第 2 次尝试沿用已保存的计划。第 2 题从已保存的状态 48271 推进到 182605794。](../images/two-interval-replay.svg)
+
+*合成计划的实际输出。在仓库根运行 `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` 重建。* [原尺寸 SVG](../images/two-interval-replay.svg) · [示例源码](../../examples/two_interval/main.mbt)
+
+随计划记录算法版本和前后两个状态。中断后保留题号，下一次尝试读取原计划。需要重建已丢失的计划时，确认记录的版本与 `algorithm_version` 一致，用 `State::new` 校验保存的前状态，再从该前状态调用 `plan`，比对记录的后状态与目标位置。只有开始新题才从后状态抽取。详见[计划接口](api-reference.md#9-两时段计划)和 [English](../user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)。
+
+### 呈现时间轴
+
+计划指定目标和空白的先后顺序。宿主负责调度、输入、尝试编号和持久化，并分别记录预定时间、软件回调时间和实际发光时刻。
 
 ![两时段计划、软件回调与尚未测量的实际发光时刻分三行标示](../images/two-interval-timeline.svg)
 

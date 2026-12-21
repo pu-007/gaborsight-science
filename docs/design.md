@@ -2,7 +2,7 @@
 
 当前实现见[组合式设计](composition.md)。根包换算间距，`geometry` 处理显示几何，`gabor` 通过 `photometry` 计算单点线性光，`tumbling_e` 查询二值笔画，`staircase` 独立处理应答规则。
 
-`quantization` 将已编码的单通道 sRGB 值量化为一个字节。[frame](../frame/README.mbt.md) 已能生成单个 Gabor 的灰度帧。多刺激布局、试次调度和会话管理仍在规划中。
+`quantization` 将已编码的单通道 sRGB 值量化为一个字节。[frame](../frame/README.mbt.md) 已能生成单个 Gabor 的灰度帧。[两时段计划](zh-CN/user-guide.md#生成并重放两时段计划)已能用版本化随机状态生成和重放目标顺序。多刺激布局、试次调度和会话管理仍在规划中。
 
 | 方向 | 职责 | 边界 |
 |---|---|---|

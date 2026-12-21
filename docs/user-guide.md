@@ -88,9 +88,25 @@ The host uses contrast levels 0.40, 0.30 and 0.22. Four reversals in 15 valid tr
 
 *Plate 4 · 3-down/1-up staircase trajectory and threshold reporting contract (synthetic schematic, rebuilt via `python3 validation/figures.py`). Distinguishes the implemented `Streak::respond` transitions from the planned reversal/stopping-rule estimator, which must report valid trial count, stopping rule, and explicit unestimated reasons rather than padding with zero. [Full-size SVG](images/staircase-trajectory.svg) · [Formal proof](proof.md)*
 
-### Planned Two-Interval Protocol (2IFC)
+### Generate and Replay a Two-Interval Plan (2IFC)
 
-Multi-trial scheduling, randomization, and session export are planned in [Experiment Engine Design](design.md). Any host running a 2IFC task must keep three timing layers distinct:
+From the repository root, run the example.
+
+```sh
+moon run examples/two_interval
+```
+
+The example starts from seed 1. Trial 1 goes from state 1 to 48271 and places the target in interval 1. Attempt 2 of trial 1 reads the same plan. Trial 2 starts at 48271 and advances to 182605794. Each trial has exactly two intervals with one target and one blank.
+
+![Trial 1 attempt 2 reuses the saved plan. Trial 2 starts at the saved state 48271 and advances to 182605794.](images/two-interval-replay.svg)
+
+*Synthetic planner output. Rebuild it from the repository root with `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg`.* [Full-size SVG](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt)
+
+Record the algorithm version and both states with the plan. On interruption, keep the same trial and reuse its plan for the next attempt. To reconstruct a lost plan, check that the recorded version matches `algorithm_version`, validate the saved pre-state with `State::new`, and call `plan` on that pre-state. Verify the recorded post-state and target. Draw from the post-state only when beginning a new trial. See the [two-interval planner API](api-reference.md#9-two-interval-plan) and [简体中文](zh-CN/user-guide.md#生成并重放两时段计划).
+
+### Presentation Timing
+
+The planner specifies the order of the target and blank. The host supplies scheduling, input, attempt numbering and persistence. Keep the intended schedule, software callbacks and physical light onset separate.
 
 ![Two planned intervals over software callbacks and a separate row for unmeasured light onset](images/two-interval-timeline.svg)
 

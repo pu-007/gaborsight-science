@@ -38,4 +38,5 @@ fn main {
   ignore(@process.run("moon", ["prove", "--deny-warn", "--target-dir", dir], accepted_exit_code=code => code == 0))
   check_report(dir, "staircase", 2)
   check_report(dir, "frame", 7)
+  check_report(dir, "two_interval", 2)
 }
