@@ -20,6 +20,8 @@
 
 [pixel_in_buffer](../frame/index.mbtp) 是反向的独立引理，从合法行列推导编号在缓冲区内。前提是宽高为正、乘积不超过 Int32 上限、缓冲区长度等于面积且不超过 4,194,304 个像素。结论为 `0 ≤ row × width ≤ row × width + column < length`。
 
+令 `M = 2147483647`。用正高度的商余分解 `M = height × q + r` 和 `r ≥ 0`，从 `width ≤ q` 推出数学面积在 `[1, M]`。面积乘积在 Int32 中精确，因此原长度等式给出真实面积。随后用乘法单调性与分配律计算行起点、排他的行末和最终索引的数学界。在范围内逐次把数学值对应回机器乘法和加法，仍检查原有五条断言和完整后置条件。证明导入只引用工具链自带的整数投影和 Why3 标准整数运算，辅助引理也由原生证明命令验证。
+
 [渲染器](../frame/render.mbt) 在采样和 Bayer 定位时调用 `pixel_at`。这两项证明不覆盖外层调用链，包括面积检查、数组分配和回调传入的索引。浮点运算和最终灰度码另用[逐点数值对照](../frame/README.mbt.md)检查。
 
 ## 复现
@@ -39,7 +41,7 @@ moon test staircase --filter '*six*' --deny-warn
 
 直接 `moon prove` 保留 WhyML 和报告供定位。[CI 脚本](../validation/prove.mbtx) 在 Linux 新建临时目标目录，证明整个模块，只读取该目录内的两份报告，退出时清理。默认数学整数模型下，[staircase](../staircase/moon.pkg) 至少 2 个有效目标，[frame](../frame/moon.pkg) 至少 7 个。两份报告均须为 `success`，`failures` 为空，`invalid`、`timeout`、`oom`、`step_limit`、`unknown`、`failure` 均为 0。数量只防漏，审核还需对照具体契约。
 
-2026-12-20 用 RC2 和 Z3 4.15.4 复测，默认模型下阶梯 2 个、单帧 7 个目标通过。另用独立目录检查机器整数模型，预期命令返回非零：
+用独立目标目录检查机器整数模型。命令须成功，报告须含非零个有效目标，且 `failures` 为空。
 
 ```sh
 out=$(mktemp -d)
@@ -47,9 +49,12 @@ MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon pro
 cat "$out/verif/frame/frame.proof.json"
 ```
 
-机器整数模型下，单帧索引有 6 个目标通过，另有 5 个目标超时，未完成证明。5 个超时目标都在 `pixel_in_buffer`：行起点非负、下一行起点上界、行末上界、索引小于长度和最终后置条件。`pixel_at` 没有失败目标。两套模型生成的目标不同，不能把数学整数模型的结果当成机器整数模型的证明。
+2026-12-21 使用 MoonBit RC2 和 Z3 4.15.4，默认模型下单帧 18 个、阶梯 2 个目标通过，机器整数模型下单帧 19 个目标通过，均无失败。基线 `1f2ce7c` 的机器整数模型为 6 个通过、5 个超时。旧超时均位于 `pixel_in_buffer`，涉及行起点非负、下一行起点上界、行末上界、索引小于长度和最终后置条件。求解器会拆分命题，计数随模型和拆分结果而变。
 
 ## 仅在隔离副本复现的反例
+
+- 将最后一条索引断言的 `column` 改为 `(column + 1)`，或在另一份副本把 `valid_pixel` 的 `row < height` 改为 `row <= height`。各自重跑两个模型的 `moon prove frame --deny-warn`，应非零退出。本次两个模型均在被改断言或严格行界处超时。具体见证取宽、高、长度均为 1。第一种变体从 `(0,0)` 得到索引 1，第二种允许 `(1,0)`，也得到索引 1。原契约只允许索引 0。
+- 运行 `moon test frame --filter 'GS-010*' --target all --deny-warn`。白盒测试用精确的 Int64 计算核对 2048×2048 的末像素，行起点为 4,192,256，下一行起点为 4,194,304，最后索引为 4,194,303。65536×65537 的真实面积为 4,295,032,832，若先做 Int32 乘法会回绕为 65,536，原尺寸检查返回 `AreaOverflow`。
 
 - 在 `d3eff90` 的副本将 `frame/moon.pkg` 的 `proof_enabled` 改为 `false`，运行 `moonx validation/prove.mbtx`。旧脚本只见阶梯 2 个目标就返回 0。新脚本即使工作目录留有上次成功的报告，也会因本次缺少 `frame` 报告而失败。向脚本副本本轮输出目录注入空文件，或把成功报告分别改为 `valid=0`、`invalid=1`、`timeout=1`，同样应失败。
 - 在另一副本交换 `pixel_at` 返回的商与余数。1×5 帧中，亮点在零基行 1、列 0 时，索引 1 应为 218，黑盒测试读到 188。`moon prove` 有 1 个目标超时，脚本返回非零。还原后亮点测试和默认模型证明均应通过。

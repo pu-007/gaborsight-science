@@ -20,12 +20,136 @@ predicate inside_buffer(width : Int32, length : Int32, row : Int32, column : Int
 }
 
 ///|
+/// Project a frame index into Why3's mathematical integers. The prelude
+/// supplies the same projection in both proof models.
+#proof_import("moonbit_builtin_prelude.Int")
+fn model(value : Int32) -> ProofInt = "model"
+
+///|
+#proof_import("moonbit_builtin_prelude.Int")
+fn representable(value : ProofInt) -> Bool = "in_bounds"
+
+///|
+#proof_import("int.Int")
+fn times(a : ProofInt, b : ProofInt) -> ProofInt = "(*)"
+
+///|
+#proof_import("int.Int")
+fn plus(a : ProofInt, b : ProofInt) -> ProofInt = "(+)"
+
+///|
+#proof_import("int.Int")
+fn le(a : ProofInt, b : ProofInt) -> Bool = "(<=)"
+
+///|
+#proof_import("int.Int")
+fn lt(a : ProofInt, b : ProofInt) -> Bool = "(<)"
+
+///|
+#proof_import("int.Int")
+fn eq(a : ProofInt, b : ProofInt) -> Bool = "(=)"
+
+///|
+#proof_import("int.ComputerDivision")
+fn quotient(a : ProofInt, b : ProofInt) -> ProofInt = "div"
+
+///|
+#proof_import("int.ComputerDivision")
+fn remainder(a : ProofInt, b : ProofInt) -> ProofInt = "mod"
+
+///|
+/// Bound the mathematical row start, pixel index and exclusive row end.
+lemma row_bounds(width : Int32, height : Int32, length : Int32, row : Int32, column : Int32) where {
+  proof_require: le(model(1), model(width)),
+  proof_require: le(model(0), model(row)),
+  proof_require: lt(model(row), model(height)),
+  proof_require: le(model(0), model(column)),
+  proof_require: lt(model(column), model(width)),
+  proof_require: eq(model(length), times(model(width), model(height))),
+  proof_ensure: le(model(0), times(model(row), model(width))),
+  proof_ensure: le(times(model(row), model(width)), plus(times(model(row), model(width)), model(column))),
+  proof_ensure: lt(plus(times(model(row), model(width)), model(column)), plus(times(model(row), model(width)), model(width))),
+  proof_ensure: le(plus(times(model(row), model(width)), model(width)), model(length)),
+  proof_ensure: eq(times(plus(model(row), model(1)), model(width)), plus(times(model(row), model(width)), model(width))),
+  proof_ensure: le(model(height), model(length)),
+} {
+  proof_assert le(model(1), model(height))
+  proof_assert le(plus(model(row), model(1)), model(height))
+  proof_assert le(model(0), times(model(row), model(width)))
+  proof_assert le(times(plus(model(row), model(1)), model(width)), times(model(height), model(width)))
+  proof_assert eq(times(model(width), model(height)), times(model(height), model(width)))
+  proof_assert eq(times(plus(model(row), model(1)), model(width)), plus(times(model(row), model(width)), model(width)))
+  proof_assert le(model(height), times(model(width), model(height)))
+}
+
+///|
+/// Relate a machine product to its mathematical result once in range.
+lemma exact_product(a : Int32, b : Int32) where {
+  proof_require: representable(times(model(a), model(b))),
+  proof_ensure: eq(model(a * b), times(model(a), model(b))),
+} {
+}
+
+///|
+/// Relate a machine sum to its mathematical result once in range.
+lemma exact_sum(a : Int32, b : Int32) where {
+  proof_require: representable(plus(model(a), model(b))),
+  proof_ensure: eq(model(a + b), plus(model(a), model(b))),
+} {
+}
+
+///|
+/// From M = height * q + r with r >= 0 and width <= q, show that the
+/// mathematical frame area is positive and at most M = Int32.max_value.
+lemma area_bound(width : Int32, height : Int32) where {
+  proof_require: width > 0,
+  proof_require: height > 0,
+  proof_require: width <= 2147483647 / height,
+  proof_ensure: lt(model(0), times(model(width), model(height))),
+  proof_ensure: le(times(model(width), model(height)), model(2147483647)),
+} {
+  proof_assert le(model(1), model(width))
+  proof_assert lt(model(0), model(height))
+  proof_assert eq(model(2147483647 / height), quotient(model(2147483647), model(height)))
+  proof_assert le(model(width), quotient(model(2147483647), model(height)))
+  proof_assert le(model(0), remainder(model(2147483647), model(height)))
+  proof_assert eq(model(2147483647), plus(times(model(height), quotient(model(2147483647), model(height))), remainder(model(2147483647), model(height))))
+  proof_assert le(times(model(width), model(height)), times(quotient(model(2147483647), model(height)), model(height)))
+  proof_assert le(model(height), times(model(width), model(height)))
+}
+
+///|
 lemma pixel_in_buffer(
   width : Int32, height : Int32, length : Int32, row : Int32, column : Int32,
 ) where {
   proof_require: valid_pixel(width, height, length, row, column),
   proof_ensure: inside_buffer(width, length, row, column),
 } {
+  // Establish the true area before using the machine length equality.
+  area_bound(width, height)
+  exact_product(width, height)
+  proof_assert eq(model(length), times(model(width), model(height)))
+  proof_assert lt(model(0), model(width))
+  proof_assert le(model(0), model(row))
+  proof_assert lt(model(row), model(height))
+  proof_assert le(model(0), model(column))
+  proof_assert lt(model(column), model(width))
+  proof_assert le(model(1), model(width))
+  row_bounds(width, height, length, row, column)
+  // Bound row + 1 and each subsequent product or sum before projecting it.
+  proof_assert le(model(1), model(height))
+  proof_assert le(model(height), model(length))
+  proof_assert le(model(length), model(4194304))
+  exact_sum(row, 1)
+  exact_product(row, width)
+  proof_assert eq(model(row + 1), plus(model(row), model(1)))
+  proof_assert representable(times(model(row + 1), model(width)))
+  proof_assert eq(model((row + 1) * width), times(model(row + 1), model(width)))
+  exact_product(height, width)
+  proof_assert le(times(model(row + 1), model(width)), times(model(height), model(width)))
+  exact_sum(row * width, width)
+  exact_sum(row * width, column)
+  // The original index assertions now follow in machine arithmetic.
   proof_assert row * width >= 0
   proof_assert row + 1 <= height
   proof_assert (row + 1) * width <= height * width
