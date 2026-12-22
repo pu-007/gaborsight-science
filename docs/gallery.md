@@ -105,3 +105,13 @@ python3 validation/figures.py
 | 2IFC Timeline (planned) | [`images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | Planned schedule vs. software `rAF` callbacks vs. unverified physical emission |
 | Staircase Trajectory | [`images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | Implemented `Streak::respond` trace + planned reversal/stopping/unestimated reasons |
 | Flanker Spacing & E Mask | [`images/flanker-spacing.svg`](images/flanker-spacing.svg) | `Wavelengths(3) = 0.5°` vs. `Sigmas(3) = 2.1°` at `6 cpd, σ = 0.7°` + 5×5 `Opening::Right` |
+
+## Two-interval replay output · 两时段重放输出
+
+The SVG renders the three rows printed by the seed-1 example. They show the pending plan's before and after states for the draw and retry, followed by the next trial. The host's committed cursor is checked separately by the in-memory example. [Replay SVG file](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt) · [In-memory commit](../two_interval/commit.mbt.md)
+
+SVG 取自种子 1 的示例输出。前两行显示抽取和重试时同一待用计划的前后状态，第三行是下一题。宿主何时提交游标见[中文流程与可执行示例](zh-CN/user-guide.md#只提交有效应答)。
+
+```sh
+moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg
+```

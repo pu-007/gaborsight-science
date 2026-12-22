@@ -1,1 +1,5 @@
+import {
+  "pu-007/gaborsight-science/staircase",
+} for "test"
+
 proof_enabled = true

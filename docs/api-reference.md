@@ -105,7 +105,7 @@ Interface: [`staircase/pkg.generated.mbti`](../staircase/pkg.generated.mbti) · 
 - `pub(all) enum Streak { Zero; One; Two }` (`#derive(Eq, @debug.Debug)`)
 - `pub(all) enum Step { Hold; Increase; Decrease }` (`#derive(Eq, @debug.Debug)`)
 - `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)`
-  - **Behavior:** Pure state transition for valid responses only. `Zero→One(Hold)`, `One→Two(Hold)`, `Two→Zero(Decrease)` on `correct=true`; any `correct=false` returns `(Zero, Increase)`.
+  - **Behavior.** On a correct response, `Zero→One(Hold)`, `One→Two(Hold)`, and `Two→Zero(Decrease)`. A valid incorrect response returns `(Zero, Increase)`. The caller determines validity and submits each accepted response once. The returned `Step` is a direction. The caller applies step sizes and bounds and owns reversals, stopping and estimation.
 
 
 [Executable examples](../staircase/rule_test.mbt) · `moon test staircase --deny-warn`
@@ -115,8 +115,12 @@ Interface: [`staircase/pkg.generated.mbti`](../staircase/pkg.generated.mbti) · 
 Import `pu-007/gaborsight-science/two_interval`.
 
 - `algorithm_version : String` is `minstd-rand-2ifc-v1`. Store and check this version when reconstructing a plan.
+- `pub(all) enum Interval { First; Second }` names the target or the host's response in presentation order.
+- `pub(all) suberror StateError { InvalidState(Int64) }` carries the rejected raw state.
 - `State::new(value : Int64) -> State raise StateError` accepts a unitless seed or recorded state from `1` through `2147483646` inclusive. It raises `InvalidState(value)` for other values and performs no draw. Read the integer from `State.value`.
 - `State::plan(Self) -> Plan` returns immutable `state_before`, `state_after` and `target_interval` fields. It advances once with `(48271 × state_before.value) mod 2147483647` in Int64. A result up to and including `1073741823` assigns `First` and a larger result assigns `Second`. This v1 mapping uses the two equal halves of the legal output domain. Short runs can repeat either position.
 - `Plan::target_flags(Self) -> (Bool, Bool)` gives the two target flags in presentation order. Read the same `Plan` for retries. This method draws no state. The host owns trial and attempt IDs, conditions, version checking, and timing.
+
+Keep `state_after` with the pending plan and use it as the next committed cursor only when the host accepts a valid response. `State::plan` and `Streak::respond` return values without changing host state. The host handles which events are eligible, atomic commits, persistence and exports. [Commit lifecycle](user-guide.md#commit-only-a-valid-response) · [Executable in-memory example](../two_interval/commit.mbt.md)
 
 The recurrence is the non-cryptographic C++ `std::minstd_rand` engine. This interface explicitly rejects zero and out-of-range states. [Engine specification](https://eel.is/c++draft/rand.predef) · [Generated interface](../two_interval/pkg.generated.mbti) · [Known-vector tests](../two_interval/plan_test.mbt) · [Replay example](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)

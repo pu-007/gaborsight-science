@@ -88,7 +88,7 @@ Paste the local buffer at `LocalFrame.window`, which is column 1919, row 1079 in
 - Any valid miss immediately resets to `Zero` and returns `Increase`.
 - Pass only **valid** responses to `respond`; invalid trials (early press, timeout, focus loss) must be audited separately without advancing the staircase.
 
-The host uses contrast levels 0.40, 0.30 and 0.22. Four reversals in 15 valid trials fall short of the example stop rule (six reversals or 40 valid trials), so the threshold is pending.
+`Step` gives the direction of change in stimulus strength. The host chooses the step sizes and bounds and tracks reversals, stopping and threshold estimation. The schematic uses contrast levels 0.40, 0.30 and 0.22. Four reversals in 15 valid trials fall short of its example stop rule of six reversals or 40 valid trials.
 
 ![Six hits lower contrast twice. Four reversals in 15 valid trials leave the threshold unestimated.](images/staircase-trajectory.svg)
 
@@ -112,9 +112,17 @@ The example starts from seed 1. Each trial has one target interval and one blank
 
 *Synthetic planner output. Rebuild it from the repository root with `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg`.* To enlarge the figure, select **Raw** on the GitHub file page or download the SVG, open it separately, and zoom in. On a narrow screen, open the **…** menu in the **Preview** bar and choose **View** or **Download**. [Replay figure SVG file](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt)
 
-Record the algorithm version and both states with the plan. On interruption, keep the same trial and reuse its plan for the next attempt. To reconstruct a lost plan, check that the recorded version matches `algorithm_version`, validate the saved pre-state with `State::new`, and call `plan` on that pre-state. Verify the recorded post-state and target. Draw from the post-state only when beginning a new trial. See the [two-interval planner API](api-reference.md#9-two-interval-plan) and [简体中文](zh-CN/user-guide.md#生成并重放两时段计划).
+Use `plan.target_flags()` in presentation order to choose the target frame for `true` and the blank for `false`. With seed 1, drawing again during retry would still put the target in interval 1, but the next new trial would advance to `1291394886` and put the target in interval 2. [Planner API](api-reference.md#9-two-interval-plan) · [Replay and extra-draw test](../two_interval/plan_test.mbt) · [简体中文](zh-CN/user-guide.md#生成并重放两时段计划)
 
-Use `plan.target_flags()` in presentation order to choose the target frame for `true` and the blank for `false`. Keep the stimulus condition with the plan so an interrupted trial can reuse the same condition and order. With seed 1, drawing again during retry would still put the target in interval 1, but the next new trial would advance to `1291394886` and put the target in interval 2. The host owns retry handling and ensures each valid response reaches the staircase only once. [Replay and extra-draw test](../two_interval/plan_test.mbt)
+### Commit only a valid response
+
+1. **Prepare.** Draw one pending `Plan` from the committed cursor. Keep it with the session ID, trial ID, stimulus condition, algorithm version, both states and target interval. Keep the committed cursor at `state_before`. If the host later reconstructs this plan, check the recorded version, validate the pre-state with `State::new`, then regenerate from it and verify the recorded post-state and target.
+2. **Retry.** Record an invalid attempt with its own attempt ID and reason. Reuse the pending plan for the next attempt of that trial. Keep the cursor and staircase streak unchanged.
+3. **Accept.** Check that the response belongs to the active attempt and the trial is uncommitted. Compare the choice with the planned target. An incorrect but valid choice still commits the plan and passes `correct=false` to `Streak::respond`. Commit the response, `state_after`, and any resulting staircase state together, and clear the pending plan. Start the next trial from the committed cursor.
+
+Run `moon test two_interval/commit.mbt.md --target all --deny-warn`. The synthetic example starts at streak `Two`. A retry leaves the cursor at `1` and the streak at `Two`. The first valid hit commits `48271` and returns `Decrease`, and a duplicate does neither. [Executable example](../two_interval/commit.mbt.md) · [简体中文](zh-CN/user-guide.md#只提交有效应答)
+
+The example is in memory. Science returns the plan and the staircase transition. The host owns durable storage, transactional deduplication, session history, recovery and export. The library proofs cover a plan draw and the staircase rule under their stated inputs. Testing the example checks the illustrated in-memory sequence. [Proof scope](proof.md) · [Session and export design](design.md)
 
 ### Presentation Timing
 

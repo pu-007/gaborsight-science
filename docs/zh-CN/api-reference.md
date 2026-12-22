@@ -94,7 +94,7 @@
 接口：[`staircase/pkg.generated.mbti`](../../staircase/pkg.generated.mbti) · 实现：[`staircase/rule.mbt`](../../staircase/rule.mbt) · 证明：[`docs/proof.md`](../proof.md)
 
 - `pub(all) enum Streak { Zero; One; Two }`、`pub(all) enum Step { Hold; Increase; Decrease }`
-- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — 仅消费有效回答；连对三次依次返回 `Hold`、`Hold`、`Decrease` 并清零，任一答错返回 `(Zero, Increase)`。
+- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — 连对三次依次返回 `Hold`、`Hold`、`Decrease` 并清零，有效但答错返回 `(Zero, Increase)`。宿主判定有效性并仅提交一次。`Step` 只给调整方向，宿主应用步长、上下限并处理反转、停止和估计。
 
 
 [可运行测试](../../staircase/rule_test.mbt) · `moon test staircase --deny-warn`
@@ -104,8 +104,12 @@
 导入 `pu-007/gaborsight-science/two_interval`。
 
 - `algorithm_version : String` 当前为 `minstd-rand-2ifc-v1`。保存计划时记录此版本，重建前核对。
+- `pub(all) enum Interval { First; Second }` 按呈现顺序表示目标或宿主记录的选择。
+- `pub(all) suberror StateError { InvalidState(Int64) }` 保留被拒绝的原始状态。
 - `State::new(value : Int64) -> State raise StateError` 接受 `1` 至 `2147483646`（含端点）的无量纲种子或已记录状态，其他输入抛出 `InvalidState(value)`。构造不抽样，原整数可从 `State.value` 读取。
 - `State::plan(Self) -> Plan` 返回不可变字段 `state_before`、`state_after` 和 `target_interval`。用 Int64 计算一次 `(48271 × state_before.value) mod 2147483647`。结果小于等于 `1073741823` 取 `First`，更大则取 `Second`。v1 将合法输出域等分，短序列仍可连续出现同一目标位置。
 - `Plan::target_flags(Self) -> (Bool, Bool)` 按呈现顺序返回两个目标标志。重试读取同一 `Plan`，调用此方法不抽样。题号、尝试号、条件、版本核验和时序由宿主维护。
+
+将 `state_after` 保留在待用计划内，宿主接收有效应答时才将其提交为下一游标。`State::plan` 和 `Streak::respond` 只返回计算值，宿主负责筛选事件、原子提交、持久化与导出。[提交流程](user-guide.md#只提交有效应答) · [可运行的内存示例](../../two_interval/commit.mbt.md)
 
 递推来自 C++ 的非密码伪随机生成器 `std::minstd_rand`。本接口显式拒绝零和越界状态。[算法规范](https://eel.is/c++draft/rand.predef) · [生成接口](../../two_interval/pkg.generated.mbti) · [已知向量测试](../../two_interval/plan_test.mbt) · [重放示例](user-guide.md#生成并重放两时段计划)

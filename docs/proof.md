@@ -4,7 +4,7 @@
 
 ## 阶梯规则
 
-`Streak` 只有 Zero、One、Two 三个状态。对每个合法起点和一次有效布尔应答，[可执行代码](../staircase/rule.mbt) 的 `proof_ensure` 要求输出满足 [response_post](../staircase/model.mbtp)。任何错误均返回 `(Zero, Increase)`。正确回答分三种情况。
+`Streak` 只有 Zero、One、Two 三个状态。对每个合法起点和一次有效布尔应答，[可执行代码](../staircase/rule.mbt) 的 `proof_ensure` 要求输出满足 [response_post](../staircase/model.mbtp)。有效但答错返回 `(Zero, Increase)`。正确回答分三种情况。
 
 | 原状态 | 新状态 | 动作 |
 |---|---|---|
@@ -29,6 +29,8 @@
 [计划契约](../two_interval/model.mbtp)以合法状态 `1..=2147483646` 为前提，验证 [State::plan](../two_interval/plan.mbt) 保存输入状态、按递推计算一个仍在域内的输出状态，并按阈值选择目标时段。`Plan::target_flags` 的后置条件要求两个标志恰有一个为真，并与目标位置相符。默认数学整数模型有 2 个通过目标，独立机器整数模型有 9 个通过目标（包括运算安全性），均无失败。
 
 构造器的非法状态拒绝、版本化重放向量和误重抽反例由[黑盒测试](../two_interval/plan_test.mbt)核对。证明范围限于单次计划的整数转移和结构，随机质量、宿主是否重复抽取或正确存取状态、呈现调度与实际发光均未形式化验证。
+
+[游标与阶梯提交示例](../two_interval/commit.mbt.md)以四端运行测试核对合成内存流程。宿主判定应答是否有效、拒绝过期事件、事务去重和持久化属于宿主行为，库契约不涉及这些步骤。
 
 ## 复现
 

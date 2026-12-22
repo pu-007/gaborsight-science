@@ -87,7 +87,7 @@
 - 任一次有效答错立即清零并返回 `Increase`。
 - 只向 `respond` 提交**有效**回答；早按、超时、失焦等无效试次须单独审计，不得推进阶梯。
 
-图中宿主选用 0.40、0.30、0.22 三档对比度。15 次有效回答产生 4 次反转，尚未达到 6 次反转或 40 次有效回答的停止条件，阈值待估。
+`Step` 表示刺激强度的调整方向。宿主选择步长和上下限，并负责统计反转、停止和阈值估计。图中使用 0.40、0.30、0.22 三档对比度。15 次有效回答产生 4 次反转，尚未达到示例的 6 次反转或 40 次有效回答的停止条件。
 
 ![连对六次下调两次，15 次有效应答中有 4 次反转，阈值待估。](../images/staircase-trajectory.svg)
 
@@ -111,9 +111,17 @@ moon run examples/two_interval
 
 *合成计划的实际输出。在仓库根运行 `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` 重建。* 如需放大，在 GitHub 文件页点 **Raw** 单独打开 SVG，或下载后在本地打开，再放大查看。窄屏上可点 **Preview** 栏的 **…** 菜单，选择 **View** 或 **Download**。[重放图 SVG 文件](../images/two-interval-replay.svg) · [示例源码](../../examples/two_interval/main.mbt)
 
-随计划记录算法版本和前后两个状态。中断后保留题号，下一次尝试读取原计划。需要重建已丢失的计划时，确认记录的版本与 `algorithm_version` 一致，用 `State::new` 校验保存的前状态，再从该前状态调用 `plan`，比对记录的后状态与目标位置。只有开始新题才从后状态抽取。详见[计划接口](api-reference.md#9-两时段计划)和 [English](../user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)。
+按呈现顺序读取 `plan.target_flags()`，`true` 用目标帧，`false` 用空白帧。种子为 1 时，重试若多抽一次，目标仍碰巧在第一时段，但新一题会提前推进到 `1291394886`，目标移到第二时段。[计划接口](api-reference.md#9-两时段计划) · [重放与误重抽测试](../../two_interval/plan_test.mbt) · [English](../user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)
 
-按呈现顺序读取 `plan.target_flags()`，`true` 用目标帧，`false` 用空白帧。随计划保留刺激条件，中断后才能按同一条件和顺序重试。种子为 1 时，重试若多抽一次，目标仍碰巧在第一时段，但新一题会提前推进到 `1291394886`，目标移到第二时段。宿主负责重试，并保证同一有效应答只推进一次阶梯。[重放与误重抽测试](../../two_interval/plan_test.mbt)
+### 只提交有效应答
+
+1. **准备。** 从已提交游标抽取待用 `Plan`，连同会话编号、题号、刺激条件、算法版本、前后状态和目标时段保留。已提交游标仍是 `state_before`。宿主需要重建计划时，先核对记录的算法版本，用 `State::new` 校验前状态，再从该状态生成计划，并核对记录的后状态和目标位置。
+2. **重试。** 用独立的尝试编号和原因记录无效尝试。重试同一题时复用待用计划，游标和阶梯连对状态保持原值。
+3. **接收。** 核对应答属于当前尝试、同一题尚未提交，再将选择与计划目标比较。答错但有效也要提交计划，并向 `Streak::respond` 传入 `correct=false`。将应答、`state_after` 和更新后的阶梯状态一起提交，并清除待用计划。下一题从已提交的新游标抽取。
+
+运行 `moon test two_interval/commit.mbt.md --target all --deny-warn`。合成示例从连对状态 `Two` 开始。重试后游标仍是 `1`，连对状态仍是 `Two`。首次有效答对才提交 `48271` 并返回 `Decrease`，重复应答不再推进。[可执行示例](../../two_interval/commit.mbt.md) · [English](../user-guide.md#commit-only-a-valid-response)
+
+示例只使用内存。Science 返回计划与阶梯转移，宿主负责持久化、事务去重、会话历史、恢复与导出。库的证明覆盖规定输入下的一次计划抽取和阶梯规则，示例测试核对所演示的内存流程。[证明范围](../proof.md) · [会话与导出设计](../design.md)
 
 ### 呈现时间轴
 
