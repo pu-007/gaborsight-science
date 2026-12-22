@@ -2,12 +2,15 @@
 
 [Home](../README.md) · [Docs Index](README.md) · [简体中文](zh-CN/examples.md) · [← API Reference](api-reference.md) · [Next: Methods & Validation →](methods-and-validation.md)
 
-Every runnable example has **one** authoritative source file under `examples/*/main.mbt`. Other documentation pages link here rather than duplicating source code.
+Each example links to its source, either a runnable package or an executable test.
 
 ## Runnable Examples
 
 | Example | Source | Run & Verify Command | Key Expected Output |
 |---|---|---|---|
+| **Two calibrations, area and Bayer checks** | [Frame tests](../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd gives 218 in both calibrations. The Nyquist boundary is rejected. The off-axis Bayer phase matches a legal full frame. |
+| **2×2 local output on 4K** | [Executable frame guide](../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | Four samples and four bytes, each byte 218 |
+| **Two-interval plan and retry** | [`examples/two_interval/main.mbt`](../examples/two_interval/main.mbt) | `moon run examples/two_interval` | Trial 1 draws `1 → 48271` once and keeps it on retry. Trial 2 advances to `182605794`. |
 | **Single-target Gabor frame** | [`examples/generate_stimulus/main.mbt`](../examples/generate_stimulus/main.mbt) | `moon run examples/generate_stimulus --target native \| python3 validation/frame.py` | `Exact gray8 matches: 42461` (`center` index 12: `L=0.7 → gray8=218`) |
 | **Spacing unit conversion** | [`examples/spacing/main.mbt`](../examples/spacing/main.mbt) | `moon run examples/spacing \| python3 validation/spacing.py` | `3 wavelengths at 6 cpd = 0.5 deg` (4 lines, max abs err `≤ 1 ULP`) |
 | **Display geometry & Nyquist** | [`examples/geometry/main.mbt`](../examples/geometry/main.mbt) | `moon run examples/geometry \| python3 validation/geometry.py` | Fullscreen `3840 px = 42.013578861543714 deg`, 36 samples pass |
@@ -29,9 +32,10 @@ All figures use synthetic data, explicit coordinates and units, colorblind-safe 
 | **Linear light vs. sRGB quantization** | Vector SVG | [`docs/images/srgb-quantization.svg`](images/srgb-quantization.svg) | `python3 validation/figures.py` |
 | **Single-target oblique frame & diagnostics** | Lossless WebP (240×176 & 1200×840) | [`frame/images/oblique.webp`](../frame/images/oblique.webp) · [`frame/images/diagnostics.webp`](../frame/images/diagnostics.webp) | [`frame/README.mbt.md`](../frame/README.mbt.md) |
 | **Two-interval forced-choice timeline** | Vector SVG (planned schematic) | [`docs/images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | `python3 validation/figures.py` |
+| **Two-interval plan and replay** | SVG (actual synthetic output) | [Replay figure SVG file](images/two-interval-replay.svg) | `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` |
 | **3-down/1-up staircase & threshold** | Vector SVG (synthetic schematic) | [`docs/images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | `python3 validation/figures.py` |
 | **Flanker spacing & Tumbling E mask** | Vector SVG + Lossless WebP (1792×448) | [`docs/images/flanker-spacing.svg`](images/flanker-spacing.svg) · [`docs/images/tumbling-e.webp`](images/tumbling-e.webp) | `python3 validation/figures.py` · [Tutorial](tutorials/tumbling-e-mask.md) |
 
 ## Related design
 
-[Experiment Engine Design](design.md) covers planned multi-stimulus layouts, observer simulation, replay and export.
+[Experiment Engine Design](design.md) covers planned multi-stimulus layouts, observer simulation, and session replay and export. The [two-interval planner](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) already supports replaying the target order for a single trial.

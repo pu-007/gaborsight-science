@@ -9,10 +9,10 @@
 | 已有渲染器，需要从论文条件布置刺激 | 根包 `Spacing::degrees`、独立的 [geometry](geometry.md) 包 | 侧翼排列 | 调用方拿到单位明确的参数，不初始化实验 |
 | 需要按视角求一个点的线性光 | [gabor](../gabor/README.mbt.md) 依赖 [photometry](../photometry/README.mbt.md)，后者也可单独使用 | 通用正弦光栅、Gaussian Blob | [示例](../examples/gabor/main.mbt)输出角坐标和线性光，[频谱](gallery.md)由验证脚本计算 |
 | 需要把一个 sRGB 码值转为字节 | [quantization](../quantization/README.mbt.md) 依赖 `photometry`，无需导入 `gabor` | — | `gray8` 对单点就近量化或按绝对像素坐标抖动，调用方检查图像边界 |
-| 需要单个 Gabor 的灰度帧 | [frame](../frame/README.mbt.md) 组合 `geometry`、`gabor`、`photometry` 和 `quantization` | 多刺激叠加 | [示例](../examples/generate_stimulus/main.mbt)按行输出线性光、sRGB 和灰度码，含窗外背景 |
+| 需要单个 Gabor 的灰度帧 | [frame](../frame/README.mbt.md) 组合 `geometry`、`gabor`、`photometry` 和 `quantization` | 多刺激叠加 | [整帧示例](../examples/generate_stimulus/main.mbt)含窗外背景。[局部示例](../frame/README.mbt.md#只生成局部窗口)只返回窗口，保留全幅几何与 Bayer 相位 |
 | 需要判断 E 视标某点是否着色 | [tumbling_e](../tumbling_e/README.md) 的 `Opening::foreground` | 拥挤阵列 | [示例](../examples/tumbling_e/main.mbt)输出四份格表，无需字体或光度包 |
 | 已有自己的图像或声音任务，只需要调整强度 | `staircase` 的 `Streak::respond` | 可配置 1/2/3-down 1-up、加权上下步长、边界、估计器和模拟观察者 | 自己提交有效回答，不引入 Gabor 类型、计时或会话要求 |
-| 需要完整视觉实验 | 暂无高层 API | 随机化、恒定刺激法、2IFC、有效性、恢复和导出 | 由显式种子与原始输入流复算同一份结果 |
+| 需要单题的目标顺序与重放 | [two_interval](zh-CN/user-guide.md#生成并重放两时段计划) | 多题调度、恒定刺激法、试次有效性、会话恢复和导出 | [示例](../examples/two_interval/main.mbt)从显式种子生成恰一目标，并重用中断的原计划 |
 
 ## Tumbling E 的采样边界
 

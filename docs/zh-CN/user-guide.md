@@ -4,7 +4,7 @@
 
 本指南用一个合成视觉检测实验贯穿全流程：从屏幕校准与视距出发，推导视角、空间频率、线性光对比度、sRGB 编码、8 位量化、单目标帧生成，直到应答驱动的阶梯更新。每一步都显式区分毫米（mm）、CSS 像素、绘图缓冲像素（buffer px）、度（deg）、cycles/degree（cpd）、线性光与 sRGB 码值。
 
-以[示例](../../examples/generate_stimulus/main.mbt)的 `center` 与 `flat` 为两个时段的输入。`center` 含目标，`flat` 只有背景。两帧用于核对计算，时段顺序和应答由宿主处理。五张示意图的[公式来源和重建步骤](../gallery.md)共用同一份脚本。
+用 `center` 作为目标帧，`flat` 作为空白帧。两时段计划给出顺序，宿主负责呈现和记录应答。[帧示例](../../examples/generate_stimulus/main.mbt) · [两时段计划](#生成并重放两时段计划) · [图版来源与重建](../gallery.md)
 
 ## 1. 屏幕尺度与视角几何
 
@@ -24,6 +24,12 @@
 - 用 `display.check_sampling(min_px~, max_px~, frequency_cpd~)` 确认轴向载频严格小于局部 Nyquist 极限 `nyquist_cpd`；达到或超过时抛出 `Undersampled(pixels_per_cycle~)`。
 
 图中卡片用于说明换算。实际 `center` 示例取 600 mm 对应 5,100 缓冲像素，视距 600 mm，故 `S = 5100 px`。居中 5 px 张角约 0.05617°，中心采样极限约 44.51 cpd，2 cpd 载波通过。
+
+### 核对两档缓冲校准
+
+宽 85.60 mm 的参照卡在页面上占 428 CSS px，视距取 500 mm。缓冲像素与 CSS 像素之比为 1 时，`reference_px = 428`（5 px/mm），比例为 2 时，`reference_px = 856`（10 px/mm）。将换算后的宽度传给 `Display::new`。Science 测试使用居中 384×384 窗口，2 cpd 时两档的中心右侧像素均为 `218`。水平 Nyquist 界点约为 21.8166 和 43.6332 cpd。检查边界时，以 `nyquist_cpd` 返回的值为准。测试中，界点的前一个 binary64 值通过，界点与后一个值被拒绝。
+
+水平载频欠采样时，整帧接口返回 `SamplingX(Undersampled(...))`，局部接口返回 `Render(SamplingX(Undersampled(...)))`。垂直方向对应 `SamplingY`。错误保留可用的每周期像素数。欠采样可通过降低载频解决，面积超限则需要减小返回缓冲。[运行校准和边界测试](examples.md#可运行示例) · [English](../user-guide.md#check-both-buffer-calibrations)
 
 ## 2. 显式区分间距单位（`λ`、`σ` 与度）
 
@@ -67,9 +73,9 @@
 
 ### 在 4K 画布上生成 2×2 窗口
 
-[`generate_local_stimulus`](api-reference.md#6-单目标灰度帧--pu-007gaborsight-scienceframe) 按原画布几何采样，只分配目标窗口。[可运行的 4K 示例](../../frame/README.mbt.md#只生成局部窗口)在 3840×2160 画布上生成 2×2 窗口，返回四个样本和四个灰度字节。读取 `LocalFrame.pixels.gray8` 时，合法局部索引为 `0` 至 `3`。示例使用 `Nearest`，四个字节均为 `218`。2160×2160 窗口超过局部面积上限，报告 `LocalPixelLimit(4665600, 4194304)`。
+[`generate_local_stimulus`](api-reference.md#6-单目标灰度帧--pu-007gaborsight-scienceframe) 按原画布几何采样，只分配目标窗口。[可运行的 4K 示例](../../frame/README.mbt.md#只生成局部窗口)在 3840×2160 画布上生成 2×2 窗口，返回四个样本和四个灰度字节。读取 `LocalFrame.pixels.gray8` 时，合法局部索引为 `0` 至 `3`。示例使用 `Nearest`，四个字节均为 `218`。2160×2160 窗口报告 `LocalPixelLimit(4665600, 4194304)`，两个数分别为请求面积和上限，单位均为像素。在同一画布上，`generate_stimulus` 按整幅的 8,294,400 像素检查，即使窗口仅为 2×2 仍返回 `PixelLimit`。
 
-将局部缓冲贴到 `LocalFrame.window` 所标位置，用同一量化模式将 `background_srgb` 转成灰度码填充其余画布。使用 `Bayer4` 时，背景像素按全画布的列和行取相位，与目标窗口共用全幅原点 `(0, 0)`。
+将局部缓冲贴到 `LocalFrame.window` 所标位置。2×2 示例的起点是零基第 1919 列、第 1079 行。用同一量化模式将 `background_srgb` 转为灰度码填充其余画布。线性背景 0.5 用 `Nearest` 得到 188。使用 `Bayer4` 时，将 `background_srgb` 传给 `gray8`，以全画布的列和行传入 `Bayer4(x=column, y=row)`，也可从 `(0, 0)` 铺开等价的 4×4 图块。移除或移动目标时，按同一背景相位恢复旧窗口。移动时用新位置重新生成窗口，使几何与抖动采用新的坐标。离轴测试将 888 个像素与合法整帧对照，并能检出抖动原点重置或相位右移一列。[离轴测试](../../frame/local_frame_test.mbt) · [English](../user-guide.md#render-a-22-window-on-a-4k-canvas)
 
 ## 6. 试次时间轴与自适应阶梯规则
 
@@ -106,6 +112,8 @@ moon run examples/two_interval
 *合成计划的实际输出。在仓库根运行 `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` 重建。* 如需放大，在 GitHub 文件页点 **Raw** 单独打开 SVG，或下载后在本地打开，再放大查看。窄屏上可点 **Preview** 栏的 **…** 菜单，选择 **View** 或 **Download**。[重放图 SVG 文件](../images/two-interval-replay.svg) · [示例源码](../../examples/two_interval/main.mbt)
 
 随计划记录算法版本和前后两个状态。中断后保留题号，下一次尝试读取原计划。需要重建已丢失的计划时，确认记录的版本与 `algorithm_version` 一致，用 `State::new` 校验保存的前状态，再从该前状态调用 `plan`，比对记录的后状态与目标位置。只有开始新题才从后状态抽取。详见[计划接口](api-reference.md#9-两时段计划)和 [English](../user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)。
+
+按呈现顺序读取 `plan.target_flags()`，`true` 用目标帧，`false` 用空白帧。随计划保留刺激条件，中断后才能按同一条件和顺序重试。种子为 1 时，重试若多抽一次，目标仍碰巧在第一时段，但新一题会提前推进到 `1291394886`，目标移到第二时段。宿主负责重试，并保证同一有效应答只推进一次阶梯。[重放与误重抽测试](../../two_interval/plan_test.mbt)
 
 ### 呈现时间轴
 

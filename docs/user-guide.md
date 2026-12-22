@@ -4,7 +4,7 @@
 
 This guide follows one synthetic visual-detection setup from screen calibration to pixel generation and adaptive trial updates. Every step keeps physical units explicit so that millimeters, CSS pixels, drawing-buffer pixels, degrees, cycles per degree (cpd), linear light, and encoded sRGB codes are never conflated.
 
-Use `center` and `flat` from the [frame example](../examples/generate_stimulus/main.mbt) as inputs for two intervals. One contains a target, the other only the background. The host chooses the order and records responses. See [sources and reconstruction](gallery.md) for the five schematics.
+Use `center` and `flat` as the target and blank frames. The two-interval plan gives their order, and the host presents them and records the response. [Frame example](../examples/generate_stimulus/main.mbt) · [Two-interval plan](#generate-and-replay-a-two-interval-plan-2ifc) · [Figure sources and reconstruction](gallery.md)
 
 ## 1. Screen Scale & Visual Angle Geometry
 
@@ -24,6 +24,12 @@ Before rendering any stimulus:
 - Call `display.check_sampling(min_px~, max_px~, frequency_cpd~)` to verify the axial carrier frequency is strictly below the local Nyquist limit `nyquist_cpd`. Frequencies at or above the limit raise `Undersampled(pixels_per_cycle~)`.
 
 For the example itself, 600 mm spans 5,100 buffer px at a viewing distance of 600 mm. This gives `S = 5100 px`. The centered 5 px span about 0.05617°. The center Nyquist limit is about 44.51 cpd, so the 2 cpd carrier passes.
+
+### Check both buffer calibrations
+
+With an 85.60 mm reference card displayed at 428 CSS px and a 500 mm viewing distance, a buffer-to-CSS ratio of 1 gives `reference_px = 428` (5 px/mm), and a ratio of 2 gives `reference_px = 856` (10 px/mm). Pass these buffer widths to `Display::new`. The centered 384×384 window in the Science test has center-right code `218` at 2 cpd in both calibrations. Its horizontal Nyquist limits are about 21.8166 and 43.6332 cpd. Use the value returned by `nyquist_cpd` for boundary checks. In the test, the preceding binary64 value passes and the limit and its successor are rejected.
+
+An undersampled horizontal carrier raises `SamplingX(Undersampled(...))` in the full-frame API and `Render(SamplingX(Undersampled(...)))` in the local API. The vertical counterpart is `SamplingY`. The error retains the available pixels per cycle. Lowering the carrier frequency can fix undersampling. An area error requires a smaller returned buffer. [Run the calibration and boundary tests](examples.md#runnable-examples) · [简体中文](zh-CN/user-guide.md#核对两档缓冲校准)
 
 ## 2. Explicit Spacing Units (`λ` vs `σ` vs `deg`)
 
@@ -68,9 +74,9 @@ Run `moon run examples/generate_stimulus` and compare `center` and `flat`, two 5
 
 ### Render a 2×2 window on a 4K canvas
 
-[`generate_local_stimulus`](api-reference.md#6-single-target-grayscale-frame--pu-007gaborsight-scienceframe) uses the full-canvas geometry and allocates only the target window. In the [runnable 4K example](../frame/README.mbt.md#只生成局部窗口), the 2×2 window on a 3840×2160 canvas returns four samples and four gray bytes. Read only local indices `0` through `3` in `LocalFrame.pixels.gray8`. All four bytes are `218` with `Nearest`. A 2160×2160 local window exceeds the cap and reports `LocalPixelLimit(4665600, 4194304)`.
+[`generate_local_stimulus`](api-reference.md#6-single-target-grayscale-frame--pu-007gaborsight-scienceframe) uses the full-canvas geometry and allocates only the target window. In the [runnable 4K example](../frame/README.mbt.md#只生成局部窗口), the 2×2 window on a 3840×2160 canvas returns four samples and four gray bytes. Read local indices `0` through `3` in `LocalFrame.pixels.gray8`. All four bytes are `218` with `Nearest`. A 2160×2160 local window reports `LocalPixelLimit(4665600, 4194304)`, with the requested area and limit in pixels. On the same canvas, `generate_stimulus` checks all 8,294,400 pixels and returns `PixelLimit` even for the 2×2 window.
 
-Paste the local buffer at `LocalFrame.window` and fill the rest of the canvas by quantizing `background_srgb` with the same mode. For `Bayer4`, use each background pixel's full-canvas column and row, so the background and target share the phase anchored at `(0, 0)`.
+Paste the local buffer at `LocalFrame.window`, which is column 1919, row 1079 in the 2×2 example. Fill the rest of the canvas by quantizing `background_srgb` in the same mode. A linear background of 0.5 gives code 188 with `Nearest`. For `Bayer4`, call `gray8` on `background_srgb` with `Bayer4(x=column, y=row)` in full-canvas coordinates, or tile the equivalent 4×4 pattern from `(0, 0)`. Restore that same background phase at the old window when removing or moving the target. Generate a new window at its new position so geometry and dithering use the new coordinates. The off-axis test compares 888 pixels against a legal full frame and detects both a reset Bayer origin and a one-column phase shift. [Off-axis test](../frame/local_frame_test.mbt) · [简体中文](zh-CN/user-guide.md#在-4k-画布上生成-22-窗口)
 
 ## 6. Trials, Timing & Adaptive Staircase Rules
 
@@ -107,6 +113,8 @@ The example starts from seed 1. Each trial has one target interval and one blank
 *Synthetic planner output. Rebuild it from the repository root with `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg`.* To enlarge the figure, select **Raw** on the GitHub file page or download the SVG, open it separately, and zoom in. On a narrow screen, open the **…** menu in the **Preview** bar and choose **View** or **Download**. [Replay figure SVG file](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt)
 
 Record the algorithm version and both states with the plan. On interruption, keep the same trial and reuse its plan for the next attempt. To reconstruct a lost plan, check that the recorded version matches `algorithm_version`, validate the saved pre-state with `State::new`, and call `plan` on that pre-state. Verify the recorded post-state and target. Draw from the post-state only when beginning a new trial. See the [two-interval planner API](api-reference.md#9-two-interval-plan) and [简体中文](zh-CN/user-guide.md#生成并重放两时段计划).
+
+Use `plan.target_flags()` in presentation order to choose the target frame for `true` and the blank for `false`. Keep the stimulus condition with the plan so an interrupted trial can reuse the same condition and order. With seed 1, drawing again during retry would still put the target in interval 1, but the next new trial would advance to `1291394886` and put the target in interval 2. The host owns retry handling and ensures each valid response reaches the staircase only once. [Replay and extra-draw test](../two_interval/plan_test.mbt)
 
 ### Presentation Timing
 

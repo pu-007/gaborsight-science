@@ -2,12 +2,15 @@
 
 [简体中文首页](../../README.zh-CN.md) · [文档索引](README.md) · [English](../examples.md) · [← API 参考](api-reference.md) · [下一节：方法与验证 →](methods-and-validation.md)
 
-每个可运行示例只在 `examples/*/main.mbt` 维护一份权威源码，其余文档直接链接到此，不重复粘贴副本。
+每个示例链接到对应的可运行包或可执行测试。
 
 ## 可运行示例
 
 | 示例 | 唯一源码 | 运行与验证命令 | 关键预期输出 |
 |---|---|---|---|
+| **两档校准、面积与 Bayer 对照** | [帧测试](../../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd 时两档均得到 218。达到 Nyquist 界点即拒绝。离轴 Bayer 相位与合法整帧一致。 |
+| **4K 上的 2×2 局部输出** | [可执行帧说明](../../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | 四个样本和四个字节，每字节均为 218 |
+| **两时段计划与重试** | [`examples/two_interval/main.mbt`](../../examples/two_interval/main.mbt) | `moon run examples/two_interval` | 第 1 题只抽一次 `1 → 48271`，重试保持原计划，第 2 题推进到 `182605794`。 |
 | **单目标 Gabor 帧** | [`examples/generate_stimulus/main.mbt`](../../examples/generate_stimulus/main.mbt) | `moon run examples/generate_stimulus --target native \| python3 validation/frame.py` | `Exact gray8 matches: 42461`（`center` 索引 12：`L=0.7 → gray8=218`） |
 | **间距单位换算** | [`examples/spacing/main.mbt`](../../examples/spacing/main.mbt) | `moon run examples/spacing \| python3 validation/spacing.py` | `3 wavelengths at 6 cpd = 0.5 deg`（4 行，最大误差 `≤ 1 ULP`） |
 | **显示几何与 Nyquist** | [`examples/geometry/main.mbt`](../../examples/geometry/main.mbt) | `moon run examples/geometry \| python3 validation/geometry.py` | 全屏 `3840 px = 42.013578861543714 deg`，36 样本全部通过 |
@@ -29,9 +32,10 @@
 | **线性光与 sRGB 8 位量化** | 矢量 SVG | [`docs/images/srgb-quantization.svg`](../images/srgb-quantization.svg) | `python3 validation/figures.py` |
 | **单目标斜纹帧与诊断图** | 无损 WebP（240×176 与 1200×840） | [`frame/images/oblique.webp`](../../frame/images/oblique.webp) · [`frame/images/diagnostics.webp`](../../frame/images/diagnostics.webp) | [`frame/README.mbt.md`](../../frame/README.mbt.md) |
 | **两时段迫选（2IFC）时间轴** | 矢量 SVG（规划示意图） | [`docs/images/two-interval-timeline.svg`](../images/two-interval-timeline.svg) | `python3 validation/figures.py` |
+| **两时段计划与重放** | SVG（合成示例的实际输出） | [重放图 SVG 文件](../images/two-interval-replay.svg) | `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` |
 | **3-down/1-up 阶梯轨迹与阈值** | 矢量 SVG（合成示意图） | [`docs/images/staircase-trajectory.svg`](../images/staircase-trajectory.svg) | `python3 validation/figures.py` |
 | **侧翼间距与 Tumbling E 掩码** | 矢量 SVG + 无损 WebP（1792×448） | [`docs/images/flanker-spacing.svg`](../images/flanker-spacing.svg) · [`docs/images/tumbling-e.webp`](../images/tumbling-e.webp) | `python3 validation/figures.py` · [专题教程](tutorials/tumbling-e-mask.md) |
 
 ## 相关设计
 
-多刺激布局、观察者模拟、回放与导出见[实验引擎设计草案](../design.md)。
+多刺激布局、观察者模拟、会话回放与导出见[实验引擎设计草案](../design.md)。单题目标顺序已可用[两时段计划](user-guide.md#生成并重放两时段计划)重放。

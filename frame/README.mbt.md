@@ -1,5 +1,7 @@
 # 从单个 Gabor 到灰度缓冲
 
+[English user guide](../docs/user-guide.md#5-rendering-a-single-target-grayscale-frame) · [简体中文用户指南](../docs/zh-CN/user-guide.md#5-生成单目标灰度帧)
+
 ![灰色背景上，明暗条纹从左上斜向右下，包络中心在画面中心的右上方。](images/oblique.webp)
 
 **图 1 · [打开 240×176 原尺寸帧](images/oblique.webp)**。这是 `oblique` 场景实际输出的 8 位灰度码。背景的相对线性光恒为 0.5，Bayer 抖动后却有 187、188 两种码值。要核对亮度，请读 `samples`，直接用 `gray8 / 255` 得不到线性光。

@@ -11,7 +11,7 @@ This hub links the mathematical conventions, numerical cross-checks, negative co
 | **Psychophysical equations & units** | [docs/methods.md](methods.md) | Screen-to-angle formulas, Gabor sampling, W3C sRGB transfer, single-target frame, and 3-down/1-up staircase assumptions |
 | **Display geometry & FP bounds** | [docs/geometry.md](geometry.md) | Rational half-width rounding (`m − u/2`), 80-digit decimal inverse bounds, exact `BigInt` Nyquist checks, and 4-backend error table |
 | **Validation matrix & literature** | [docs/validation.md](validation.md) | Per-package tolerances, negative controls, figure audit procedure, and PubMed / W3C reading list |
-| **Formal verification (Z3)** | [docs/proof.md](proof.md) | `staircase` (2/2 valid goals) and `frame` row-major indexing (7/7 valid goals in mathematical-int model; 6 valid / 5 timeout in machine-int model) |
+| **Formal verification (Z3)** | [docs/proof.md](proof.md) | Staircase transitions, frame index arithmetic, and two-interval plan structure and state transition |
 | **Figure reproduction** | [docs/gallery.md](gallery.md) | Exact commands, commit SHAs, byte sizes, and lossless WebP verification for raster figures |
 | **Composable architecture** | [docs/composition.md](composition.md) | Package independence boundaries and Tumbling E / adaptive-method scope |
 | **Experiment engine design** | [docs/design.md](design.md) | Planned multi-stimulus, 2IFC scheduling, invalid-trial audit, and JSON/CSV export contracts |
@@ -35,5 +35,5 @@ Keep the three photometric representations separate throughout every pipeline:
 ## Verification Summary & Unverified Scope
 
 - **Cross-backend numerical parity (`native`, `js`, `wasm`, `wasm-gc`)**: verified by `moon test --target all --deny-warn` and the Python reference scripts in `validation/`.
-- **Formal proofs (`moonx validation/prove.mbtx`)**: verified with MoonBit RC2 and Z3 `4.15.4` under the default mathematical-integer model (`staircase`: 2 valid goals; `frame`: 7 valid goals; 0 invalid/timeout). See [proof scope](proof.md) for the separate, incomplete machine-integer check.
+- **Formal proofs.** With MoonBit RC2 and Z3 `4.15.4`, `moonx validation/prove.mbtx` passes `frame` (18 goals), `staircase` (2), and `two_interval` (2) under the default mathematical-integer model. Separate machine-integer runs pass `frame` (19) and `two_interval` (9). The five machine-integer timeouts belong to the historical frame baseline `1f2ce7c`. Frame proofs cover index arithmetic, and plan proofs cover one transition from a valid state and exactly one target. Allocation, full rendering, and the host's execution of a plan are outside these proofs. [Commands, results, and proof scope](proof.md)
 - **Unverified physical/clinical conditions**: browser presentation, compositor scaling, ICC color management, physical display luminance (requires photometer), optical onset latency (requires photodiode), and clinical outcomes are outside the library's verified scope.

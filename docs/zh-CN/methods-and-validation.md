@@ -11,7 +11,7 @@
 | **心理物理公式与单位** | [docs/methods.md](../methods.md) | 屏幕到视角换算、Gabor 采样、W3C sRGB 传递函数、单目标帧与三下一上假设 |
 | **显示几何与浮点边界** | [docs/geometry.md](../geometry.md) | 有理数半宽舍入（`m − u/2`）、80 位十进制逆算边界、`BigInt` 精确 Nyquist 与四端误差表 |
 | **验证矩阵与参考文献** | [docs/validation.md](../validation.md) | 各包容差、负对照、读图验收步骤与 PubMed / W3C 文献阅读顺序 |
-| **形式化证明（Z3）** | [docs/proof.md](../proof.md) | `staircase`（2/2 通过）与 `frame` 行优先索引（默认数学整数模型 7/7 通过；机器整数模型 6 通过 / 5 超时） |
+| **形式化证明（Z3）** | [docs/proof.md](../proof.md) | 阶梯转移、单帧索引算术、两时段计划的结构与状态转移 |
 | **图版重建步骤** | [docs/gallery.md](../gallery.md) | 栅格图版的精确命令、来源提交、字节数与无损 WebP 校验 |
 | **组合式边界** | [docs/composition.md](../composition.md) | 各下层包独立调用边界、Tumbling E 与自适应方法范围 |
 | **实验引擎设计草案** | [docs/design.md](../design.md) | 规划中的多刺激叠加、2IFC 调度、无效试次审计与 JSON/CSV 导出 |
@@ -35,5 +35,5 @@
 ## 验证摘要与未验证范围
 
 - **跨后端数值一致性（`native`、`js`、`wasm`、`wasm-gc`）**：由 `moon test --target all --deny-warn` 与 `validation/` 下的 Python 独立参考核对。
-- **形式化证明（`moonx validation/prove.mbtx`）**：在 MoonBit RC2 与 Z3 `4.15.4` 默认数学整数模型下，`staircase` 2 项、`frame` 7 项全部通过（0 失败/0 超时）。机器整数模型的未完成项见[证明范围](../proof.md)。
+- **形式化证明。** MoonBit RC2 和 Z3 `4.15.4` 下，`moonx validation/prove.mbtx` 的默认数学整数模型通过 `frame` 18 项、`staircase` 2 项、`two_interval` 2 项。独立机器整数模型通过 `frame` 19 项和 `two_interval` 9 项。五项机器整数超时属于 `1f2ce7c` 的历史基线。单帧证明覆盖索引算术，计划证明覆盖合法状态的一次转移和恰一目标。分配、全程渲染和宿主执行计划均在这些证明的范围之外。[复现命令、结果与证明范围](../proof.md)
 - **未验证的实机与临床条件**：浏览器实际呈现、合成器缩放、ICC 色彩管理、物理亮度（需光度计）、光学发光时延（需光电传感器）与临床疗效均不在本库已验证范围内。

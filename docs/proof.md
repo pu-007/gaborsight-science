@@ -1,6 +1,6 @@
 # 阶梯规则、单帧索引与两时段计划的形式化验证
 
-[文档目录](README.md) · [数学假设](methods.md) · [数值与模拟](validation.md) · [官方验证说明](https://docs.moonbitlang.com/en/latest/language/verification.html)
+[English proof summary](methods-and-validation.md#verification-summary--unverified-scope) · [文档目录](README.md) · [数学假设](methods.md) · [数值与模拟](validation.md) · [官方验证说明](https://docs.moonbitlang.com/en/latest/language/verification.html)
 
 ## 阶梯规则
 

@@ -48,6 +48,6 @@ Exact gray8 matches: 42461
 
 ## 当前范围与许可
 
-现有各包均不依赖屏幕、浏览器或数据库：根包 `pu-007/gaborsight-science`（间距单位）、`geometry`、`photometry`、`quantization`、`gabor`、`frame`、`tumbling_e` 与 `staircase`。多刺激叠加、侧翼排列、阈值估计、会话回放与 CSV/JSON 导出仍在规划中，见[实验引擎设计草案](docs/design.md)。
+现有各包均不依赖屏幕、浏览器或数据库，覆盖间距单位、几何、光度、量化、Gabor 刺激、整帧与局部帧、Tumbling E 掩码、阶梯规则以及两时段计划和同计划重放。多刺激布局、阈值估计、完整会话回放与导出仍在规划中。[API 参考](docs/zh-CN/api-reference.md) · [实验引擎设计草案](docs/design.md)
 
 [MIT 许可](LICENSE)。仅供研究、教学与训练辅助，未经过医疗器械认证，无诊断、疗效或临床测量保证，不能替代专业诊疗。

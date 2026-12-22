@@ -48,6 +48,6 @@ Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials
 
 ## Scope & License
 
-Current packages run without a display, browser, or database: `pu-007/gaborsight-science` (spacing units), `geometry`, `photometry`, `quantization`, `gabor`, `frame`, `tumbling_e`, and `staircase`. Multi-stimulus superposition, flanker arrays, threshold estimation, session replay, and CSV/JSON export are planned in [Experiment Engine Design](docs/design.md).
+Current packages run without a display, browser, or database. They cover spacing units, geometry, photometry, quantization, Gabor stimuli, full and local frames, Tumbling E masks, a staircase rule, and versioned two-interval plans with same-plan replay. The engine design covers planned multi-stimulus layouts, threshold estimation, and full-session replay and export. [API reference](docs/api-reference.md) · [Experiment engine design](docs/design.md)
 
 [MIT License](LICENSE). For research, teaching, and training support only. This library has no medical device certification, makes no claims of diagnosis, efficacy, or clinical measurement, and does not replace professional care.
