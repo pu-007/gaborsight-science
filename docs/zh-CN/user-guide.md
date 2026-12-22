@@ -119,7 +119,7 @@ moon run examples/two_interval
 2. **重试。** 用独立的尝试编号和原因记录无效尝试。重试同一题时复用待用计划，游标和阶梯连对状态保持原值。
 3. **接收。** 核对应答属于当前尝试、同一题尚未提交，再将选择与计划目标比较。答错但有效也要提交计划，并向 `Streak::respond` 传入 `correct=false`。将应答、`state_after` 和更新后的阶梯状态一起提交，并清除待用计划。下一题从已提交的新游标抽取。
 
-运行 `moon test two_interval/commit.mbt.md --target all --deny-warn`。合成示例从连对状态 `Two` 开始。重试后游标仍是 `1`，连对状态仍是 `Two`。首次有效答对才提交 `48271` 并返回 `Decrease`，重复应答不再推进。[可执行示例](../../two_interval/commit.mbt.md) · [English](../user-guide.md#commit-only-a-valid-response)
+运行 `moon test two_interval/commit.mbt.md --target all --deny-warn`。合成示例从连对状态 `Two` 开始。无效尝试后重试同一题时复用计划，游标仍是 `1`，连对状态仍是 `Two`。在本例中，首次有效应答无论答对还是答错，都将游标提交到 `48271`。答对返回 `Decrease`，答错返回 `Increase`。重复投递不再推进游标或阶梯。[可执行示例](../../two_interval/commit.mbt.md) · [English](../user-guide.md#commit-only-a-valid-response)
 
 示例只使用内存。Science 返回计划与阶梯转移，宿主负责持久化、事务去重、会话历史、恢复与导出。库的证明覆盖规定输入下的一次计划抽取和阶梯规则，示例测试核对所演示的内存流程。[证明范围](../proof.md) · [会话与导出设计](../design.md)
 
