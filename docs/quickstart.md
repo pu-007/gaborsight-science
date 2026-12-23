@@ -6,7 +6,7 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 
 ## 1. Prerequisites & Verified Versions
 
-- [MoonBit](https://www.moonbitlang.com/download) — verified with `moon 0.1.20261207` and `moonc v1.0.0-rc2`
+- [MoonBit](https://www.moonbitlang.com/download) — verified with `moon 0.1.20261218` and `moonc v1.0.0-rc3`
 - A C compiler (for `--target native`) and Node.js (for `--target js`)
 - Python 3.10+ standard library (for independent numerical cross-checks)
 - Optional: Z3 `4.15.4` (`z3-solver==4.15.4.0`) on Linux for formal proofs, and `numpy`, `matplotlib`, `Pillow` only if you want to regenerate raster PNG diagnostics

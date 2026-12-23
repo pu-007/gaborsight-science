@@ -12,7 +12,7 @@ Install Science 0.1.0 from Mooncakes in a consumer module with `moon add pu-007/
 
 ## First Frame from Source
 
-From the repository root, use Bash, MoonBit (`moon 0.1.20261207`, `moonc v1.0.0-rc2`), a C compiler and Python 3.10+. [Quickstart](docs/quickstart.md) includes setup and the command to save raw pixels and PNG files.
+From the repository root, use Bash, MoonBit (`moon 0.1.20261218`, `moonc v1.0.0-rc3`), a C compiler and Python 3.10+. [Quickstart](docs/quickstart.md) includes setup and the command to save raw pixels and PNG files.
 
 ```bash
 set -o pipefail

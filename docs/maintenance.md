@@ -4,7 +4,7 @@
 
 Use one writer per repository and start in an independent worktree based on current `origin/main`. Check `git worktree list`, `git status -sb`, and `git remote -v`. Fetch `origin main`, compare `git rev-parse HEAD origin/main`, and record the full baseline SHA and the smallest failing input. Run `moon version --all` and `moon tree` to confirm the toolchain and module.
 
-Before pushing, run these commands from the repository root with MoonBit RC2, a native C compiler, Node.js, Python 3.10+, Z3, `unzip`, and `sha256sum`.
+Before pushing, run these commands from the repository root with `moon 0.1.20261218` and `moonc v1.0.0-rc3`, a native C compiler, Node.js, Python 3.10+, Z3, `unzip`, and `sha256sum`.
 
 ```sh
 moon fmt
@@ -15,6 +15,8 @@ moonx scripts/release.mbtx check
 `check` runs formatting, four-backend checks and tests, the native build, offline release tests, and the generated interface diff. It checks fresh proof reports, compares native and JS spacing against [the rational reference](../validation/spacing.py), and compares the synthetic frames with [the independent frame reference](../validation/frame.py). It builds a temporary ZIP and checks its integrity, entries, and selected contents against the checkout. Review the candidate's documentation links, images, license, and interface changes before release.
 
 The spacing reference compares four finite values against `Fraction(n, 6)`. Each value may differ by at most one unit in the last place of its reference double. On 2026-12-18, native and JS each reported a maximum absolute error of `7.4e-17` degrees. These are synthetic inputs.
+
+RC3 reports `pub_struct_all_private` for the former declarations of `Display` and `Gabor`. Their generated interfaces now declare abstract types. External callers can name both types and use the existing constructors and methods. Fields remain package-private. The other generated interface changes are the toolchain's header text.
 
 Before pushing, use `git ls-remote origin refs/heads/main` to check the live ref. If main advanced, fetch and review the changes, then incorporate them and repeat the checks. Push with `git push origin HEAD:main`. Confirm the full remote SHA and the Science push workflow for that exact commit with `gh run list --workflow ci.yml --branch main --event push --commit SHA`. Hand the SHA, failing input, commands, results, and limits to `gs-lead` for independent review. Use follow-up commits for fixes and repeat the checks.
 

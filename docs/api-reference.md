@@ -20,7 +20,7 @@ Interface: [`pkg.generated.mbti`](../pkg.generated.mbti) · Example: [`examples/
 
 Interface: [`geometry/pkg.generated.mbti`](../geometry/pkg.generated.mbti) · Deep dive: [`docs/geometry.md`](geometry.md) · Example: [`examples/geometry/main.mbt`](../examples/geometry/main.mbt)
 
-- `pub struct Display` (opaque; constructed via `Display::new`)
+- `type Display` is opaque. Construct it via `Display::new`.
 - `pub(all) suberror GeometryError { InvalidInput(String); Unrepresentable; OutsideImage; Undersampled(pixels_per_cycle~ : Double) }`
 - `pub fn Display::new(reference_mm~ : Double, reference_px~ : Double, distance_mm~ : Double) -> Self raise GeometryError`
   - **Units & domain:** All three finite, positive binary64 normal numbers (`mm` for physical size/distance, buffer `px` for `reference_px`).
@@ -64,7 +64,7 @@ Interface: [`quantization/pkg.generated.mbti`](../quantization/pkg.generated.mbt
 
 Interface: [`gabor/pkg.generated.mbti`](../gabor/pkg.generated.mbti) · Runnable guide: [`gabor/README.mbt.md`](../gabor/README.mbt.md) · Example: [`examples/gabor/main.mbt`](../examples/gabor/main.mbt)
 
-- `pub struct Gabor` (opaque; immutable after construction)
+- `type Gabor` is opaque and immutable after construction.
 - `pub(all) suberror GaborError { InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidDirection; InvalidPhase; InvalidPosition; Unrepresentable; Photometry(@photometry.PhotometryError) }`
 - `pub fn Gabor::new(frequency_cpd~ : Double, sigma_u_deg~ : Double, sigma_v_deg~ : Double, direction_deg~ : Double, phase_deg~ : Double, background~ : @photometry.LinearLight, contrast~ : Double) -> Self raise GaborError`
   - **Units & domain:** `frequency_cpd > 0` (cpd), `sigma_u_deg > 0` and `sigma_v_deg > 0` (deg), finite `direction_deg` and `phase_deg` (deg), `contrast ∈ [0, 1]`.

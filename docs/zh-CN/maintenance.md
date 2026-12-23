@@ -4,7 +4,7 @@
 
 开发阶段每仓一位作者，在独立工作树中从当前 `origin/main` 开始。先查 `git worktree list`、`git status -sb` 和 `git remote -v`。获取 `origin main` 后用 `git rev-parse HEAD origin/main` 核对基线，记录完整 SHA 和最小失败输入。运行 `moon version --all` 与 `moon tree` 核实工具链和模块。
 
-推送前在仓库根目录运行以下命令。需要 MoonBit RC2、原生 C 编译器、Node.js、Python 3.10+、Z3、`unzip` 和 `sha256sum`。
+推送前在仓库根目录运行以下命令。需要 `moon 0.1.20261218`、`moonc v1.0.0-rc3`、原生 C 编译器、Node.js、Python 3.10+、Z3、`unzip` 和 `sha256sum`。
 
 ```sh
 moon fmt
@@ -15,6 +15,8 @@ moonx scripts/release.mbtx check
 `check` 运行格式检查、四端检查和测试、原生构建、发布脚本离线回归及生成接口差异检查。它检查新生成的证明报告，在 native 和 JS 上用[有理数参考](../../validation/spacing.py)核对间距，用[独立参考](../../validation/frame.py)核对合成帧。它打包到临时 ZIP，核验完整性、归档条目与关键文件内容。发布前继续审阅候选包的文档链接、图片、许可证和接口变化。
 
 间距参考用 `Fraction(n, 6)` 复算四个有限值，容差为对应参考浮点结果的一个末位单位。2026-12-18，native 与 JS 的最大绝对误差均为 `7.4e-17` 度。这里使用合成输入。
+
+RC3 对 `Display` 和 `Gabor` 的旧声明报告 `pub_struct_all_private`。再生接口将它们表示为抽象类型。包外仍可引用类型名并调用原有构造器和方法。字段仅在包内可访问。其余生成接口的变化来自工具链的文件头文本。
 
 推送前用 `git ls-remote origin refs/heads/main` 复查远端。若主线前进，取回并审阅差异，安全接续后重测。用 `git push origin HEAD:main` 快进。推送后核对远端完整 SHA，并用 `gh run list --workflow ci.yml --branch main --event push --commit SHA` 核实同一提交的 Science 主线 push CI。把 SHA、失败输入、命令、结果和范围交 `gs-lead` 安排独立复核。修复用追加提交并重测。
 

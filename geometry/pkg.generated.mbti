@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "pu-007/gaborsight-science/geometry"
 
 // Values
@@ -13,9 +13,7 @@ pub(all) suberror GeometryError {
 }
 
 // Types and methods
-pub struct Display {
-  // private fields
-}
+type Display
 pub fn Display::check_sampling(Self, min_px~ : Double, max_px~ : Double, frequency_cpd~ : Double) -> Double raise GeometryError
 pub fn Display::new(reference_mm~ : Double, reference_px~ : Double, distance_mm~ : Double) -> Self raise GeometryError
 pub fn Display::nyquist_cpd(Self, min_px~ : Double, max_px~ : Double) -> Double raise GeometryError

@@ -1,14 +1,14 @@
 ///|
 /// Immutable parameters for one angular Gabor. Construct with `Gabor::new`.
-pub struct Gabor {
-  priv frequency_cpd : Double
-  priv sigma_u_deg : Double
-  priv sigma_v_deg : Double
-  priv cos_theta : Double
-  priv sin_theta : Double
-  priv phase_deg : Double
-  priv background : @photometry.LinearLight
-  priv contrast : Double
+struct Gabor {
+  frequency_cpd : Double
+  sigma_u_deg : Double
+  sigma_v_deg : Double
+  cos_theta : Double
+  sin_theta : Double
+  phase_deg : Double
+  background : @photometry.LinearLight
+  contrast : Double
 }
 
 ///|

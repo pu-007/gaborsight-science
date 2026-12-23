@@ -1,8 +1,8 @@
 ///|
 /// Immutable, measured scale for a flat display with square buffer pixels.
-pub struct Display {
-  priv density : Double
-  priv scale_px : Double
+struct Display {
+  density : Double
+  scale_px : Double
 }
 
 ///|

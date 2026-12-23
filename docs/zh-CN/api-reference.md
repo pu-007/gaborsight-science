@@ -20,7 +20,7 @@
 
 接口：[`geometry/pkg.generated.mbti`](../../geometry/pkg.generated.mbti) · 详述：[`docs/geometry.md`](../geometry.md) · 示例：[`examples/geometry/main.mbt`](../../examples/geometry/main.mbt)
 
-- `pub struct Display`（不透明结构，由 `Display::new` 构造）
+- `type Display` 是不透明类型，由 `Display::new` 构造。
 - `pub(all) suberror GeometryError { InvalidInput(String); Unrepresentable; OutsideImage; Undersampled(pixels_per_cycle~ : Double) }`
 - `pub fn Display::new(reference_mm~ : Double, reference_px~ : Double, distance_mm~ : Double) -> Self raise GeometryError`
   - **单位与输入域**：三者均为有限正 binary64 正规数（`mm` 与缓冲 `px`）。越界或下溢报 `Unrepresentable`。
@@ -61,7 +61,7 @@
 
 接口：[`gabor/pkg.generated.mbti`](../../gabor/pkg.generated.mbti) · 可运行指南：[`gabor/README.mbt.md`](../../gabor/README.mbt.md) · 示例：[`examples/gabor/main.mbt`](../../examples/gabor/main.mbt)
 
-- `pub struct Gabor`、`pub(all) suberror GaborError { InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidDirection; InvalidPhase; InvalidPosition; Unrepresentable; Photometry(@photometry.PhotometryError) }`
+- `type Gabor` 是不透明类型。错误为 `pub(all) suberror GaborError { InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidDirection; InvalidPhase; InvalidPosition; Unrepresentable; Photometry(@photometry.PhotometryError) }`。
 - `pub fn Gabor::new(frequency_cpd~ : Double, sigma_u_deg~ : Double, sigma_v_deg~ : Double, direction_deg~ : Double, phase_deg~ : Double, background~ : @photometry.LinearLight, contrast~ : Double) -> Self raise GaborError`
 - `pub fn Gabor::sample(Self, x_deg~ : Double, y_deg~ : Double) -> @photometry.LinearLight raise GaborError` — 载频（cpd）和两轴 σ（度）须有限且为正，方向与相位（度）有限，对比度在 `[0, 1]`。`|fu| ≥ 2^51` 周期报 `Unrepresentable`。输入相对刺激中心的角偏移（`+x` 向右、`+y` 向上，度），返回 `LinearLight`。
 

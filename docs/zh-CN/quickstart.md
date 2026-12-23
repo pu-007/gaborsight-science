@@ -6,7 +6,7 @@
 
 ## 1. 依赖与验证版本
 
-- [MoonBit](https://www.moonbitlang.com/download)（验证版本：`moon 0.1.20261207`、`moonc v1.0.0-rc2`）
+- [MoonBit](https://www.moonbitlang.com/download)（验证版本：`moon 0.1.20261218`、`moonc v1.0.0-rc3`）
 - C 编译器（用于 `--target native`）与 Node.js（用于 `--target js`）
 - Python 3.10+ 标准库（用于独立数值复核）
 - 可选：Linux 下的 Z3 `4.15.4`（`z3-solver==4.15.4.0`）用于形式化证明；仅在需要重新导出栅格诊断 PNG 时才需要 `numpy`、`matplotlib` 与 `Pillow`

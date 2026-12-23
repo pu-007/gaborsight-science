@@ -12,7 +12,7 @@
 
 ## 从源码生成第一帧
 
-在仓库根目录用 Bash 运行。需要 MoonBit（`moon 0.1.20261207`、`moonc v1.0.0-rc2`）、C 编译器和 Python 3.10+。环境准备和保存原始像素及 PNG 的命令见[快速上手](docs/zh-CN/quickstart.md)。
+在仓库根目录用 Bash 运行。需要 MoonBit（`moon 0.1.20261218`、`moonc v1.0.0-rc3`）、C 编译器和 Python 3.10+。环境准备和保存原始像素及 PNG 的命令见[快速上手](docs/zh-CN/quickstart.md)。
 
 ```bash
 set -o pipefail
