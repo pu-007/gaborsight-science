@@ -1,0 +1,44 @@
+# 构建、复核和发布
+
+[English](../maintenance.md) · [文档目录](README.md) · [证明](../proof.md) · [CI 工作流](https://github.com/pu-007/gaborsight-science/blob/main/.github/workflows/ci.yml)
+
+开发阶段每仓一位作者，在独立工作树中从当前 `origin/main` 开始。先查 `git worktree list`、`git status -sb` 和 `git remote -v`。获取 `origin main` 后用 `git rev-parse HEAD origin/main` 核对基线，记录完整 SHA 和最小失败输入。运行 `moon version --all` 与 `moon tree` 核实工具链和模块。
+
+推送前在仓库根目录运行以下命令。需要 MoonBit RC2、原生 C 编译器、Node.js、Python 3.10+、Z3、`unzip` 和 `sha256sum`。
+
+```sh
+moon fmt
+moon fmt scripts/release.mbtx
+moonx scripts/release.mbtx check
+```
+
+`check` 运行格式检查、四端检查和测试、原生构建、发布脚本离线回归及生成接口差异检查。它检查新生成的证明报告，在 native 和 JS 上用[有理数参考](../../validation/spacing.py)核对间距，用[独立参考](../../validation/frame.py)核对合成帧。它打包到临时 ZIP，核验完整性、归档条目与关键文件内容。发布前继续审阅候选包的文档链接、图片、许可证和接口变化。
+
+间距参考用 `Fraction(n, 6)` 复算四个有限值，容差为对应参考浮点结果的一个末位单位。2026-12-18，native 与 JS 的最大绝对误差均为 `7.4e-17` 度。这里使用合成输入。
+
+推送前用 `git ls-remote origin refs/heads/main` 复查远端。若主线前进，取回并审阅差异，安全接续后重测。用 `git push origin HEAD:main` 快进。推送后核对远端完整 SHA，并用 `gh run list --workflow ci.yml --branch main --event push --commit SHA` 核实同一提交的 Science 主线 push CI。把 SHA、失败输入、命令、结果和范围交 `gs-lead` 安排独立复核。修复用追加提交并重测。
+
+## Mooncakes 发布
+
+在仓库根目录运行脚本。模块固定为 `pu-007/gaborsight-science`。发布操作者须有权用 GitHub CLI 查询 Science CI，登录 Mooncakes 的 `pu-007`，并获维护者对操作、版本和完整 40 位 Git SHA 的授权。需要登录时由维护者交互运行 `moon login`。
+
+```sh
+moonx scripts/release.mbtx
+moonx scripts/release.mbtx check
+moonx scripts/release.mbtx verify VERSION
+moonx scripts/release.mbtx dry-run VERSION SHA
+moonx scripts/release.mbtx publish VERSION SHA --confirm-publish
+```
+
+- 前两条命令执行相同的本地检查并审查临时目录中的 ZIP 实包。
+- `verify` 读取 Mooncakes 的实时版本列表与指定版本元数据，在全新的临时模块执行 `moon add pu-007/gaborsight-science@VERSION`。确认解析结果指向指定的注册表版本，然后将发布包自带的间距示例作为消费者代码运行，调用已安装的公开包。MoonBit 可复用源码缓存。
+- `dry-run` 检查 ZIP 实包后向 Mooncakes 提交预检。脚本核对清单版本、干净工作树、预期 HEAD 和实时 `origin/main`、同 SHA 成功的 Science 主线 push 工作流、登录者及实时列表里的版本缺失。已发布版本（包括弃用版本）会阻止提交。HTTP 202 表示预检受理。
+- `publish` 要求显式确认标志，完成同样的预检后复查 ZIP 校验和、HEAD 和实时 `origin/main`，发送一次正式请求。收到 HTTP 200 后才核对已发布包的校验和，并执行 `verify` 的安装检查。任一非零退出或异常响应立即停止。断网、状态不明或回查失败后，先用 `verify VERSION` 核实，再决定后续行动。脚本不会重发发布请求。读不到版本列表时，版本是否缺失仍未确认。
+
+脚本收集认证和注册表命令输出，仅显示核验过的发布元数据和固定状态信息。Git 标签、GitHub Release、权限调整及 Lab 依赖更新属于独立操作。
+
+### 首发证据
+
+Mooncakes 上的 `pu-007/gaborsight-science@0.1.0` 于 2026-12-23 首发，对应 [`1c5ae7764b2d479d2c2916fbb76e544935b936f0`](https://github.com/pu-007/gaborsight-science/commit/1c5ae7764b2d479d2c2916fbb76e544935b936f0)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/51251706664) 通过。`moonx scripts/release.mbtx verify 0.1.0` 确认注册表来源及 SHA-256 `3e3f28d787801c1f2297cbf00a82730370e8aa13855a20d00ccdf3d081c9b314`。临时消费者的公开示例输出四行，native 最大绝对误差 `7.4e-17` 度。此次安装核验覆盖新消费者中的间距换算。Lab 另有[隔离源码复验](../validation.md#lab-隔离源码复验)。
+
+用 `moon test scripts/release.mbtx --deny-warn` 复现离线回归。样本覆盖错误参数和缺确认、已发或已弃用版本、注册表不可读、预检失败、正式响应 HTTP 202、响应含糊，以及从预检到 HTTP 200 和回查的顺序。测试使用内存响应，不访问端点或凭据。本次脚本验收未调用真实预检或发布。

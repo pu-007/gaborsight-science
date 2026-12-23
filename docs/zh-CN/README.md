@@ -1,6 +1,6 @@
 # GaborSight Science 文档索引
 
-[简体中文首页](../../README.zh-CN.md) · [English](../README.md) · [维护入口](../maintenance.md)
+[简体中文首页](../../README.zh-CN.md) · [English](../README.md) · [维护入口](maintenance.md)
 
 文档按读者的任务分层组织。实现状态以当前提交的源码、公开 `.mbti` 接口和通过的测试为准。
 
@@ -26,4 +26,4 @@
 - **形式化证明（Z3）**：[docs/proof.md](../proof.md)
 - **实验引擎设计草案（规划）**：[docs/design.md](../design.md)
 - **来源与迁移差异**：[docs/provenance.md](../provenance.md)
-- **构建、验证与发布**：[docs/maintenance.md](../maintenance.md)
+- **构建、验证与发布**：[维护手册](maintenance.md)

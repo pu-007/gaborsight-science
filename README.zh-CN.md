@@ -8,6 +8,8 @@
 
 [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 是基于 MoonBit 和 Rabbita 的网页应用，提供预览和全屏校准，单图流程在[隔离源码组合](docs/validation.md#lab-隔离源码复验)中复验。
 
+在使用方模块运行 `moon add pu-007/gaborsight-science@0.1.0`，从 Mooncakes 安装 Science 0.1.0。[首发记录](docs/zh-CN/maintenance.md#首发证据)列出源码提交与安装后的间距示例结果。
+
 ## 从源码生成第一帧
 
 在仓库根目录用 Bash 运行。需要 MoonBit（`moon 0.1.20261207`、`moonc v1.0.0-rc2`）、C 编译器和 Python 3.10+。环境准备和保存原始像素及 PNG 的命令见[快速上手](docs/zh-CN/quickstart.md)。

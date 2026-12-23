@@ -5,7 +5,7 @@
 - 包配置写在 `moon.pkg`。对外接口显式 `pub`，声明用 `///|`，注明单位、方向、取值域、错误、状态变化。只引入实际使用的依赖。
 - 同一数字不能隐式兼作 λ、σ、度和像素。用检查过的构造或转换，拒绝非有限值、非法范围和静默剪裁。定义变更同时更新科学文档、实例和回归。
 - 算法不读取环境时钟、全局随机数和平台存储。无效事件要能审计。数值夹具注明来源、独立推导和容差。旧实现只供比对。不要提交真实参与者记录或未授权资产。
-- 运行 `moon fmt`、`moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test --deny-warn`、`moon test --target js --deny-warn`、`moon run examples/spacing`、`moon info`。逐项审阅接口差异，补充破坏性变更说明。发布另行核对包名、版本、许可证、内容和 `moon publish --dry-run`。
+- 运行 `moon fmt`、`moon fmt --check`、`moon check --deny-warn`、`moon build`、`moon test --deny-warn`、`moon test --target js --deny-warn`、`moon run examples/spacing`、`moon info`。逐项审阅接口差异，补充破坏性变更说明。发布操作走下文固定入口。
 
 ## 开发与交接
 
@@ -14,6 +14,12 @@
 按[维护手册](docs/maintenance.md)验收后再查远端。若主线前进，先核对差异，安全接续后重测。只用 `git push origin HEAD:main` 普通快进，不建 PR、不等合并。核实远端 SHA 和该 SHA 的主线 CI，把固定提交交 `gs-lead` 安排独立工程与视觉复核。修复用追加提交并重测。禁止强推、绕过保护、改权限、合并 PR、删分支或改写历史。发布另行授权。
 
 面向读者的文档（`README.md` 与 `docs/`）默认英文，首屏提供“简体中文”切换，中文页（`README.zh-CN.md`、`docs/zh-CN/`）可返回对应英文章节；保留 `README.en.md` 兼容入口。文档按 Quickstart、User Guide、API Reference、Examples Gallery、Methods & Validation 五类任务组织，每个例子只维护一个可运行来源。常规文档由原作者直接撰写与更新；仅当关键读者稿确需润色时，才由 `gs-lead` 按需合并必要段落交 Writer（简体中文用 `qu-ai-wei`），原作者核对命令、版本和结论后写回，常规改动不送审也不等待编辑确认。仅用合成数据，示意图优先矢量，精确像素图保留原始缓冲与无损图，图像离屏生成。
+
+## Mooncakes 发布
+
+在仓库根目录使用 `moonx scripts/release.mbtx`。无参或 `check` 执行本地门禁、打包并校验实包。`verify VERSION` 只读查询并在临时消费者中安装准确版本。`dry-run VERSION SHA` 会把包提交 Mooncakes 预检，`publish VERSION SHA --confirm-publish` 会在预检后正式发布。后两项须先获得维护者对操作、版本和完整 SHA 的授权。
+
+模块固定为 `pu-007/gaborsight-science`。提交远端预检前核对 `moon.mod`、`pu-007` 登录者、干净 HEAD、实时 `origin/main`、同 SHA 的成功主线 push CI 及版本未发布。HTTP 202 表示预检受理。正式请求须返回 HTTP 200，再只读回查与安装。命令失败、读取失败或响应不明立即停止，用 `verify VERSION` 查证，禁止自动重发。离线回归用 `moon test scripts/release.mbtx --deny-warn`。首发证据和操作说明见[维护手册](docs/maintenance.md#mooncakes-release)。
 
 ## MoonBit 原生开发路径
 

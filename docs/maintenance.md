@@ -1,33 +1,44 @@
-# 构建、复核和发布
+# Build, Review, and Release
 
-[文档目录](README.md) · [证明](proof.md) · [CI](https://github.com/pu-007/gaborsight-science/blob/main/.github/workflows/ci.yml)
+[简体中文](zh-CN/maintenance.md) · [Documentation](README.md) · [Proofs](proof.md) · [CI workflow](https://github.com/pu-007/gaborsight-science/blob/main/.github/workflows/ci.yml)
 
-开发阶段每仓一位作者，在独立工作树中从最新 `origin/main` 开始，不经旧分支。先查 `git worktree list`、`git status -sb` 和 `git remote -v`，再用 `git fetch origin main` 和 `git rev-parse HEAD origin/main` 核对基线。执行 `moon version --all`、`moon tree`，确认模块名和默认目标。先复现最小失败，推送前在根目录按以下顺序验收。
+Use one writer per repository and start in an independent worktree based on current `origin/main`. Check `git worktree list`, `git status -sb`, and `git remote -v`. Fetch `origin main`, compare `git rev-parse HEAD origin/main`, and record the full baseline SHA and the smallest failing input. Run `moon version --all` and `moon tree` to confirm the toolchain and module.
+
+Before pushing, run these commands from the repository root with MoonBit RC2, a native C compiler, Node.js, Python 3.10+, Z3, `unzip`, and `sha256sum`.
 
 ```sh
-set -eo pipefail
 moon fmt
-moon fmt --check
-moon check --target all --deny-warn
-moon build
-moon test --target all --deny-warn
-moon info --target all
-git diff --exit-code -- '*.mbti'
-moon prove frame --deny-warn
-moonx validation/prove.mbtx
-moon run examples/spacing | python3 validation/spacing.py
-moon run examples/spacing --target js | python3 validation/spacing.py
-moon run examples/generate_stimulus | python3 validation/frame.py
-moon package --list
-moon package
+moon fmt scripts/release.mbtx
+moonx scripts/release.mbtx check
 ```
 
-用 Bash 执行管道时先 `set -o pipefail`。Python 3.10+ 的 [独立参考](../validation/spacing.py) 以 `Fraction(n, 6)` 作精确值，检查输出个数、单位和有限性。对这四个小正数允许最多一个参考浮点值的末位单位，避免统一套用绝对误差。2026-12-18 本机 native 与 JS 各四行最大绝对误差均为 `7.4e-17` 度。此处没有测量用户显示器。
+`check` runs formatting, four-backend checks and tests, the native build, offline release tests, and the generated interface diff. It checks fresh proof reports, compares native and JS spacing against [the rational reference](../validation/spacing.py), and compares the synthetic frames with [the independent frame reference](../validation/frame.py). It builds a temporary ZIP and checks its integrity, entries, and selected contents against the checkout. Review the candidate's documentation links, images, license, and interface changes before release.
 
-检查文档链接和 `_build/publish` 的实际压缩包。推前用 `git ls-remote origin refs/heads/main` 复查远端。若主线前进，先取回并审阅差异，安全接续后重测。只用 `git push origin HEAD:main` 快进，不建 PR、不等合并。若被拒绝，先查原因，禁止强推、绕过保护、改权限、合并 PR 或删除分支和历史。
+The spacing reference compares four finite values against `Fraction(n, 6)`. Each value may differ by at most one unit in the last place of its reference double. On 2026-12-18, native and JS each reported a maximum absolute error of `7.4e-17` degrees. These are synthetic inputs.
 
-推后再查远端，对照 `git rev-parse HEAD`，用 `gh run list --branch main --event push --commit "$(git rev-parse HEAD)"` 核实该提交的 CI。把完整 SHA、失败样本、命令、证据与局限交 `gs-lead` 安排独立工程和视觉复核。修复用追加提交，重测后再快进。
+Before pushing, use `git ls-remote origin refs/heads/main` to check the live ref. If main advanced, fetch and review the changes, then incorporate them and repeat the checks. Push with `git push origin HEAD:main`. Confirm the full remote SHA and the Science push workflow for that exact commit with `gh run list --workflow ci.yml --branch main --event push --commit SHA`. Hand the SHA, failing input, commands, results, and limits to `gs-lead` for independent review. Use follow-up commits for fixes and repeat the checks.
 
-## 发布另行授权
+## Mooncakes Release
 
-发布前审阅 `git status`（含新增接口文件）、源代码与验证材料、许可证和变更说明。确认 `moon.mod` 版本与 Git 提交，使用 `moon whoami` 和 `moon publish --dry-run` 验证账号与包。实际发布须由维护者确认版本。发布后在空模块执行 `moon add pu-007/gaborsight-science@版本号` 并运行示例，记录解析结果及提交。网络中断后先查询 `moon view pu-007/gaborsight-science --versions`，确认服务端状态再决定是否重试。
+Run the release script from the repository root. The module is `pu-007/gaborsight-science`. A release author needs GitHub CLI access to Science CI, a Mooncakes login as `pu-007`, and maintainer authorization for the operation, version, and full 40-character Git SHA. A maintainer can complete `moon login` interactively if the account needs to be set up.
+
+```sh
+moonx scripts/release.mbtx
+moonx scripts/release.mbtx check
+moonx scripts/release.mbtx verify VERSION
+moonx scripts/release.mbtx dry-run VERSION SHA
+moonx scripts/release.mbtx publish VERSION SHA --confirm-publish
+```
+
+- The first two commands run the same local checks and inspect the generated ZIP in a temporary directory.
+- `verify` reads the live versions and exact metadata from Mooncakes. It runs `moon add pu-007/gaborsight-science@VERSION` in a new temporary module, checks that MoonBit resolved that exact registry dependency, and runs the installed archive's spacing example as consumer code against the public package. MoonBit may reuse its source cache.
+- `dry-run` checks the candidate ZIP before submitting it to Mooncakes for preflight. The script checks the manifest version, clean worktree, expected HEAD and live `origin/main`, the successful Science main push workflow for that SHA, the logged-in account, and the absence of the requested version from the live version list. Any existing version, including a deprecated version, blocks submission. HTTP 202 means the preflight was accepted.
+- `publish` requires the confirmation flag and runs preflight before rechecking the ZIP checksum, HEAD, and live `origin/main`. It sends the formal request once and requires HTTP 200 before checking the published checksum and performing the `verify` installation. Any nonzero exit or unexpected response stops the operation. After a network failure, unexpected status, or failed readback, use `verify VERSION` to investigate before considering any further action. The script never retries a publication request. An unavailable registry response leaves absence unconfirmed.
+
+The script suppresses raw authentication and registry command output. Only reviewed release metadata and fixed status messages are printed for those commands. Git tags, GitHub Releases, permission changes, and Lab dependency updates are separate operations.
+
+### First Release Evidence
+
+Mooncakes lists `pu-007/gaborsight-science@0.1.0`, first published on 2026-12-23 from [`1c5ae7764b2d479d2c2916fbb76e544935b936f0`](https://github.com/pu-007/gaborsight-science/commit/1c5ae7764b2d479d2c2916fbb76e544935b936f0). The [first release's main push CI](https://github.com/pu-007/gaborsight-science/actions/runs/51251706664) passed. `moonx scripts/release.mbtx verify 0.1.0` confirmed the registry source and SHA-256 `3e3f28d787801c1f2297cbf00a82730370e8aa13855a20d00ccdf3d081c9b314`. The installed public example produced four native results with a maximum absolute error of `7.4e-17` degrees. This installation check covers spacing in a fresh consumer module. See [Lab’s isolated source builds](validation.md#lab-隔离源码复验) for the separate Lab evidence.
+
+Run `moon test scripts/release.mbtx --deny-warn` to reproduce the offline release regression. The fixtures cover argument and confirmation errors, existing and deprecated versions, unavailable metadata, failed preflight, a formal response of HTTP 202, ambiguous responses, and the order through HTTP 200 and readback. The fixtures use in-memory responses and run without endpoints or credentials. The real preflight and publication paths were outside this release-script verification.

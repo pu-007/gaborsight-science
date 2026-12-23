@@ -8,6 +8,8 @@
 
 [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) is a MoonBit and Rabbita web app for preview and fullscreen calibration, with single-patch workflows tested in [isolated source builds](docs/validation.md#lab-隔离源码复验).
 
+Install Science 0.1.0 from Mooncakes in a consumer module with `moon add pu-007/gaborsight-science@0.1.0`. The [first release record](docs/maintenance.md#first-release-evidence) includes the source commit and the installed spacing example results.
+
 ## First Frame from Source
 
 From the repository root, use Bash, MoonBit (`moon 0.1.20261207`, `moonc v1.0.0-rc2`), a C compiler and Python 3.10+. [Quickstart](docs/quickstart.md) includes setup and the command to save raw pixels and PNG files.
