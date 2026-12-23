@@ -80,6 +80,6 @@ moon run examples/geometry
 
 ## 下一步
 
-- 在[用户指南](user-guide.md)中用一个实验贯通显示几何、光度、量化与阶梯规则。
+- 按[用户指南](user-guide.md)从显示几何和局部帧走到单题计划与内存应答提交。
 - 在[API 参考](api-reference.md)中查阅各独立包的精确签名与错误类型。
 - 在[示例与图版](examples.md)中运行全部示例并重建科学图版。

@@ -80,6 +80,6 @@ Mistaking 3 wavelengths (`3λ = 0.5°`) for 3 Gaussian standard deviations (`3σ
 
 ## Next Steps
 
-- Walk through a complete experiment pipeline in the [User Guide](user-guide.md).
+- Follow the [User Guide](user-guide.md) from display geometry to a local frame and a single-trial plan with an in-memory response commit.
 - Look up exact signatures and error types in the [API Reference](api-reference.md).
 - Run all examples and rebuild the scientific plates in the [Examples Gallery](examples.md).

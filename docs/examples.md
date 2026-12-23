@@ -39,4 +39,4 @@ All figures use synthetic data, explicit coordinates and units, colorblind-safe 
 
 ## Related design
 
-[Experiment Engine Design](design.md) covers planned multi-stimulus layouts, observer simulation, and session replay and export. The [two-interval planner](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) already supports replaying the target order for a single trial.
+The [two-interval planner](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) replays the target order for a single trial. The [host trial and session design](design.md#宿主试次与会话设计) describes session records, replay, and export. Multi-stimulus layouts and observer simulation remain planned in Science. [Validation matrix](validation.md)

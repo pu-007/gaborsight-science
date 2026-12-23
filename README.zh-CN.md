@@ -4,7 +4,9 @@
 
 **GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 工具库。你可以把视角换算为屏幕像素、生成 Gabor 刺激，并使用应答规则调整刺激强度。
 
-当实验从本地笔记或脚本迁移到浏览器时，两套程序对像素尺度或对比度编码的解释稍有不同，就会改变实际呈现的刺激。本库在原生程序（native）、JavaScript 与 WebAssembly 上共用同一套计算。
+[GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录项目架构、跨仓验证和开发进度。
+
+[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 是基于 MoonBit 和 Rabbita 的网页应用，提供预览和全屏校准，单图流程在[隔离源码组合](docs/validation.md#lab-隔离源码复验)中复验。
 
 ## 从源码生成第一帧
 
@@ -34,6 +36,16 @@ Exact gray8 matches: 42461
 - 将 `0.7` 经一次 sRGB 传递函数编码得 `~0.854306`，再对 `255 × 0.854306` 就近量化得到 8 位灰度码 **`218`**。
 - **区分两种编码**：直接缩放线性光的示意图（`round(255 × L)`）会把背景 `0.5` 映射为 `128`；而经一次 sRGB 编码再做就近量化的输出灰度帧会把同一背景 `0.5` 映射为 **`188`**。切勿用 `gray8 / 255` 反推线性光，请直接读取 `frame.samples`。
 
+整帧输出上限为 4,194,304 像素。在 3840×2160 画布上，[可运行的 4K 示例](frame/README.mbt.md#只生成局部窗口)用 `generate_local_stimulus` 仅分配 2×2 窗口。几何与 Bayer 相位仍以全幅为准，窗外背景由调用方填充。
+
+## 从浏览器原型到独立库
+
+[归档的 TypeScript + Vue 原型](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec)将实验逻辑、呈现和会话管理放在同一网页应用中。Science 把刺激计算和应答规则提取成独立 MoonBit 包，供 native、JavaScript、Wasm 和 Wasm GC 共用。呈现时序、输入和存储由应用负责。这样可以脱离浏览器复核数值计算，并在宿主测试中单独检查浏览器行为。
+
+TypeScript 的 `number` 本身不带物理单位。Science 的 `Spacing` 用 `Wavelengths(3.0)` 和 `Sigmas(3.0)` 将单位保留到换算时。载频为 6 cycles/degree（cpd）、σ = 0.7° 时，两者分别为 3λ = 0.5° 与 3σ = 2.1°。[间距回归测试](spacing_test.mbt) · [方法与单位](docs/methods.md#从屏幕到视角)
+
+在归档版 `f3fd64a` 中，第一次下调后连对计数仍为 3。连续答对六次会下调四次，比设计多两次。MoonBit 枚举 `Streak` 只有 `Zero`、`One`、`Two` 三个状态，第三次答对返回 `Zero` 和 `Decrease`。黑盒测试按规则检查六次作答轨迹，形式化契约检查单步转移和六次正确转移的组合。独立数值参考在四个后端核对指定合成样本，其中七组帧场景每端精确匹配 42,461 个灰度字节。[历史反例](docs/provenance.md#历史反例六次连对下调四次) · [阶梯测试](staircase/rule_test.mbt) · [验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+
 ## 文档导航
 
 | 入口 | 读者能完成什么 | 对应页面 |
@@ -48,6 +60,6 @@ Exact gray8 matches: 42461
 
 ## 当前范围与许可
 
-现有各包均不依赖屏幕、浏览器或数据库，覆盖间距单位、几何、光度、量化、Gabor 刺激、整帧与局部帧、Tumbling E 掩码、阶梯规则以及两时段计划和同计划重放。多刺激布局、阈值估计、完整会话回放与导出仍在规划中。[API 参考](docs/zh-CN/api-reference.md) · [宿主试次与会话设计](docs/design.md#宿主试次与会话设计)
+库提供带版本的两时段目标计划与同计划重放。多刺激渲染、观察者模拟和阈值估计仍在规划中。会话存储、历史和导出由宿主负责。现有验证使用合成数据，覆盖计算、指定状态转移和文档记录的输入用例。物理亮度、发光时延和临床结果需要另行验证。[API 参考](docs/zh-CN/api-reference.md) · [宿主试次与会话设计](docs/design.md#宿主试次与会话设计)
 
 [MIT 许可](LICENSE)。仅供研究、教学与训练辅助，未经过医疗器械认证，无诊断、疗效或临床测量保证，不能替代专业诊疗。

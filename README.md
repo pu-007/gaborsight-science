@@ -4,7 +4,9 @@
 
 **GaborSight Science** is a MoonBit library for visual psychophysics. Convert visual angles to screen pixels, generate Gabor stimuli, and use response rules to adjust stimulus intensity.
 
-When an experiment moves from a notebook to a browser, a change in how the two programs interpret pixel size or contrast can change the stimulus. Use the same calculations in native programs, JavaScript, and WebAssembly.
+[GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records the architecture, cross-repository validation, and project status.
+
+[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) is a MoonBit and Rabbita web app for preview and fullscreen calibration, with single-patch workflows tested in [isolated source builds](docs/validation.md#lab-隔离源码复验).
 
 ## First Frame from Source
 
@@ -34,6 +36,16 @@ Start with the first scene, `center` (a 5×5 buffer-pixel frame, 2 cpd Gabor, 0�
 - Encoding `0.7` once through the sRGB transfer function gives `~0.854306`; rounding `255 × 0.854306` to the nearest integer yields 8-bit gray code **`218`**.
 - **Encoding matters**: inspection diagrams that directly scale linear light (`round(255 × L)`) map background `0.5` to `128`, whereas single-pass sRGB encoding plus `Nearest` quantization maps the same `0.5` background to **`188`**. Never recover linear light by dividing `gray8` by `255`; read `frame.samples` instead.
 
+Full-frame output is limited to 4,194,304 pixels. On a 3840×2160 canvas, the [runnable 4K example](frame/README.mbt.md#只生成局部窗口) uses `generate_local_stimulus` to allocate just a 2×2 window. It uses the full canvas for geometry and Bayer phase and leaves the surrounding background to the caller.
+
+## From a Browser Prototype to a Reusable Library
+
+The [archived TypeScript and Vue prototype](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec) put experiment logic, presentation, and session handling in one web app. Science moves stimulus calculations and response rules into independent MoonBit packages so native programs, JavaScript, Wasm, and Wasm GC can use the same implementation. The application owns presentation timing, input, and storage. This split lets the numerical code run without a browser and keeps browser behavior visible in the host's tests.
+
+A TypeScript `number` carries no physical unit. In Science, the `Spacing` variants `Wavelengths(3.0)` and `Sigmas(3.0)` keep the unit explicit through conversion. At 6 cycles per degree and σ = 0.7°, they give 3λ = 0.5° and 3σ = 2.1°, respectively. [Spacing regression test](spacing_test.mbt) · [Methods and units](docs/methods.md#从屏幕到视角)
+
+In Archive `f3fd64a`, the counter stayed at three after the first decrease. Six consecutive correct responses caused four decreases, two more than intended. MoonBit's `Streak` enum represents only `Zero`, `One`, and `Two`. The third correct response returns `Zero` and `Decrease`. A black-box test checks the six-response trace against the rule, and the contracts check one transition and how six correct transitions compose. Independent numerical references check specified synthetic samples on all four backends, including exact agreement on 42,461 gray bytes per backend for the seven frame scenes. [Historical counterexample](docs/provenance.md#历史反例六次连对下调四次) · [Staircase test](staircase/rule_test.mbt) · [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+
 ## Documentation Map
 
 | Section | What you can accomplish | Entry |
@@ -48,6 +60,6 @@ Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials
 
 ## Scope & License
 
-Current packages run without a display, browser, or database. They cover spacing units, geometry, photometry, quantization, Gabor stimuli, full and local frames, Tumbling E masks, a staircase rule, and versioned two-interval plans with same-plan replay. The host design outlines planned multi-stimulus layouts, response records and summary fields for threshold estimation, and full-session replay and export. [API reference](docs/api-reference.md) · [Host trial and session design](docs/design.md#宿主试次与会话设计)
+The library includes versioned two-interval target plans with same-plan replay. Multi-stimulus rendering, observer simulation, and threshold estimation remain planned. Session storage, history, and export belong to the host. The checks use synthetic data and cover calculations, selected state transitions, and documented input cases. Physical luminance, optical latency, and clinical outcomes require separate evidence. [API reference](docs/api-reference.md) · [Host trial and session design](docs/design.md#宿主试次与会话设计)
 
 [MIT License](LICENSE). For research, teaching, and training support only. This library has no medical device certification, makes no claims of diagnosis, efficacy, or clinical measurement, and does not replace professional care.
