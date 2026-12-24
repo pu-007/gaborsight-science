@@ -2,13 +2,15 @@
 
 [English](README.md) · [快速上手](docs/zh-CN/quickstart.md) · [用户指南](docs/zh-CN/user-guide.md) · [API 参考](docs/zh-CN/api-reference.md) · [示例与图版](docs/zh-CN/examples.md) · [方法与验证](docs/zh-CN/methods-and-validation.md)
 
-**GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 工具库。你可以把视角换算为屏幕像素、生成 Gabor 刺激，并使用应答规则调整刺激强度。
+**GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。研究者和实验开发者可以把论文中的视角、空间频率和对比度换算成可复现的视觉刺激，用于对比度检测、侧向掩蔽和视觉拥挤研究。
 
-[GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录项目架构、跨仓验证和开发进度。
+把同一幅条纹图放到两块屏幕上，像素值可以完全相同，人在其中一块屏幕上看到的条纹却可能更密。每度视角内有多少个条纹周期，取决于像素密度和观察距离。Science 从这些条件出发检查采样，既能计算一个点的相对线性光强，也能生成 4K 画布上的一小块刺激。
 
-[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 是基于 MoonBit 和 Rabbita 的网页应用，提供预览和全屏校准，单图流程在[隔离源码组合](docs/validation.md#lab-隔离源码复验)中复验。
+**科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
-在使用方模块运行 `moon add pu-007/gaborsight-science@0.1.0`，从 Mooncakes 安装 Science 0.1.0。[首发记录](docs/zh-CN/maintenance.md#首发证据)列出源码提交与安装后的间距示例结果。
+- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.1.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
+- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)使用固定源码，尚未接入 Science 发布包。
+- **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
 ## 从源码生成第一帧
 
@@ -38,15 +40,64 @@ Exact gray8 matches: 42461
 - 将 `0.7` 经一次 sRGB 传递函数编码得 `~0.854306`，再对 `255 × 0.854306` 就近量化得到 8 位灰度码 **`218`**。
 - **区分两种编码**：直接缩放线性光的示意图（`round(255 × L)`）会把背景 `0.5` 映射为 `128`；而经一次 sRGB 编码再做就近量化的输出灰度帧会把同一背景 `0.5` 映射为 **`188`**。切勿用 `gray8 / 255` 反推线性光，请直接读取 `frame.samples`。
 
-整帧输出上限为 4,194,304 像素。在 3840×2160 画布上，[可运行的 4K 示例](frame/README.mbt.md#只生成局部窗口)用 `generate_local_stimulus` 仅分配 2×2 窗口。几何与 Bayer 相位仍以全幅为准，窗外背景由调用方填充。
+## 应用领域与模块
 
-## 从浏览器原型到独立库
+MoonBit 生态中已有用于分析图像的[滤波器](https://mooncakes.io/docs/walkzzz/image.process)和用于分析信号的 [Gabor 变换](https://mooncakes.io/docs/hwlxmm/dsp)。Science 从实验条件出发，生成观察者要看的图像，同时保留能独立核对的参数和目标顺序。
 
-[归档的 TypeScript + Vue 原型](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec)将实验逻辑、呈现和会话管理放在同一网页应用中。Science 把刺激计算和应答规则提取成独立 MoonBit 包，供 native、JavaScript、Wasm 和 Wasm GC 共用。呈现时序、输入和存储由应用负责。这样可以脱离浏览器复核数值计算，并在宿主测试中单独检查浏览器行为。
+- **对比度检测。** 生成一组从中心向边缘逐渐淡出的条纹。实验程序在一个时段显示条纹，另一个时段只显示背景。采集作答前，可以先对照不同空间频率下的像素输出。
+- **侧向掩蔽。** 先把文献里的侧翼间距换成视角，再换成屏幕坐标。实验程序据此核对中心目标和干扰图案的位置，再组合画面。
+- **视觉拥挤。** 分别检查四个方向的 E 视标掩码，交给已有布局程序排列。自动生成视标阵列和估计阈值仍在计划中。
 
-TypeScript 的 `number` 本身不带物理单位。Science 的 `Spacing` 用 `Wavelengths(3.0)` 和 `Sigmas(3.0)` 将单位保留到换算时。载频为 6 cycles/degree（cpd）、σ = 0.7° 时，两者分别为 3λ = 0.5° 与 3σ = 2.1°。[间距回归测试](spacing_test.mbt) · [方法与单位](docs/methods.md#从屏幕到视角)
+| 用途 | 可单独调用的包 | 可以核对的结果 |
+|---|---|---|
+| 刺激间距 | [根包](spacing.mbt) | 把角度、波长倍数或高斯标准差倍数统一换算为角度。 |
+| 显示尺度 | [显示几何](geometry/) | 根据参照物和视距换算视角、大小与偏移，分别检查水平和垂直方向的局部采样。 |
+| 对比度与编码 | [光度](photometry/) · [量化](quantization/) | 计算 Michelson 对比度，转换线性光与 sRGB，对照就近量化和有序抖动。 |
+| 刺激生成 | [Gabor](gabor/) · [帧](frame/) | 指定频率、方向、相位、双轴包络、背景与对比度，读取单点样本、整帧或局部窗口。 |
+| 视标生成 | [Tumbling E](tumbling_e/) | 生成开口朝上、下、左、右的视标掩码。 |
+| 试次重放 | [两时段计划](two_interval/) | 记录目标时段与抽题前后的随机状态。 |
+| 自适应对比度 | [阶梯](staircase/) | 三下一上规则返回连对状态和调整方向，步长与上下限由应用指定。[回归测试](staircase/rule_test.mbt) · [历史反例](docs/provenance.md) |
 
-在归档版 `f3fd64a` 中，第一次下调后连对计数仍为 3。连续答对六次会下调四次，比设计多两次。MoonBit 枚举 `Streak` 只有 `Zero`、`One`、`Two` 三个状态，第三次答对返回 `Zero` 和 `Decrease`。黑盒测试按规则检查六次作答轨迹，形式化契约检查单步转移和六次正确转移的组合。独立数值参考在四个后端核对指定合成样本，其中七组帧场景每端精确匹配 42,461 个灰度字节。[历史反例](docs/provenance.md#历史反例六次连对下调四次) · [阶梯测试](staircase/rule_test.mbt) · [验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+## MoonBit 设计与跨平台复用
+
+[TypeScript + Vue 初版](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec)把刺激生成、交互和存储放在同一个应用中。将计算拆成独立的包后，研究者不用打开网页就能核对数值。Lab 则可以单独检查浏览器实际画出的图像和接收的作答。
+
+### 在实验参数中保留单位
+
+载频为每度 6 个周期（cpd）时，**三个波长**是 `3 / 6 = 0.5°`。若高斯包络的 σ 为 0.7°，**三个标准差**却是 `3 × 0.7 = 2.1°`。初版的协议和预览代码混用了这两个单位。两张图都可能看起来合理，单看 TypeScript 的 `number` 也分不出实验者想要哪一种。
+
+Science 用 `Spacing` 保存单位，让 `Wavelengths(3.0)` 和 `Sigmas(3.0)` 走不同的换算分支。运行 `moon run examples/spacing` 可核对波长换算。[间距回归测试](spacing_test.mbt) · [方法与单位](docs/methods.md#从屏幕到视角)
+
+MoonBit 编译器检查模式匹配是否覆盖每个单位。显示条件和 Gabor 参数通过抽象类型对外提供，调用方须经构造函数检查输入。原生程序和网页使用相同的检查逻辑。[API 参考](docs/zh-CN/api-reference.md)
+
+### 4K 画布上的局部输出
+
+1920×1080 的页面在设备像素比为 2 时，绘图缓冲可达 **3840×2160**。Lab 只想画一小块条纹，旧接口却请求了 8,294,400 个像素，超过整帧上限 4,194,304。单纯提高上限，仍然要为大片背景生成像素。
+
+Science 新增 `generate_local_stimulus`，只计算指定窗口。几何和 Bayer 抖动仍用全幅坐标，应用绘制背景后将窗口贴到原位置。[可运行的 4K 示例](frame/README.mbt.md#只生成局部窗口)只需 2×2 的窗口。
+
+在 [Lab 复测](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/feedback/01-frame-area.md)中，中心四点均为 **218**，其余为 **188**，移除目标后全幅恢复为 188。只看中心还不够。把窗口移到偏离中心的位置，在其中一档 37×24 的对照中，若从窗口左上角重新计算 Bayer 相位，888 个字节中就有 193 个不同。[早期 Lab 隔离源码复验](docs/validation.md#lab-隔离源码复验)
+
+### 中断后重放同一题
+
+两次抽题都可能把目标放在第一段。只看画面，无法确认程序重试了原题还是抽了新题。[计划示例](examples/two_interval/main.mbt)把抽题前后的状态都打印出来，便于区分这两种情况。
+
+~~~bash
+moon run examples/two_interval
+moon test two_interval/commit.mbt.md --target all --deny-warn
+moon test staircase --deny-warn
+~~~
+
+第 1 题两次尝试都显示 `1 → 48271`。第 2 题虽然也抽到第一段，却从 `48271` 开始。[内存测试](two_interval/commit.mbt.md)检查重试是否沿用原计划、重复提交是否被忽略。[Lab 的浏览器恢复记录](https://github.com/pu-007/gaborsight-lab/blob/main/docs/application.md#单图恢复记录)补上了纯计算无法观察的一环：窗口失焦前，程序有没有完整呈现这道题。
+
+[形式化契约](docs/proof.md) · [宿主试次与会话设计](docs/design.md#宿主试次与会话设计)
+
+## 验证结果与适用范围
+
+- **数值。** 独立参考程序按约定容差比较线性光样本。七组合成场景在每个后端都有 42,461 个灰度字节精确匹配。比较对象是原始缓冲，不是截图。
+- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 93 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+- **契约。** 默认模型下，`moon prove` 和 Z3 验证了帧索引 18 个、阶梯 2 个、两时段计划 2 个证明目标。结论只覆盖指定前提和程序行为，不证明浮点精度或实验假设。
+- **复核。** [Workspace 的分工](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开。MoonBit 官方 Skills、自动生成的 `.mbti` 接口和可执行反例，让低成本模型也能重复核对一条规则，无须重新理解整个应用。
 
 ## 文档导航
 
@@ -62,6 +113,8 @@ TypeScript 的 `number` 本身不带物理单位。Science 的 `Spacing` 用 `Wa
 
 ## 当前范围与许可
 
-库提供带版本的两时段目标计划与同计划重放。多刺激渲染、观察者模拟和阈值估计仍在规划中。会话存储、历史和导出由宿主负责。现有验证使用合成数据，覆盖计算、指定状态转移和文档记录的输入用例。物理亮度、发光时延和临床结果需要另行验证。[API 参考](docs/zh-CN/api-reference.md) · [宿主试次与会话设计](docs/design.md#宿主试次与会话设计)
+**计划中：** 多刺激布局、可配置的阶梯与停止规则、阈值估计，以及用模拟观察者跨种子检验偏差。重放一次抽题不等于恢复整个会话。尝试记录、历史和导出由应用负责。示例只使用合成输入，物理亮度、发光时延和临床结果需另行验证。
+
+原作的原创代码采用 MIT 许可。Science 重新实现了计算方法，不分发旧界面或第三方教程。
 
 [MIT 许可](LICENSE)。仅供研究、教学与训练辅助，未经过医疗器械认证，无诊断、疗效或临床测量保证，不能替代专业诊疗。

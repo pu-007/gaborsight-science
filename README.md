@@ -2,13 +2,15 @@
 
 [简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [User Guide](docs/user-guide.md) · [API Reference](docs/api-reference.md) · [Examples Gallery](docs/examples.md) · [Methods & Validation](docs/methods-and-validation.md)
 
-**GaborSight Science** is a MoonBit library for visual psychophysics. Convert visual angles to screen pixels, generate Gabor stimuli, and use response rules to adjust stimulus intensity.
+**GaborSight Science** is a MoonBit library for visual psychophysics. It helps researchers and experiment developers translate visual angles, spatial frequencies, and contrast into reproducible stimuli for contrast detection, lateral masking, and visual crowding studies.
 
-[GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records the architecture, cross-repository validation, and project status.
+A stripe pattern can have exactly the same pixel values on two screens and still look finer on one of them. Pixel density and viewing distance determine how many cycles fall within one degree of vision. Science uses those measurements to check sampling and generate the pattern, from a single linear-light sample to a window on a 4K canvas.
 
-[GaborSight Lab](https://github.com/pu-007/gaborsight-lab) is a MoonBit and Rabbita web app for preview and fullscreen calibration, with single-patch workflows tested in [isolated source builds](docs/validation.md#lab-隔离源码复验).
+**One implementation serves the lab bench and the web.** Run reference checks in a native program, then compile the same MoonBit packages to JavaScript or WebAssembly. The calculations need no display, browser, or database. An existing experiment runner can keep its own timing and input system and import only the geometry, rendering, or trial-planning code it needs.
 
-Install Science 0.1.0 from Mooncakes in a consumer module with `moon add pu-007/gaborsight-science@0.1.0`. The [first release record](docs/maintenance.md#first-release-evidence) includes the source commit and the installed spacing example results.
+- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.1.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
+- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Its [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) uses pinned sources, not the published Science package.
+- **Trace the evidence.** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records failed cases, independent checks, and changes prompted by Lab.
 
 ## First Frame from Source
 
@@ -29,7 +31,7 @@ Exact gray8 matches: 42461
 
 *Actual 8-bit `gray8` output of the `oblique` scene (240×176 buffer px, `Bayer4` dithering, source commit `1a518e6`, rebuilt via `examples/generate_stimulus/main.mbt` and `validation/frame.py`). [Download full-size lossless image (240×176 px, WebP)](frame/images/oblique.webp) · [Diagnostics & cross-section](frame/README.mbt.md)*
 
-### How the `center` Scene Produces `218`
+### From Linear Light to Gray Code `218`
 
 Start with the first scene, `center` (a 5×5 buffer-pixel frame, 2 cpd Gabor, 0° direction, 0° phase, nominal contrast `0.4`, linear background `0.5`, `Nearest` quantization):
 
@@ -38,15 +40,64 @@ Start with the first scene, `center` (a 5×5 buffer-pixel frame, 2 cpd Gabor, 0�
 - Encoding `0.7` once through the sRGB transfer function gives `~0.854306`; rounding `255 × 0.854306` to the nearest integer yields 8-bit gray code **`218`**.
 - **Encoding matters**: inspection diagrams that directly scale linear light (`round(255 × L)`) map background `0.5` to `128`, whereas single-pass sRGB encoding plus `Nearest` quantization maps the same `0.5` background to **`188`**. Never recover linear light by dividing `gray8` by `255`; read `frame.samples` instead.
 
-Full-frame output is limited to 4,194,304 pixels. On a 3840×2160 canvas, the [runnable 4K example](frame/README.mbt.md#只生成局部窗口) uses `generate_local_stimulus` to allocate just a 2×2 window. It uses the full canvas for geometry and Bayer phase and leaves the surrounding background to the caller.
+## Applications and Packages
 
-## From a Browser Prototype to a Reusable Library
+MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.process) for analyzing pictures and [Gabor transforms](https://mooncakes.io/docs/hwlxmm/dsp) for analyzing signals. Science starts with an experimental specification and produces the image an observer will see. It also keeps the parameters and the target order available for independent checks.
 
-The [archived TypeScript and Vue prototype](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec) put experiment logic, presentation, and session handling in one web app. Science moves stimulus calculations and response rules into independent MoonBit packages so native programs, JavaScript, Wasm, and Wasm GC can use the same implementation. The application owns presentation timing, input, and storage. This split lets the numerical code run without a browser and keeps browser behavior visible in the host's tests.
+- **Contrast detection.** Generate a grating that fades toward its edges. Show it in one interval and a uniform background in the other. Compare the output buffers across spatial frequencies before collecting responses.
+- **Lateral masking.** Convert the spacing in a paper to visual degrees, then to screen coordinates. Check the positions before the host draws the central target and flankers.
+- **Visual crowding.** Inspect masks for four orientations of the letter E. Use them as inputs to an external layout engine. Automatic arrays and threshold estimation are still planned.
 
-A TypeScript `number` carries no physical unit. In Science, the `Spacing` variants `Wavelengths(3.0)` and `Sigmas(3.0)` keep the unit explicit through conversion. At 6 cycles per degree and σ = 0.7°, they give 3λ = 0.5° and 3σ = 2.1°, respectively. [Spacing regression test](spacing_test.mbt) · [Methods and units](docs/methods.md#从屏幕到视角)
+| Task | Package | Result you can inspect |
+|---|---|---|
+| Stimulus spacing | [Root package](spacing.mbt) | Convert degrees, wavelengths, or Gaussian standard deviations to degrees. |
+| Display calibration | [Geometry](geometry/) | Convert angles, sizes, and offsets using a measured reference and viewing distance. Check local sampling on both axes. |
+| Contrast and encoding | [Photometry](photometry/) · [Quantization](quantization/) | Compute Michelson contrast, convert between linear light and sRGB, and compare nearest rounding with ordered dithering. |
+| Stimulus generation | [Gabor](gabor/) · [Frame](frame/) | Set frequency, orientation, phase, envelope widths, background, and contrast. Inspect one sample, a full frame, or a window. |
+| Optotypes | [Tumbling E](tumbling_e/) | Generate a mask with the opening facing up, down, left, or right. |
+| Reproducible trials | [Two-interval plan](two_interval/) | Record the target interval and generator states before and after a draw. |
+| Adaptive contrast | [Staircase](staircase/) | A three-down, one-up step returns a streak and a direction. The host sets step size and bounds. [Regression test](staircase/rule_test.mbt) · [Original case](docs/provenance.md) |
 
-In Archive `f3fd64a`, the counter stayed at three after the first decrease. Six consecutive correct responses caused four decreases, two more than intended. MoonBit's `Streak` enum represents only `Zero`, `One`, and `Two`. The third correct response returns `Zero` and `Decrease`. A black-box test checks the six-response trace against the rule, and the contracts check one transition and how six correct transitions compose. Independent numerical references check specified synthetic samples on all four backends, including exact agreement on 42,461 gray bytes per backend for the seven frame scenes. [Historical counterexample](docs/provenance.md#历史反例六次连对下调四次) · [Staircase test](staircase/rule_test.mbt) · [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+## MoonBit Design and Cross-Platform Use
+
+The [original TypeScript + Vue app](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec) combined stimulus generation, interaction, and storage. Moving calculations into independent packages lets researchers inspect the numbers before opening a browser. Lab can then check what the browser drew and which responses it accepted.
+
+### Keeping units attached to experimental parameters
+
+At 6 cycles per degree (cpd), **three wavelengths** span `3 / 6 = 0.5°`. With a Gaussian envelope of σ = 0.7°, **three standard deviations** span `3 × 0.7 = 2.1°`. Both pictures could look plausible. In the old app, the preview and protocol code mixed these units. A bare TypeScript `number` does not tell a reader which one was intended.
+
+Science carries the unit in `Spacing`: `Wavelengths(3.0)` and `Sigmas(3.0)` take different branches. Try `moon run examples/spacing`. [Spacing regression test](spacing_test.mbt) · [Methods and units](docs/methods.md#从屏幕到视角)
+
+MoonBit checks that pattern matching covers each unit. The public interface exposes opaque display and Gabor types, so callers go through checked constructors. Those checks apply in the native runner and the web build alike. [API reference](docs/api-reference.md)
+
+### Local rendering on a 4K canvas
+
+A 1920×1080 page at device pixel ratio 2 can have a **3840×2160 drawing buffer**. Lab needed a small patch, but the old full-frame API requested 8,294,400 pixels and hit its 4,194,304-pixel limit. Raising the limit would still have made callers generate the whole background.
+
+Science added `generate_local_stimulus`. Only the requested window is generated. Geometry and Bayer dithering still use full-canvas coordinates. The caller draws the background and places the window. The [runnable 4K example](frame/README.mbt.md#只生成局部窗口) uses a 2×2 window.
+
+In the [Lab integration check](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/feedback/01-frame-area.md), the four central pixels read **218** and the rest read **188**. Removing the patch restored 188 everywhere. An off-center 37×24 test caught a subtler error: resetting the Bayer origin changed 193 of 888 bytes in one configuration. A centered patch alone would not have caught it. [Earlier isolated Lab builds](docs/validation.md#lab-隔离源码复验)
+
+### Replaying a trial across an interruption
+
+A repeat of the same interval is not evidence of a replay. Two different draws can both put the target in interval 1. The [plan example](examples/two_interval/main.mbt) prints the state on each side of the draw so the caller can tell them apart.
+
+~~~bash
+moon run examples/two_interval
+moon test two_interval/commit.mbt.md --target all --deny-warn
+moon test staircase --deny-warn
+~~~
+
+Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even though its target is also in interval 1. The [in-memory test](two_interval/commit.mbt.md) checks that a retry reuses the plan and a duplicate delivery has no effect. [Lab's browser recovery records](https://github.com/pu-007/gaborsight-lab/blob/main/docs/application.md#单图恢复记录) add the part a pure function cannot observe: whether presentation completed before the page lost focus.
+
+[Proof contracts](docs/proof.md) · [Host trial and session design](docs/design.md#宿主试次与会话设计)
+
+## Validation and Limits
+
+- **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
+- **Behavior:** The recorded suite passed 93 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Contracts:** With the default model, `moon prove` and Z3 discharged 18 goals for frame indexing, two for the staircase, and two for interval planning. These cover the stated preconditions and transitions, not floating-point accuracy or the scientific validity of a protocol.
+- **Review:** [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks, and visual inspection. MoonBit Skills, generated `.mbti` interfaces, and executable counterexamples let lower-cost agents repeat focused checks without reconstructing the whole application.
 
 ## Documentation Map
 
@@ -62,6 +113,8 @@ Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials
 
 ## Scope & License
 
-The library includes versioned two-interval target plans with same-plan replay. Multi-stimulus rendering, observer simulation, and threshold estimation remain planned. Session storage, history, and export belong to the host. The checks use synthetic data and cover calculations, selected state transitions, and documented input cases. Physical luminance, optical latency, and clinical outcomes require separate evidence. [API reference](docs/api-reference.md) · [Host trial and session design](docs/design.md#宿主试次与会话设计)
+**Planned:** multi-stimulus layouts, configurable staircases and stopping criteria, threshold estimates, and simulated observers to measure bias across seeds. A replayable draw is not a full session log. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
+
+The archived application's original code is MIT-licensed. Science reimplements the calculations and does not redistribute the old UI or third-party tutorials.
 
 [MIT License](LICENSE). For research, teaching, and training support only. This library has no medical device certification, makes no claims of diagnosis, efficacy, or clinical measurement, and does not replace professional care.
