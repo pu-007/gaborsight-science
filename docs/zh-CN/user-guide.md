@@ -95,7 +95,7 @@
 
 `Session::new(config)` 从配置起点开始。`Session::respond(correct~)` 只接收有效回答，返回 `(Session, Transition)`。`Transition` 记录请求的 `Step`、`level_before`、`level_after`、`moved` 与 `reversal`。非 `Hold` 请求按对应乘数比缩放水平，再夹到闭区间边界；未夹取目标 `<= min_level` 或 `>= max_level` 时 `bound_hit_count` 加一。只有实际移动才建立方向：夹取后 `moved = false` 的请求不改变方向，也不产生反转。仅实际移动方向发生变化时计为反转，反转水平记录移动前的 `level_before`。每次有效回答后按以下优先级检查停止：反转数达到 `target_reversals` 时 `stop_reason()` 为 `Some(ReversalTarget)`，即使该次回答同时达到 `max_valid_trials` 仍优先；否则有效试次数达到 `max_valid_trials` 时为 `Some(ValidTrialLimit)`。停止后再次调用 `respond` 不改变会话，只返回无操作 `Hold` 转移。访问器提供 `level()`、`valid_count()`、`reversal_count()`、`bound_hit_count()` 与 `stop_reason()`。
 
-`Session::estimate()` 只为已停止会话报告数值阈值。原因优先级为：无有效回答 `NoValidResponses`、尚未停止 `NotStopped`、边界主导 `BoundDominated`（边界命中数至少占有效回答数一半：`bound_hit_count >= valid_count - valid_count / 2`）、可用反转不足 `InsufficientReversals`（丢弃最早的 `discard_initial_reversals` 个反转水平后剩余反转数少于 `min_used_reversals`）、已估计 `Estimated`。阈值是所使用反转水平的几何均值：取 log10 均值后再用 `10^x` 还原，单位与会话水平相同。`log10_sd` 是这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不是 0；反转数不是置信区间。`algorithm_version` 为 `staircase-session-v1`，应与重放记录一起保存。
+`Session::estimate()` 只为已停止会话报告数值阈值。原因优先级为：无有效回答 `NoValidResponses`、尚未停止 `NotStopped`、边界主导 `BoundDominated`（边界命中数至少占有效回答数一半：`bound_hit_count >= valid_count - valid_count / 2`）、可用反转不足 `InsufficientReversals`（丢弃最早的 `discard_initial_reversals` 个反转水平后剩余反转数少于 `min_used_reversals`）、还原后的几何均值不是有限正数 `UnrepresentableThreshold`、已估计 `Estimated`。阈值是所使用反转水平的几何均值：取 log10 均值后再用 `10^x` 还原，单位与会话水平相同。`log10_sd` 是这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不是 0；反转数不是置信区间。`algorithm_version` 为 `staircase-session-v1`，应与重放记录一起保存。
 
 运行确定性合成示例和独立 Python 复算：
 

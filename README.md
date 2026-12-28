@@ -95,7 +95,7 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 ## Validation and Limits
 
 - **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
-- **Behavior:** The recorded suite passed 114 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Behavior:** The recorded suite passed 116 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
 - **Contracts:** With the default model, `moon prove` and Z3 discharged 18 goals for frame indexing, two for the staircase, and two for interval planning. These cover the stated preconditions and transitions, not floating-point accuracy or the scientific validity of a protocol.
 - **Review:** [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks, and visual inspection. MoonBit Skills, generated `.mbti` interfaces, and executable counterexamples let lower-cost agents repeat focused checks without reconstructing the whole application.
 

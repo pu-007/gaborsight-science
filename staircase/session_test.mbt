@@ -465,3 +465,44 @@ test "sessions are immutable, deterministic and no-op after stopping" {
   assert_true(!noop_miss.moved)
   assert_true(!noop_miss.reversal)
 }
+
+///|
+test "a non-finite back-transformed threshold is reported explicitly" {
+  let cfg = config(
+    start_level=1.6e308,
+    min_level=1.0e307,
+    max_level=1.7976931348623157e308,
+    target_reversals=1,
+    max_valid_trials=10,
+    discard_initial_reversals=0,
+    min_used_reversals=1,
+  )
+  let (session, _) = play(cfg, [false, true, true, true])
+  assert_eq(session.stop_reason(), Some(@staircase.ReversalTarget))
+  assert_eq(session.reversal_count(), 1)
+  assert_eq(session.bound_hit_count(), 1)
+  let estimate = session.estimate()
+  assert_eq(estimate.reason, @staircase.UnrepresentableThreshold)
+  assert_eq(estimate.threshold, None)
+  assert_eq(estimate.log10_sd, None)
+  assert_eq(estimate.valid_count, 4)
+  assert_eq(estimate.used_reversal_count, 1)
+}
+
+///|
+test "bound dominance uses the ceiling half for an odd valid count" {
+  let cfg = config(
+    start_level=0.5,
+    min_level=0.125,
+    max_level=0.5,
+    target_reversals=3,
+    max_valid_trials=5,
+    discard_initial_reversals=0,
+    min_used_reversals=1,
+  )
+  let (session, _) = play(cfg, [false, false, true, true, true])
+  assert_eq(session.stop_reason(), Some(@staircase.ValidTrialLimit))
+  assert_eq(session.valid_count(), 5)
+  assert_eq(session.bound_hit_count(), 2)
+  assert_eq(session.estimate().reason, @staircase.InsufficientReversals)
+}

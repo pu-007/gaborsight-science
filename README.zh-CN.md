@@ -95,7 +95,7 @@ moon test staircase --deny-warn
 ## 验证结果与适用范围
 
 - **数值。** 独立参考程序按约定容差比较线性光样本。七组合成场景在每个后端都有 42,461 个灰度字节精确匹配。比较对象是原始缓冲，不是截图。
-- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 114 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 116 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
 - **契约。** 默认模型下，`moon prove` 和 Z3 验证了帧索引 18 个、阶梯 2 个、两时段计划 2 个证明目标。结论只覆盖指定前提和程序行为，不证明浮点精度或实验假设。
 - **复核。** [Workspace 的分工](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开。MoonBit 官方 Skills、自动生成的 `.mbti` 接口和可执行反例，让低成本模型也能重复核对一条规则，无须重新理解整个应用。
 

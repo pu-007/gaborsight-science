@@ -43,6 +43,7 @@ pub(all) enum EstimateReason {
   NotStopped
   InsufficientReversals
   BoundDominated
+  UnrepresentableThreshold
 }
 
 type Session

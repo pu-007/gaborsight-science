@@ -24,6 +24,7 @@ fn reason_name(reason : @staircase.EstimateReason) -> String {
     @staircase.NotStopped => "NotStopped"
     @staircase.InsufficientReversals => "InsufficientReversals"
     @staircase.BoundDominated => "BoundDominated"
+    @staircase.UnrepresentableThreshold => "UnrepresentableThreshold"
   }
 }
 

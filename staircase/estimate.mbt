@@ -11,6 +11,7 @@ pub(all) enum EstimateReason {
   NotStopped
   InsufficientReversals
   BoundDominated
+  UnrepresentableThreshold
 }
 
 ///|
@@ -36,9 +37,10 @@ pub struct Estimate {
 /// active), `BoundDominated` (bound hits are at least half of valid responses,
 /// using `bound_hit_count >= valid_count - valid_count / 2`), `InsufficientReversals`
 /// (reversals remaining after discarding the initial configured count are
-/// fewer than `min_used_reversals`), then `Estimated`. The first configured
-/// `discard_initial_reversals` reversal levels are excluded from both the
-/// threshold and `log10_sd`.
+/// fewer than `min_used_reversals`), `UnrepresentableThreshold` (the
+/// geometric mean transformed back by `10^x` is not a finite positive Double),
+/// then `Estimated`. The first configured `discard_initial_reversals`
+/// reversal levels are excluded from both the threshold and `log10_sd`.
 pub fn Session::estimate(self : Session) -> Estimate {
   let reversal_count = self.reversal_count
   let discard = self.config.discard_initial_reversals
@@ -65,16 +67,21 @@ pub fn Session::estimate(self : Session) -> Estimate {
       sum += value
     }
     let mean = sum / count.to_double()
-    threshold = Some(@math.pow(10.0, mean))
-    if count >= 2 {
-      let mut squared = 0.0
-      for value in logs {
-        let delta = value - mean
-        squared += delta * delta
+    let candidate = @math.pow(10.0, mean)
+    if !candidate.is_finite() || candidate <= 0.0 {
+      UnrepresentableThreshold
+    } else {
+      threshold = Some(candidate)
+      if count >= 2 {
+        let mut squared = 0.0
+        for value in logs {
+          let delta = value - mean
+          squared += delta * delta
+        }
+        log10_sd = Some((squared / (count - 1).to_double()).sqrt())
       }
-      log10_sd = Some((squared / (count - 1).to_double()).sqrt())
+      Estimated
     }
-    Estimated
   }
   {
     reason,
