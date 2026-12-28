@@ -11,7 +11,9 @@
 
 运行 `moon run examples/triplet --target js | python3 validation/triplet.py`。亦可分别替换为 `native`、`wasm` 和 `wasm-gc`。每端核对 226,367 个灰度字节，线性光和 sRGB 绝对容差均为 `1e-12`。交换两时段结果逐点对调。示例第 40 行第 90 列的无目标、含目标、增强目标、单图及空白分别为 188、218、231、218、188。用 `--images OUTPUT` 保留各整帧的原始灰度字节、无损 PNG 和截面图。[同一可运行示例](../../examples/triplet/main.mbt) · [独立参考](../../validation/triplet.py)
 
-![两时段灰度帧的侧翼位置一致，第二段多了中心条纹。下方第 40 行截面对照 Science 与独立参考。](../images/triplet-diagnostics.webp)
+![两时段灰度帧的侧翼位置一致，第二段多了中心条纹。载频 6 cpd，载波方向 0°（沿水平排列轴、u 轴沿 +x），两段相位均为 0°。下方第 40 行截面对照 Science 与独立参考。](../images/triplet-diagnostics.webp)
+
+图示输入为载波方向 0°（u 轴沿 +x）和相位 0°，与示例中的 `carrier` 一致。
 
 检查 `moon test frame --filter 'Lab 4K locked*' --target all --deny-warn`。此例用 Lab 已记录的 85.6 mm、802 缓冲像素、500 mm，在 3840×2160 画布上只分配 (1664, 824) 起的 512×512 输出窗口。全幅第 1079 行、第 1919 列处，宽间距的无中心对照、含中心、增强中心，及窄间距的无中心对照、含中心依次得 187、217、230、189、218。
 
