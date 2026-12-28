@@ -9,7 +9,7 @@ A stripe pattern can have exactly the same pixel values on two screens and still
 **One implementation serves the lab bench and the web.** Run reference checks in a native program, then compile the same MoonBit packages to JavaScript or WebAssembly. The calculations need no display, browser, or database. An existing experiment runner can keep its own timing and input system and import only the geometry, rendering, or trial-planning code it needs.
 
 - **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.3.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
-- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Its [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) uses pinned sources, not the published Science package.
+- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Current Lab builds resolve released Science packages; version 0.2.0 supplies multi-target layout and `ContrastPair`, while the [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) remains a pinned-source record.
 - **Trace the evidence.** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records failed cases, independent checks, and changes prompted by Lab.
 
 ## First Frame from Source
