@@ -8,7 +8,7 @@
 
 **科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
-- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.1.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
+- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.2.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
 - **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)使用固定源码，尚未接入 Science 发布包。
 - **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
@@ -95,7 +95,7 @@ moon test staircase --deny-warn
 ## 验证结果与适用范围
 
 - **数值。** 独立参考程序按约定容差比较线性光样本。七组合成场景在每个后端都有 42,461 个灰度字节精确匹配。比较对象是原始缓冲，不是截图。
-- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 93 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 104 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
 - **契约。** 默认模型下，`moon prove` 和 Z3 验证了帧索引 18 个、阶梯 2 个、两时段计划 2 个证明目标。结论只覆盖指定前提和程序行为，不证明浮点精度或实验假设。
 - **复核。** [Workspace 的分工](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开。MoonBit 官方 Skills、自动生成的 `.mbti` 接口和可执行反例，让低成本模型也能重复核对一条规则，无须重新理解整个应用。
 

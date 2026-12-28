@@ -22,7 +22,7 @@ The old engine supplied log₁₀(C), defaulting to log₁₀(0.4). If a single-
 
 Lab's four-trial single-target demo applies linear steps of ±0.1 to the target contrast within [0.1, 0.9]. The four-trial clear-image demo applies linear steps of ±0.1 to Δ within [0.04, 1] at fixed C = 0.4. The archived clear staircase moves in log₁₀(Δ), with step sizes 0.16 initially, 0.08 after the first reversal and 0.04 from the fourth reversal onward. `ContrastPair` checks each requested pair independently of the host's update rule. [Lab single-target step](https://github.com/pu-007/gaborsight-lab/blob/dc345dfda32f26063424a73ea7831f2a76aafedf/cmd/web/single_training.mbt#L39-L55) · [Archived staircase](https://github.com/pu-007/gaborsight-archive/blob/4f2a8015618bddd58967801729bee731f097fd1a/src/core/staircase.ts)
 
-`ContrastPair` is available from this source tree. Use a pinned source checkout for integration before a release includes the constructor.
+`ContrastPair` is included in version `0.2.0`; version `0.1.0` does not provide this constructor.
 
 ## Rebuild the two frames
 

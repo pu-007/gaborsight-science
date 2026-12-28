@@ -22,7 +22,7 @@ Science 基线 `db05214ff70e81e715b5ec2ae1057fed5aa64835` 缺少受检构造器�
 
 Lab 单图四题演示在 [0.1, 0.9] 内以线性步长 ±0.1 调整目标对比度。清晰图像四题演示固定 C = 0.4，在 [0.04, 1] 内以线性步长 ±0.1 调整 Δ。归档清晰阶梯调整的是 log₁₀(Δ)，初始步长为 0.16，第一次反转起用 0.08，第四次反转起用 0.04。`ContrastPair` 单独检查每次请求的配对，更新规则由应用决定。[Lab 单图步长](https://github.com/pu-007/gaborsight-lab/blob/dc345dfda32f26063424a73ea7831f2a76aafedf/cmd/web/single_training.mbt#L39-L55) · [归档阶梯](https://github.com/pu-007/gaborsight-archive/blob/4f2a8015618bddd58967801729bee731f097fd1a/src/core/staircase.ts)
 
-`ContrastPair` 可从本源码树调用。在发布包含此构造器的版本前，用固定源码提交联调。
+`ContrastPair` 已包含在 `0.2.0` 版本中；`0.1.0` 不提供此构造器。
 
 ## 复算两帧
 

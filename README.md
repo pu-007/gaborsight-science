@@ -8,7 +8,7 @@ A stripe pattern can have exactly the same pixel values on two screens and still
 
 **One implementation serves the lab bench and the web.** Run reference checks in a native program, then compile the same MoonBit packages to JavaScript or WebAssembly. The calculations need no display, browser, or database. An existing experiment runner can keep its own timing and input system and import only the geometry, rendering, or trial-planning code it needs.
 
-- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.1.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
+- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.2.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
 - **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Its [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) uses pinned sources, not the published Science package.
 - **Trace the evidence.** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records failed cases, independent checks, and changes prompted by Lab.
 
@@ -95,7 +95,7 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 ## Validation and Limits
 
 - **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
-- **Behavior:** The recorded suite passed 93 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Behavior:** The recorded suite passed 104 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
 - **Contracts:** With the default model, `moon prove` and Z3 discharged 18 goals for frame indexing, two for the staircase, and two for interval planning. These cover the stated preconditions and transitions, not floating-point accuracy or the scientific validity of a protocol.
 - **Review:** [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks, and visual inspection. MoonBit Skills, generated `.mbti` interfaces, and executable counterexamples let lower-cost agents repeat focused checks without reconstructing the whole application.
 
