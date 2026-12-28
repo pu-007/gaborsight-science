@@ -43,4 +43,8 @@ moonx scripts/release.mbtx publish VERSION SHA --confirm-publish
 
 Mooncakes 上的 `pu-007/gaborsight-science@0.1.0` 于 2026-12-23 首发，对应 [`1c5ae7764b2d479d2c2916fbb76e544935b936f0`](https://github.com/pu-007/gaborsight-science/commit/1c5ae7764b2d479d2c2916fbb76e544935b936f0)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/51251706664) 通过。`moonx scripts/release.mbtx verify 0.1.0` 确认注册表来源及 SHA-256 `3e3f28d787801c1f2297cbf00a82730370e8aa13855a20d00ccdf3d081c9b314`。临时消费者的公开示例输出四行，native 最大绝对误差 `7.4e-17` 度。此次安装核验覆盖新消费者中的间距换算。Lab 另有[隔离源码复验](../validation.md#lab-隔离源码复验)。
 
+### 0.2.0 发布证据
+
+`pu-007/gaborsight-science@0.2.0` 于 2026-12-29 01:38（北京时间，注册表 `created_at` 为 `2026-12-28T17:38:15Z`）发布，源提交为 [`f2a2544f77ebb99cfb21debd5b038f1bfaa41a6a`](https://github.com/pu-007/gaborsight-science/commit/f2a2544f77ebb99cfb21debd5b038f1bfaa41a6a)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/52346547076) 通过。预检返回 HTTP 202，正式上传返回 HTTP 200；`moon view` 报告 SHA-256 `303d302d0f223dbb4fcb281a8a37b4fec3660b8e5371053ef3f9a33703cde689`、MIT 和 166 个文件。本版新增多目标布局与 `ContrastPair`。发布脚本在临时消费者中安装并运行间距示例（四行，最大绝对误差 `7.4e-17` 度）。
+
 用 `moon test scripts/release.mbtx --deny-warn` 复现离线回归。样本覆盖错误参数和缺确认、已发或已弃用版本、注册表不可读、预检失败、正式响应 HTTP 202、响应含糊，以及从预检到 HTTP 200 和回查的顺序。测试使用内存响应，不访问端点或凭据。本次脚本验收未调用真实预检或发布。

@@ -11,7 +11,7 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 - Python 3.10+ standard library (for independent numerical cross-checks)
 - Optional: Z3 `4.15.4` (`z3-solver==4.15.4.0`) on Linux for formal proofs, and `numpy`, `matplotlib`, `Pillow` only if you want to regenerate raster PNG diagnostics
 
-Use Git and Bash for the steps below. The source version in `moon.mod` is `0.2.0`.
+Use Git and Bash for the steps below. The source version in `moon.mod` is `0.3.0`.
 
 ## 2. Clone and Verify the Toolchain
 
