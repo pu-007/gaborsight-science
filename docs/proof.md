@@ -36,7 +36,7 @@
 
 ## 复现
 
-在仓库根使用 MoonBit RC2 与 Z3 4.15.4。安装一次即可，示例使用 `uv tool install z3-solver==4.15.4.0`，确保 `z3 --version` 能找到它。
+在仓库根使用 MoonBit RC3（`0.1.20261218` / `moonc v1.0.0-rc3`）与 Z3 4.15.4。安装一次即可，示例使用 `uv tool install z3-solver==4.15.4.0`，确保 `z3 --version` 能找到它。
 
 ```sh
 moon check --deny-warn
