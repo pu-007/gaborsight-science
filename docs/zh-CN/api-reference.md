@@ -81,6 +81,12 @@
 - `pub fn pixel_limit() -> Int32` — 当前输出上限为 `4_194_304` 点。
 - `pub fn generate_local_stimulus(display~, canvas_width_px~, canvas_height_px~, window~, target~, background~, mode~) -> LocalFrame raise LocalFrameError` — 画布与窗口均以缓冲像素表示。检查画布与窗口尺寸、窗口边界及局部面积，只分配 `window.width_px * window.height_px` 个样本和字节。像素中心、视角及轴向 Nyquist 检查采用原画布。`Bayer4` 使用全幅坐标 `(window.left_px + column, window.top_px + row)`。资源错误报告 Int64 请求面积与上限；几何、载波、采样、编码和量化错误包装在 `Render(FrameError)`。
 
+### 多 Gabor 布局
+
+- `PlacedTarget { x_deg; y_deg; window; target }` 指定角坐标、独立的像素采样窗口与载波。角坐标以画布中心为原点，向右、向上为正，须在 (−90°, 90°) 内，换算后的中心须在窗口内部。
+- `generate_layout` 返回 `Frame`；`generate_local_layout` 返回 `LocalFrame`。两者接受有序的 `ReadOnlyArray[PlacedTarget]`，空布局返回背景。局部输出沿用全幅坐标，像素上限按输出窗口计算，光度范围仅检查输出像素。
+- `LayoutError` 包含 `Output(LocalFrameError)`、零基布局索引的 `Placement(index~, cause~)` 和全幅行列的 `CompositeLight(row~, column~, cause~)`。沿载波有效轴的采样检查覆盖每个刺激窗口。`Gabor::carrier_sample` 单独求 [−1, 1] 内的高斯载波值，可在公共背景上线性叠加后编码量化。[调用与回归](triplet.md)
+
 ## 7. Tumbling E 视标掩码 — `pu-007/gaborsight-science/tumbling_e`
 
 接口：[`tumbling_e/pkg.generated.mbti`](../../tumbling_e/pkg.generated.mbti) · 包说明：[`tumbling_e/README.md`](../../tumbling_e/README.md) · 示例：[`examples/tumbling_e/main.mbt`](../../examples/tumbling_e/main.mbt)

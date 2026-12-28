@@ -9,6 +9,7 @@
 | 示例 | 唯一源码 | 运行与验证命令 | 关键预期输出 |
 |---|---|---|---|
 | **两档校准、面积与 Bayer 对照** | [帧测试](../../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd 时两档均得到 218。达到 Nyquist 界点即拒绝。离轴 Bayer 相位与合法整帧一致。 |
+| **三图检测** | [可运行示例](../../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 个灰度字节精确匹配，两幅宽间距帧随时段交换对调。[方法与帧](triplet.md) |
 | **4K 上的 2×2 局部输出** | [可执行帧说明](../../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | 四个样本和四个字节，每字节均为 218 |
 | **两时段计划与重试** | [`examples/two_interval/main.mbt`](../../examples/two_interval/main.mbt) | `moon run examples/two_interval` | 第 1 题只抽一次 `1 → 48271`，重试保持原计划，第 2 题推进到 `182605794`。 |
 | **提交一次两时段应答** | [内存示例](../../two_interval/commit.mbt.md) | `moon test two_interval/commit.mbt.md --target all --deny-warn` | 重试保持游标和连对状态，有效应答只提交一次并返回阶梯方向。 |
@@ -39,4 +40,4 @@
 
 ## 相关设计
 
-[两时段计划](user-guide.md#生成并重放两时段计划)可重放单题的目标顺序。[宿主试次与会话设计](../design.md#宿主试次与会话设计)说明会话记录、回放与导出。Science 的多刺激布局和观察者模拟仍在规划中。[验证清单](../validation.md)
+[两时段计划](user-guide.md#生成并重放两时段计划)可重放单题的目标顺序。[宿主试次与会话设计](../design.md#宿主试次与会话设计)说明会话记录、回放与导出。观察者模拟仍在规划中。[验证清单](../validation.md)

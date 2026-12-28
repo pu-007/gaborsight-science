@@ -113,7 +113,7 @@ Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials
 
 ## Scope & License
 
-**Planned:** multi-stimulus layouts, configurable staircases and stopping criteria, threshold estimates, and simulated observers to measure bias across seeds. A replayable draw is not a full session log. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
+The current source includes [multi-Gabor layout and three-target rendering](docs/triplet.md). Configurable staircases, stopping criteria, threshold estimates and simulated observers remain planned. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
 
 The archived application's original code is MIT-licensed. Science reimplements the calculations and does not redistribute the old UI or third-party tutorials.
 

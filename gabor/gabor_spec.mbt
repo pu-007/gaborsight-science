@@ -37,3 +37,12 @@ declare pub fn Gabor::sample(
   x_deg~ : Double,
   y_deg~ : Double,
 ) -> @photometry.LinearLight raise GaborError
+
+///|
+/// Signed Gaussian-windowed carrier in [-1, 1], evaluated independently of
+/// contrast and background. Coordinates and representability follow sample.
+declare pub fn Gabor::carrier_sample(
+  self : Gabor,
+  x_deg~ : Double,
+  y_deg~ : Double,
+) -> Double raise GaborError

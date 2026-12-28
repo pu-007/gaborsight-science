@@ -14,7 +14,8 @@
 | **形式化证明（Z3）** | [docs/proof.md](../proof.md) | 阶梯转移、单帧索引算术、两时段计划的结构与状态转移 |
 | **图版重建步骤** | [docs/gallery.md](../gallery.md) | 栅格图版的精确命令、来源提交、字节数与无损 WebP 校验 |
 | **组合式边界** | [docs/composition.md](../composition.md) | 各下层包独立调用边界、Tumbling E 与自适应方法范围 |
-| **实验引擎设计草案** | [docs/design.md](../design.md) | 规划中的多刺激叠加、2IFC 调度、无效试次审计与 JSON/CSV 导出 |
+| **多 Gabor 布局** | [三图渲染](triplet.md) | 共享背景的线性光叠加、两种三图协议、Bayer 裁块与 4K 测试 |
+| **实验引擎设计草案** | [docs/design.md](../design.md) | 2IFC 调度、无效试次审计与 JSON/CSV 导出 |
 | **来源与迁移差异** | [docs/provenance.md](../provenance.md) | 自 `gaborsight-archive` 的迁移记录、MIT 许可与行为修正 |
 | **构建与发布清单** | [docs/maintenance.md](../maintenance.md) | 完整验收顺序（`fmt`、`check`、`build`、`test --target all`、`info`、`prove`、`package`） |
 

@@ -70,6 +70,7 @@ Interface: [`gabor/pkg.generated.mbti`](../gabor/pkg.generated.mbti) · Runnable
   - **Units & domain:** `frequency_cpd > 0` (cpd), `sigma_u_deg > 0` and `sigma_v_deg > 0` (deg), finite `direction_deg` and `phase_deg` (deg), `contrast ∈ [0, 1]`.
 - `pub fn Gabor::sample(Self, x_deg~ : Double, y_deg~ : Double) -> @photometry.LinearLight raise GaborError`
   - **Units & domain:** Finite angular offsets from stimulus center (`+x` right, `+y` up, deg). Rejects `|f·u| >= 2^51` cycles or non-finite/underflowing intermediate products with `Unrepresentable`.
+- `pub fn Gabor::carrier_sample(Self, x_deg~ : Double, y_deg~ : Double) -> Double raise GaborError` returns signed `g` in [−1, 1] independently of background and contrast, using the same offsets and carrier representability checks.
 
 ## 6. Single-Target Grayscale Frame — `pu-007/gaborsight-science/frame`
 
@@ -87,6 +88,13 @@ Interface: [`frame/pkg.generated.mbti`](../frame/pkg.generated.mbti) · Runnable
 - `pub(all) suberror LocalFrameError { LocalPixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32); Render(FrameError) }`
 - `pub fn pixel_limit() -> Int32` — output limit, currently `4_194_304` samples.
 - `pub fn generate_local_stimulus(display~, canvas_width_px~, canvas_height_px~, window~, target~, background~, mode~) -> LocalFrame raise LocalFrameError` — canvas and window use buffer pixels. Checks canvas and window dimensions, window bounds, then the window area. Allocates only `window.width_px * window.height_px` samples and bytes. Pixel centers, visual angles and axial Nyquist checks use the original canvas. `Bayer4` uses full-canvas coordinates `(window.left_px + column, window.top_px + row)`. Resource errors report the Int64 requested area and the output limit. Geometry, carrier, sampling, encoding and quantization failures are wrapped in `Render(FrameError)`.
+
+### Multi-Gabor layout
+
+- `PlacedTarget { x_deg; y_deg; window; target }` combines a carrier with its own sampling rectangle. Both angular coordinates are relative to canvas center, right/up positive, within (−90°, 90°). The resolved center must lie strictly inside the in-bounds pixel window.
+- `generate_layout(display~, width_px~, height_px~, targets~, background~, mode~) -> Frame raise LayoutError` accepts an ordered `ReadOnlyArray[PlacedTarget]`. An empty list gives background. The full canvas is subject to the ordinary output area limit.
+- `generate_local_layout(display~, canvas_width_px~, canvas_height_px~, window~, targets~, background~, mode~) -> LocalFrame raise LayoutError` validates each placement and its sampling interval, then renders the requested in-bounds output window using original canvas coordinates for both geometry and Bayer4. The area limit applies to that output window. The gamut check covers only emitted pixels.
+- `LayoutError` carries `Output(LocalFrameError)`, `Placement(index~, cause~ : FrameError)` with the zero-based placement index, or `CompositeLight(row~, column~, cause~ : PhotometryError)` with global coordinates. Sampling uses the existing strict Nyquist checks on each active carrier axis across the whole support. The composite has one shared linear background and one encode/quantize pass. [Runnable three-Gabor guide](triplet.md)
 
 ## 7. Tumbling E Optotype Mask — `pu-007/gaborsight-science/tumbling_e`
 

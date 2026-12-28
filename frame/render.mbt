@@ -88,12 +88,12 @@ fn prepare_window(
 }
 
 ///|
-fn sample_at(
+fn angular_offsets(
   display : @geometry.Display,
   prepared : PreparedWindow,
   row : Int32,
   column : Int32,
-) -> @photometry.LinearLight raise FrameError {
+) -> (Double, Double) raise FrameError {
   let x_deg = signed_gap(
     display,
     column.to_double() + 0.5 - prepared.half_width,
@@ -108,6 +108,17 @@ fn sample_at(
   ) catch {
     err => raise Geometry(err)
   }
+  (x_deg, y_deg)
+}
+
+///|
+fn sample_at(
+  display : @geometry.Display,
+  prepared : PreparedWindow,
+  row : Int32,
+  column : Int32,
+) -> @photometry.LinearLight raise FrameError {
+  let (x_deg, y_deg) = angular_offsets(display, prepared, row, column)
   prepared.carrier.sample(x_deg~, y_deg~) catch {
     err => raise Carrier(err)
   }

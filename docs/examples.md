@@ -8,6 +8,7 @@ Each example links to its source, either a runnable package or an executable tes
 
 | Example | Source | Run & Verify Command | Key Expected Output |
 |---|---|---|---|
+| **Three-Gabor detection** | [Triplet example](../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 exact gray8 matches. The two wide frames exchange places exactly. [Methods and frames](triplet.md) |
 | **Two calibrations, area and Bayer checks** | [Frame tests](../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd gives 218 in both calibrations. The Nyquist boundary is rejected. The off-axis Bayer phase matches a legal full frame. |
 | **2×2 local output on 4K** | [Executable frame guide](../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | Four samples and four bytes, each byte 218 |
 | **Two-interval plan and retry** | [`examples/two_interval/main.mbt`](../examples/two_interval/main.mbt) | `moon run examples/two_interval` | Trial 1 draws `1 → 48271` once and keeps it on retry. Trial 2 advances to `182605794`. |
@@ -39,4 +40,4 @@ All figures use synthetic data, explicit coordinates and units, colorblind-safe 
 
 ## Related design
 
-The [two-interval planner](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) replays the target order for a single trial. The [host trial and session design](design.md#宿主试次与会话设计) describes session records, replay, and export. Multi-stimulus layouts and observer simulation remain planned in Science. [Validation matrix](validation.md)
+The [two-interval planner](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) replays the target order for a single trial. The [host trial and session design](design.md#宿主试次与会话设计) describes session records, replay, and export. Observer simulation remains planned. [Validation matrix](validation.md)

@@ -61,19 +61,12 @@ fn render_local_pixels(
 }
 
 ///|
-/// Render one target window with pixel centers and Bayer phase on the original
-/// canvas. Only window-width by window-height samples and gray bytes are
-/// allocated. Window and canvas sizes and positions are buffer pixels.
-/// Returns no partial frame when validation or rendering fails.
-pub fn generate_local_stimulus(
-  display~ : @geometry.Display,
-  canvas_width_px~ : Int32,
-  canvas_height_px~ : Int32,
-  window~ : Window,
-  target~ : Target,
-  background~ : @photometry.LinearLight,
-  mode~ : Mode,
-) -> LocalFrame raise LocalFrameError {
+// Validate integer containment before forming a global pixel coordinate.
+fn checked_output_window(
+  canvas_width_px : Int32,
+  canvas_height_px : Int32,
+  window : Window,
+) -> Int32 raise LocalFrameError {
   guard canvas_width_px > 0 && canvas_height_px > 0 else {
     raise Render(InvalidSize)
   }
@@ -89,7 +82,24 @@ pub fn generate_local_stimulus(
     window.top_px <= canvas_height_px - window.height_px else {
     raise Render(Geometry(@geometry.OutsideImage))
   }
-  let count = checked_local_area(window)
+  checked_local_area(window)
+}
+
+///|
+/// Render one target window with pixel centers and Bayer phase on the original
+/// canvas. Only window-width by window-height samples and gray bytes are
+/// allocated. Window and canvas sizes and positions are buffer pixels.
+/// Returns no partial frame when validation or rendering fails.
+pub fn generate_local_stimulus(
+  display~ : @geometry.Display,
+  canvas_width_px~ : Int32,
+  canvas_height_px~ : Int32,
+  window~ : Window,
+  target~ : Target,
+  background~ : @photometry.LinearLight,
+  mode~ : Mode,
+) -> LocalFrame raise LocalFrameError {
+  let count = checked_output_window(canvas_width_px, canvas_height_px, window)
   let prepared = prepare_window(
     display, canvas_width_px, canvas_height_px, window, target, background,
   ) catch {

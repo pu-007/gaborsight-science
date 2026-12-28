@@ -96,10 +96,26 @@ pub fn Gabor::sample(
   x_deg~ : Double,
   y_deg~ : Double,
 ) -> @photometry.LinearLight raise GaborError {
-  guard x_deg.is_finite() && y_deg.is_finite() else { raise InvalidPosition }
   if self.contrast == 0 {
+    guard x_deg.is_finite() && y_deg.is_finite() else { raise InvalidPosition }
     return self.background
   }
+  let sample = self.carrier_sample(x_deg~, y_deg~)
+  self.background.modulate(contrast=self.contrast, sample~) catch {
+    err => raise Photometry(err)
+  }
+}
+
+///|
+/// Evaluate g at finite angular offsets (degrees), +x right and +y up.
+/// Reject invalid positions, unrepresentable products, envelope underflow
+/// and |fu| >= 2^51 cycles. Returns the signed carrier even at zero contrast.
+pub fn Gabor::carrier_sample(
+  self : Gabor,
+  x_deg~ : Double,
+  y_deg~ : Double,
+) -> Double raise GaborError {
+  guard x_deg.is_finite() && y_deg.is_finite() else { raise InvalidPosition }
   let u = product(x_deg, self.cos_theta) + product(y_deg, self.sin_theta)
   let v = product(y_deg, self.cos_theta) - product(x_deg, self.sin_theta)
   let cycles = product(self.frequency_cpd, u)
@@ -112,8 +128,5 @@ pub fn Gabor::sample(
   let envelope = @math.exp(-0.5 * radius_squared)
   guard envelope > 0 else { raise Unrepresentable }
   let (carrier, _) = unit_vector(self.phase_deg, cycles)
-  let sample = product(envelope, carrier)
-  self.background.modulate(contrast=self.contrast, sample~) catch {
-    err => raise Photometry(err)
-  }
+  product(envelope, carrier)
 }

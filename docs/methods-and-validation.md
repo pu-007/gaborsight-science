@@ -14,7 +14,8 @@ This hub links the mathematical conventions, numerical cross-checks, negative co
 | **Formal verification (Z3)** | [docs/proof.md](proof.md) | Staircase transitions, frame index arithmetic, and two-interval plan structure and state transition |
 | **Figure reproduction** | [docs/gallery.md](gallery.md) | Exact commands, commit SHAs, byte sizes, and lossless WebP verification for raster figures |
 | **Composable architecture** | [docs/composition.md](composition.md) | Package independence boundaries and Tumbling E / adaptive-method scope |
-| **Experiment engine design** | [docs/design.md](design.md) | Planned multi-stimulus, 2IFC scheduling, invalid-trial audit, and JSON/CSV export contracts |
+| **Multi-Gabor layout** | [Three-Gabor rendering](triplet.md) | Shared linear light, two triplet conditions, Bayer crop and 4K tests |
+| **Experiment engine design** | [docs/design.md](design.md) | 2IFC scheduling, invalid-trial audit, and JSON/CSV export contracts |
 | **Provenance & migration** | [docs/provenance.md](provenance.md) | Origin from `gaborsight-archive`, MIT licensing, and documented bug fixes relative to the prototype |
 | **Build & release checklist** | [docs/maintenance.md](maintenance.md) | Full verification sequence (`fmt`, `check`, `build`, `test --target all`, `info`, `prove`, `package`) |
 

@@ -27,4 +27,10 @@ jobs:
         shell: bash
       - run: moon run examples/spacing --target js | python validation/spacing.py
         shell: bash
+      - name: Compare three-Gabor layouts with the independent pixel reference
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/triplet --target "$target" | python validation/triplet.py
+          done
+        shell: bash
       - run: moon package --list

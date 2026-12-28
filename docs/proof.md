@@ -24,6 +24,8 @@
 
 [渲染器](../frame/render.mbt) 在采样和 Bayer 定位时调用 `pixel_at`。这两项证明不覆盖外层调用链，包括面积检查、数组分配和回调传入的索引。浮点运算和最终灰度码另用[逐点数值对照](../frame/README.mbt.md)检查。
 
+[布局渲染器](../frame/layout.mbt)沿用 `pixel_at` 拆分局部索引。全幅平移的范围来自窗口检查。正宽高和 `left ≤ canvas_width − width`、`top ≤ canvas_height − height` 保证加回行列偏移后处于原画布内，且不会回绕 Int32。这个调用条件、浮点叠加和编码未纳入现有证明，由[布局黑盒测试](../frame/layout_test.mbt)和[逐点参考](triplet.md#pixel-checks)验证。RC3 与 Z3 4.15.4 重新检查默认模型 22 个目标（帧 18、阶梯 2、两时段 2）和机器整数模型 30 个目标（帧 19、阶梯 2、两时段 9），均无失败。
+
 ## 两时段计划
 
 [计划契约](../two_interval/model.mbtp)以合法状态 `1..=2147483646` 为前提，验证 [State::plan](../two_interval/plan.mbt) 保存输入状态、按递推计算一个仍在域内的输出状态，并按阈值选择目标时段。`Plan::target_flags` 的后置条件要求两个标志恰有一个为真，并与目标位置相符。默认数学整数模型有 2 个通过目标，独立机器整数模型有 9 个通过目标（包括运算安全性），均无失败。
