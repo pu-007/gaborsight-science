@@ -5,6 +5,13 @@ package "pu-007/gaborsight-science/photometry"
 pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError
 
 // Errors
+pub(all) suberror ContrastPairError {
+  InvalidReference
+  InvalidRelativeIncrement
+  HighContrastOutOfRange
+  UnrepresentablePair
+}
+
 pub(all) suberror PhotometryError {
   InvalidSrgb
   InvalidLight
@@ -17,6 +24,12 @@ pub(all) suberror PhotometryError {
 }
 
 // Types and methods
+pub struct ContrastPair {
+  low : Double
+  high : Double
+}
+pub fn ContrastPair::new(reference~ : Double, relative_increment~ : Double) -> Self raise ContrastPairError
+
 pub struct LinearLight {
   value : Double
 }
