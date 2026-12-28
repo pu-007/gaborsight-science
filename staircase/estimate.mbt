@@ -56,29 +56,14 @@ pub fn Session::estimate(self : Session) -> Estimate {
   } else if used < self.config.min_used_reversals {
     InsufficientReversals
   } else {
-    let start = discard.to_int()
-    let count = used.to_int()
-    let end = start + count
-    let logs : Array[Double] = []
-    let mut sum = 0.0
-    for i in start..<end {
-      let value = @math.log10(self.reversal_levels[i])
-      logs.push(value)
-      sum += value
-    }
-    let mean = sum / count.to_double()
+    let mean = self.reversal_log_mean
     let candidate = @math.pow(10.0, mean)
     if !candidate.is_finite() || candidate <= 0.0 {
       UnrepresentableThreshold
     } else {
       threshold = Some(candidate)
-      if count >= 2 {
-        let mut squared = 0.0
-        for value in logs {
-          let delta = value - mean
-          squared += delta * delta
-        }
-        log10_sd = Some((squared / (count - 1).to_double()).sqrt())
+      if used >= 2 {
+        log10_sd = Some((self.reversal_log_m2 / (used - 1).to_double()).sqrt())
       }
       Estimated
     }

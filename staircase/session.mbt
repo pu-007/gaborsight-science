@@ -130,7 +130,8 @@ struct Session {
   valid_count : Int32
   reversal_count : Int32
   bound_hit_count : Int32
-  reversal_levels : Array[Double]
+  reversal_log_mean : Double
+  reversal_log_m2 : Double
   stop_reason : StopReason?
 }
 
@@ -146,7 +147,8 @@ pub fn Session::new(config : SessionConfig) -> Session {
     valid_count: 0,
     reversal_count: 0,
     bound_hit_count: 0,
-    reversal_levels: [],
+    reversal_log_mean: 0.0,
+    reversal_log_m2: 0.0,
     stop_reason: None,
   }
 }
@@ -222,7 +224,8 @@ pub fn Session::respond(
       let mut bound_hit_count = self.bound_hit_count
       let mut reversal_count = self.reversal_count
       let mut last_direction = self.last_direction
-      let mut reversal_levels = self.reversal_levels
+      let mut reversal_log_mean = self.reversal_log_mean
+      let mut reversal_log_m2 = self.reversal_log_m2
       if step != Hold {
         let ratio = match step {
           Decrease => self.config.decrease_ratio
@@ -251,12 +254,13 @@ pub fn Session::respond(
           if changed {
             reversal = true
             reversal_count += 1
-            let next_levels = []
-            for value in reversal_levels {
-              next_levels.push(value)
+            if reversal_count > self.config.discard_initial_reversals {
+              let used = (reversal_count - self.config.discard_initial_reversals).to_double()
+              let log_level = @math.log10(level_before)
+              let delta = log_level - reversal_log_mean
+              reversal_log_mean += delta / used
+              reversal_log_m2 += delta * (log_level - reversal_log_mean)
             }
-            next_levels.push(level_before)
-            reversal_levels = next_levels
           }
           last_direction = Some(step)
         }
@@ -276,7 +280,8 @@ pub fn Session::respond(
         valid_count,
         reversal_count,
         bound_hit_count,
-        reversal_levels,
+        reversal_log_mean,
+        reversal_log_m2,
         stop_reason: stop,
       }
       (next, { step, level_before, level_after, moved, reversal, })
