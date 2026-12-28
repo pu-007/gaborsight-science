@@ -6,15 +6,85 @@ import {
 }
 
 // Values
+pub let algorithm_version : String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror StaircaseError {
+  InvalidStartLevel
+  InvalidMinLevel
+  InvalidMaxLevel
+  InvalidBounds
+  StartOutsideBounds
+  InvalidDecreaseRatio
+  InvalidIncreaseRatio
+  InvalidTargetReversals
+  InvalidMaxValidTrial
+  InvalidDiscardReversals
+  InvalidMinUsedReversals
+  IncompatibleReversalCounts
+}
 
 // Types and methods
+pub struct Estimate {
+  reason : EstimateReason
+  threshold : Double?
+  log10_sd : Double?
+  valid_count : Int32
+  reversal_count : Int32
+  used_reversal_count : Int32
+  bound_hit_count : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EstimateReason {
+  Estimated
+  NoValidResponses
+  NotStopped
+  InsufficientReversals
+  BoundDominated
+}
+
+type Session
+pub fn Session::bound_hit_count(Self) -> Int32
+pub fn Session::estimate(Self) -> Estimate
+pub fn Session::level(Self) -> Double
+pub fn Session::new(SessionConfig) -> Self
+pub fn Session::respond(Self, correct~ : Bool) -> (Self, Transition)
+pub fn Session::reversal_count(Self) -> Int32
+pub fn Session::stop_reason(Self) -> StopReason?
+pub fn Session::valid_count(Self) -> Int32
+
+pub struct SessionConfig {
+  start_level : Double
+  min_level : Double
+  max_level : Double
+  step_domain : StepDomain
+  decrease_ratio : Double
+  increase_ratio : Double
+  target_reversals : Int32
+  max_valid_trials : Int32
+  discard_initial_reversals : Int32
+  min_used_reversals : Int32
+}
+pub fn SessionConfig::new(start_level~ : Double, min_level~ : Double, max_level~ : Double, step_domain~ : StepDomain, decrease_ratio~ : Double, increase_ratio~ : Double, target_reversals~ : Int32, max_valid_trials~ : Int32, discard_initial_reversals~ : Int32, min_used_reversals~ : Int32) -> Self raise StaircaseError
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Step {
   Hold
   Increase
   Decrease
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StepDomain {
+  Geometric
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StopReason {
+  ReversalTarget
+  ValidTrialLimit
 }
 
 #derive(Eq, @debug.Debug)
@@ -24,6 +94,14 @@ pub(all) enum Streak {
   Two
 }
 pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)
+
+pub struct Transition {
+  step : Step
+  level_before : Double
+  level_after : Double
+  moved : Bool
+  reversal : Bool
+}
 
 // Type aliases
 

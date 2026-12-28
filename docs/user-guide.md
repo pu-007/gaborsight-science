@@ -82,17 +82,33 @@ Paste the local buffer at `LocalFrame.window`, which is column 1919, row 1079 in
 
 ### Current Implemented Rule (`staircase`)
 
-`pu-007/gaborsight-science/staircase` implements the pure 3-down/1-up response counter `Streak::respond(correct~)`:
+`pu-007/gaborsight-science/staircase` keeps the pure 3-down/1-up response counter `Streak::respond(correct~)`:
 
 - Start at `Zero`. Three consecutive valid hits produce `Hold`, `Hold`, `Decrease` and reset to `Zero`.
 - Any valid miss immediately resets to `Zero` and returns `Increase`.
 - Pass only **valid** responses to `respond`; invalid trials (early press, timeout, focus loss) must be audited separately without advancing the staircase.
 
-`Step` gives the direction of change in stimulus strength. The host chooses the step sizes and bounds and tracks reversals, stopping and threshold estimation. The schematic uses contrast levels 0.40, 0.30 and 0.22. Four reversals in 15 valid trials fall short of its example stop rule of six reversals or 40 valid trials.
+`Step` gives the direction of change in stimulus strength. The schematic uses contrast levels 0.40, 0.30 and 0.22. Four reversals in 15 valid trials fall short of its example stop rule of six reversals or 40 valid trials.
+
+### Deterministic Session and Threshold Estimate (`staircase`)
+
+`SessionConfig::new` validates one settings record: `start_level`, `min_level`, `max_level`, `step_domain = Geometric`, `decrease_ratio`, `increase_ratio`, `target_reversals`, `max_valid_trials`, `discard_initial_reversals` and `min_used_reversals`. Levels are positive finite numbers in one caller-chosen unit (for example, nominal contrast); ratios are dimensionless multipliers with `0 < decrease_ratio < 1` and `increase_ratio > 1`. Construction rejects non-finite or non-positive levels or ratios, `min_level >= max_level`, a start outside the closed bounds, invalid counts, and `discard_initial_reversals + min_used_reversals > target_reversals`, with explicit `StaircaseError` reasons.
+
+`Session::new(config)` starts at the configured level. `Session::respond(correct~)` accepts only valid responses and returns `(Session, Transition)`. `Transition` records the requested `Step`, `level_before`, `level_after`, `moved` and `reversal`. A non-Hold request multiplies the level by the corresponding ratio and clamps to the closed bounds. A requested step whose raw target is `<= min_level` or `>= max_level` increments `bound_hit_count`. Direction exists only after actual movement: a clipped request with `moved = false` changes no direction and creates no reversal. A reversal occurs only when actual movement changes direction, and its level is `level_before` (the level before the changing move). Stop precedence after each valid response is: reaching `target_reversals` gives `stop_reason() = Some(ReversalTarget)` even if that response also reaches `max_valid_trials`; otherwise reaching `max_valid_trials` gives `Some(ValidTrialLimit)`. Once stopped, further `respond` calls leave the session unchanged and return a no-op `Hold` transition. Accessors expose `level()`, `valid_count()`, `reversal_count()`, `bound_hit_count()` and `stop_reason()`.
+
+`Session::estimate()` reports a numeric threshold only for a stopped session. Reason precedence is `NoValidResponses` (zero valid responses), `NotStopped`, `BoundDominated` (at least half of valid responses were bound hits: `bound_hit_count >= valid_count - valid_count / 2`), `InsufficientReversals` (fewer than `min_used_reversals` reversals remain after discarding the first `discard_initial_reversals`), then `Estimated`. The threshold is the geometric mean of the used reversal levels: mean of their base-10 logarithms transformed back with `10^x`, in the same unit as levels. `log10_sd` is the sample standard deviation (divisor n − 1) of those logarithms, or `None` for fewer than two used reversals. Missing values are `None`, never zero; reversal counts are not confidence intervals. `algorithm_version` is `staircase-session-v1`; record it with replay data.
+
+Run the deterministic synthetic example and independent Python check:
+
+```sh
+moon run examples/staircase_session --target js | python3 validation/staircase_session.py
+```
+
+The example discards its first reversal (0.25), uses reversals 0.5 and 0.25, and reports threshold `0.3535533905932738` and `log10_sd=0.2128603512745581`. `moon test staircase --deny-warn --target js` runs the rule and session tests. The library does not fit psychometric functions, provide confidence intervals, simulate observers, aggregate across frequencies, or make clinical claims. The host owns invalid attempts, deduplication, persistence and recovery; pass only valid responses once.
 
 ![Six hits lower contrast twice. Four reversals in 15 valid trials leave the threshold unestimated.](images/staircase-trajectory.svg)
 
-*Plate 4 · 3-down/1-up staircase trajectory and threshold reporting contract (synthetic schematic, rebuilt via `python3 validation/figures.py`). Distinguishes the implemented `Streak::respond` transitions from the planned reversal/stopping-rule estimator, which must report valid trial count, stopping rule, and explicit unestimated reasons rather than padding with zero. [Full-size SVG](images/staircase-trajectory.svg) · [Formal proof](proof.md)*
+*Plate 4 · 3-down/1-up staircase trajectory and threshold reporting contract (synthetic schematic, rebuilt via `python3 validation/figures.py`). The 15 valid trials reach four reversals but not the example stop rule of six reversals or 40 valid trials, so no threshold is reported. The library implements both `Streak::respond` and the deterministic `Session`/`Session::estimate` API; the plot is illustrative, not a replay of a library run. [Full-size SVG](images/staircase-trajectory.svg) · [Formal proof](proof.md)*
 
 ### Generate and Replay a Two-Interval Plan (2IFC)
 

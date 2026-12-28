@@ -46,7 +46,7 @@ MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.proc
 
 - **Contrast detection.** Generate a grating that fades toward its edges. Show it in one interval and a uniform background in the other. Compare the output buffers across spatial frequencies before collecting responses.
 - **Lateral masking.** Convert the spacing in a paper to visual degrees, then to screen coordinates. Check the positions before the host draws the central target and flankers.
-- **Visual crowding.** Inspect masks for four orientations of the letter E. Use them as inputs to an external layout engine. Automatic arrays and threshold estimation are still planned.
+- **Visual crowding.** Inspect masks for four orientations of the letter E. Use them as inputs to an external layout engine. Automatic arrays are still planned; the staircase package provides a deterministic session and threshold estimate for recorded valid responses.
 
 | Task | Package | Result you can inspect |
 |---|---|---|
@@ -56,7 +56,7 @@ MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.proc
 | Stimulus generation | [Gabor](gabor/) · [Frame](frame/) | Set frequency, orientation, phase, envelope widths, background, and contrast. Inspect one sample, a full frame, or a window. |
 | Optotypes | [Tumbling E](tumbling_e/) | Generate a mask with the opening facing up, down, left, or right. |
 | Reproducible trials | [Two-interval plan](two_interval/) | Record the target interval and generator states before and after a draw. |
-| Adaptive contrast | [Staircase](staircase/) | A three-down, one-up step returns a streak and a direction. The host sets step size and bounds. [Regression test](staircase/rule_test.mbt) · [Original case](docs/provenance.md) |
+| Adaptive contrast | [Staircase](staircase/) | The three-down, one-up rule returns a streak and direction; a checked geometric session adds bounds, reversal counting, stop reasons and a geometric-mean threshold estimate. [Rule test](staircase/rule_test.mbt) · [Session test](staircase/session_test.mbt) · [Example](examples/staircase_session/main.mbt) · [Original case](docs/provenance.md) |
 
 ## MoonBit Design and Cross-Platform Use
 
@@ -95,7 +95,7 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 ## Validation and Limits
 
 - **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
-- **Behavior:** The recorded suite passed 104 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Behavior:** The recorded suite passed 114 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
 - **Contracts:** With the default model, `moon prove` and Z3 discharged 18 goals for frame indexing, two for the staircase, and two for interval planning. These cover the stated preconditions and transitions, not floating-point accuracy or the scientific validity of a protocol.
 - **Review:** [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks, and visual inspection. MoonBit Skills, generated `.mbti` interfaces, and executable counterexamples let lower-cost agents repeat focused checks without reconstructing the whole application.
 
@@ -113,7 +113,7 @@ Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials
 
 ## Scope & License
 
-The current source includes [multi-Gabor layout and three-target rendering](docs/triplet.md). Configurable staircases, stopping criteria, threshold estimates and simulated observers remain planned. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
+The current source includes [multi-Gabor layout and three-target rendering](docs/triplet.md) and the [staircase session and estimate](staircase/estimate.mbt) with explicit stop and failure reasons. Simulated observers, psychometric-function fitting, confidence intervals and host session storage remain planned. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
 
 The archived application's original code is MIT-licensed. Science reimplements the calculations and does not redistribute the old UI or third-party tutorials.
 

@@ -87,11 +87,27 @@
 - 任一次有效答错立即清零并返回 `Increase`。
 - 只向 `respond` 提交**有效**回答；早按、超时、失焦等无效试次须单独审计，不得推进阶梯。
 
-`Step` 表示刺激强度的调整方向。宿主选择步长和上下限，并负责统计反转、停止和阈值估计。图中使用 0.40、0.30、0.22 三档对比度。15 次有效回答产生 4 次反转，尚未达到示例的 6 次反转或 40 次有效回答的停止条件。
+`Step` 表示刺激强度的调整方向。图中使用 0.40、0.30、0.22 三档对比度。15 次有效回答产生 4 次反转，尚未达到示例的 6 次反转或 40 次有效回答的停止条件。
+
+### 确定性会话与阈值估计（`staircase`）
+
+`SessionConfig::new` 校验一份配置记录：`start_level`、`min_level`、`max_level`、`step_domain = Geometric`、`decrease_ratio`、`increase_ratio`、`target_reversals`、`max_valid_trials`、`discard_initial_reversals` 和 `min_used_reversals`。水平是同一调用方选定单位（例如名义对比度）内的有限正数；比值是无量纲乘数，要求 `0 < decrease_ratio < 1` 且 `increase_ratio > 1`。构造检查拒绝非有限或非正的水平或比值、`min_level >= max_level`、起点超出闭区间、非法计数，以及 `discard_initial_reversals + min_used_reversals > target_reversals`，并以明确的 `StaircaseError` 报错。
+
+`Session::new(config)` 从配置起点开始。`Session::respond(correct~)` 只接收有效回答，返回 `(Session, Transition)`。`Transition` 记录请求的 `Step`、`level_before`、`level_after`、`moved` 与 `reversal`。非 `Hold` 请求按对应乘数比缩放水平，再夹到闭区间边界；未夹取目标 `<= min_level` 或 `>= max_level` 时 `bound_hit_count` 加一。只有实际移动才建立方向：夹取后 `moved = false` 的请求不改变方向，也不产生反转。仅实际移动方向发生变化时计为反转，反转水平记录移动前的 `level_before`。每次有效回答后按以下优先级检查停止：反转数达到 `target_reversals` 时 `stop_reason()` 为 `Some(ReversalTarget)`，即使该次回答同时达到 `max_valid_trials` 仍优先；否则有效试次数达到 `max_valid_trials` 时为 `Some(ValidTrialLimit)`。停止后再次调用 `respond` 不改变会话，只返回无操作 `Hold` 转移。访问器提供 `level()`、`valid_count()`、`reversal_count()`、`bound_hit_count()` 与 `stop_reason()`。
+
+`Session::estimate()` 只为已停止会话报告数值阈值。原因优先级为：无有效回答 `NoValidResponses`、尚未停止 `NotStopped`、边界主导 `BoundDominated`（边界命中数至少占有效回答数一半：`bound_hit_count >= valid_count - valid_count / 2`）、可用反转不足 `InsufficientReversals`（丢弃最早的 `discard_initial_reversals` 个反转水平后剩余反转数少于 `min_used_reversals`）、已估计 `Estimated`。阈值是所使用反转水平的几何均值：取 log10 均值后再用 `10^x` 还原，单位与会话水平相同。`log10_sd` 是这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不是 0；反转数不是置信区间。`algorithm_version` 为 `staircase-session-v1`，应与重放记录一起保存。
+
+运行确定性合成示例和独立 Python 复算：
+
+```sh
+moon run examples/staircase_session --target js | python3 validation/staircase_session.py
+```
+
+示例丢弃首个反转 0.25，使用反转 0.5 与 0.25，报告阈值 `0.3535533905932738` 和 `log10_sd=0.2128603512745581`。`moon test staircase --deny-warn --target js` 运行规则与会话测试。库不拟合心理测量函数，不提供置信区间，不模拟观察者，不跨频率汇总，也不作临床解释。无效尝试、去重、持久化与恢复由宿主负责；每个有效回答只提交一次。
 
 ![连对六次下调两次，15 次有效应答中有 4 次反转，阈值待估。](../images/staircase-trajectory.svg)
 
-*图版 4 · 阶梯轨迹与阈值报告契约（合成示意图，重建命令：`python3 validation/figures.py`）。区分已实现的 `Streak::respond` 状态转移与规划中的反转/停止/阈值估计器，后者须报告有效试次数、停止规则和未估计原因，禁止以 0 补缺。[原尺寸 SVG](../images/staircase-trajectory.svg) · [形式化证明](../proof.md)*
+*图版 4 · 阶梯轨迹与阈值报告契约（合成示意图，重建命令：`python3 validation/figures.py`）。图中 15 次有效回答只达到 4 次反转，未达到示例的 6 次反转或 40 次有效回答停止条件，因此不报告阈值。库已实现 `Streak::respond` 以及确定性 `Session`/`Session::estimate` 接口；图中轨迹仅作示意，不是库运行的逐次重放。[原尺寸 SVG](../images/staircase-trajectory.svg) · [形式化证明](../proof.md)*
 
 ### 生成并重放两时段计划
 

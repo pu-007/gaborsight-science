@@ -1,1 +1,9 @@
+import {
+  "moonbitlang/core/math",
+}
+
+import {
+  "moonbitlang/core/double",
+} for "test"
+
 proof_enabled = true

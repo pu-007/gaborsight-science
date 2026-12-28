@@ -8,7 +8,7 @@
 
 | 专题 | 文档 | 覆盖内容 |
 |---|---|---|
-| **心理物理公式与单位** | [docs/methods.md](../methods.md) | 屏幕到视角换算、Gabor 采样、W3C sRGB 传递函数、单目标帧与三下一上假设 |
+| **心理物理公式与单位** | [docs/methods.md](../methods.md) | 屏幕到视角换算、Gabor 采样、W3C sRGB 传递函数、单目标帧与三下一上会话和估计规则 |
 | **显示几何与浮点边界** | [docs/geometry.md](../geometry.md) | 有理数半宽舍入（`m − u/2`）、80 位十进制逆算边界、`BigInt` 精确 Nyquist 与四端误差表 |
 | **验证矩阵与参考文献** | [docs/validation.md](../validation.md) | 各包容差、负对照、读图验收步骤与 PubMed / W3C 文献阅读顺序 |
 | **形式化证明（Z3）** | [docs/proof.md](../proof.md) | 阶梯转移、单帧索引算术、两时段计划的结构与状态转移 |

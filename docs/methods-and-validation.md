@@ -8,7 +8,7 @@ This hub links the mathematical conventions, numerical cross-checks, negative co
 
 | Topic | Document | What It Covers |
 |---|---|---|
-| **Psychophysical equations & units** | [docs/methods.md](methods.md) | Screen-to-angle formulas, Gabor sampling, W3C sRGB transfer, single-target frame, and 3-down/1-up staircase assumptions |
+| **Psychophysical equations & units** | [docs/methods.md](methods.md) | Screen-to-angle formulas, Gabor sampling, W3C sRGB transfer, single-target frame, and 3-down/1-up staircase session and estimator rules |
 | **Display geometry & FP bounds** | [docs/geometry.md](geometry.md) | Rational half-width rounding (`m − u/2`), 80-digit decimal inverse bounds, exact `BigInt` Nyquist checks, and 4-backend error table |
 | **Validation matrix & literature** | [docs/validation.md](validation.md) | Per-package tolerances, negative controls, figure audit procedure, and PubMed / W3C reading list |
 | **Formal verification (Z3)** | [docs/proof.md](proof.md) | Staircase transitions, frame index arithmetic, and two-interval plan structure and state transition |

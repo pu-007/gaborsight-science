@@ -354,8 +354,8 @@ def make_two_interval_timeline() -> str:
 
 def make_staircase_trajectory() -> str:
     w, h = 960, 440
-    # Synthetic illustrative 3-down/1-up trajectory showing Streak::respond (implemented)
-    # and reversal/threshold reporting contract (planned estimator).
+    # Synthetic illustrative 3-down/1-up trajectory showing Streak::respond and
+    # the Session/estimate audit fields with explicit stop and failure reasons.
     # Trials 1..15: (trial, intensity, correct, streak_after, step, is_reversal)
     # Using discrete log-like steps for illustration; intensity in nominal contrast C.
     steps = [
@@ -391,10 +391,10 @@ def make_staircase_trajectory() -> str:
             w,
             h,
             "3-Down/1-Up Staircase Trajectory and Threshold Reporting Contract",
-            "Synthetic 3-down/1-up staircase trajectory illustrating implemented Streak::respond transitions (Hold, Decrease after 3 consecutive hits, Increase on miss) alongside planned reversal, stopping-rule, and unestimated-threshold reporting fields.",
+            "Synthetic 3-down/1-up staircase trajectory illustrating implemented Streak::respond transitions (Hold, Decrease after 3 consecutive hits, Increase on miss) and Session/estimate audit fields (valid and reversal counts, boundary hits, explicit stop reasons).",
         ),
         '<text x="28" y="34" class="title">3-Down/1-Up Staircase Trajectory &amp; Threshold Reporting</text>',
-        '<text x="28" y="54" class="subtitle">Implemented rule: staircase::Streak::respond (6 consecutive hits &#8594; 2 Decreases) · Reversal &amp; threshold estimator: planned</text>',
+        '<text x="28" y="54" class="subtitle">Implemented rule: staircase::Streak::respond (6 consecutive hits &#8594; 2 Decreases) · Session/estimate: explicit stop and failure reasons</text>',
         # Left plot panel
         f'<rect x="24" y="70" width="606" height="324" rx="8" fill="{PANEL}" stroke="{GRID}"/>',
         '<text x="42" y="94" class="sec">A. Synthetic 15-Trial Trace (Contrast C vs. Valid Trial Index)</text>',
@@ -441,7 +441,7 @@ def make_staircase_trajectory() -> str:
         '<text x="378" y="158" class="small">Reversal (actual direction change)</text>',
         # Right summary panel
         f'<rect x="644" y="70" width="292" height="324" rx="8" fill="{PANEL}" stroke="{GRID}"/>',
-        '<text x="660" y="94" class="sec">B. Required Audit &amp; Failure Reasons</text>',
+        '<text x="660" y="94" class="sec">B. Session Audit &amp; Failure Reasons</text>',
         f'<rect x="660" y="108" width="260" height="118" rx="6" fill="{BG}" stroke="{BLUE}" stroke-width="1.3"/>',
         f'<text x="672" y="128" class="lbl" font-weight="700" fill="{BLUE}">Implemented (staircase package)</text>',
         '<text x="672" y="146" class="mono">Streak: Zero | One | Two</text>',
@@ -450,14 +450,14 @@ def make_staircase_trajectory() -> str:
         '<text x="672" y="198" class="small">See response_post &amp; six_hits</text>',
         '<text x="672" y="214" class="small">(Z3 4.15.4, 2/2 valid goals, docs/proof.md)</text>',
         f'<rect x="660" y="238" width="260" height="142" rx="6" fill="{BG}" stroke="{ORANGE}" stroke-width="1.3"/>',
-        f'<text x="672" y="258" class="lbl" font-weight="700" fill="{ORANGE}">Threshold Report (Planned)</text>',
+        f'<text x="672" y="258" class="lbl" font-weight="700" fill="{ORANGE}">Threshold Report (Session::estimate)</text>',
         '<text x="672" y="276" class="small">&#8226; Valid trials: 15 (invalid count separate)</text>',
         '<text x="672" y="294" class="small">Stop at 6 reversals or 40 valid trials</text>',
         '<text x="672" y="312" class="small">4 reversals so far (7, 10, 11, 14)</text>',
-        '<text x="672" y="330" class="lbl" font-weight="700">Threshold pending</text>',
-        '<text x="672" y="348" class="mono">Too few reversals.</text>',
-        '<text x="672" y="366" class="mono">Continue sampling.</text>',
-        '<text x="28" y="420" class="small">Synthetic schematic · Rebuild: python3 validation/figures.py · See staircase/rule.mbt, docs/methods.md, and docs/proof.md</text>',
+        '<text x="672" y="330" class="lbl" font-weight="700">Not stopped in schematic</text>',
+        '<text x="672" y="348" class="mono">Session::estimate() -&gt; NotStopped</text>',
+        '<text x="672" y="366" class="mono">No numeric threshold shown.</text>',
+        '<text x="28" y="420" class="small">Synthetic schematic · Rebuild: python3 validation/figures.py · See staircase/rule.mbt, session.mbt, estimate.mbt, and docs/methods.md</text>',
         "</svg>\n",
     ])
     return "\n".join(parts)

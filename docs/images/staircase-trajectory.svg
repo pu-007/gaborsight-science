@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-labelledby="title desc">
   <title id="title">3-Down/1-Up Staircase Trajectory and Threshold Reporting Contract</title>
-  <desc id="desc">Synthetic 3-down/1-up staircase trajectory illustrating implemented Streak::respond transitions (Hold, Decrease after 3 consecutive hits, Increase on miss) alongside planned reversal, stopping-rule, and unestimated-threshold reporting fields.</desc>
+  <desc id="desc">Synthetic 3-down/1-up staircase trajectory illustrating implemented Streak::respond transitions (Hold, Decrease after 3 consecutive hits, Increase on miss) and Session/estimate audit fields (valid and reversal counts, boundary hits, explicit stop reasons).</desc>
   <defs>
     <style>
       text { font-family: DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif; fill: #111827; }
@@ -35,7 +35,7 @@
   <rect x="0" y="0" width="960" height="440" fill="#FFFFFF"/>
 
 <text x="28" y="34" class="title">3-Down/1-Up Staircase Trajectory &amp; Threshold Reporting</text>
-<text x="28" y="54" class="subtitle">Implemented rule: staircase::Streak::respond (6 consecutive hits &#8594; 2 Decreases) · Reversal &amp; threshold estimator: planned</text>
+<text x="28" y="54" class="subtitle">Implemented rule: staircase::Streak::respond (6 consecutive hits &#8594; 2 Decreases) · Session/estimate: explicit stop and failure reasons</text>
 <rect x="24" y="70" width="606" height="324" rx="8" fill="#F8FAFC" stroke="#E5E7EB"/>
 <text x="42" y="94" class="sec">A. Synthetic 15-Trial Trace (Contrast C vs. Valid Trial Index)</text>
 <rect x="84" y="108" width="520" height="236" fill="#FFFFFF" stroke="#4B5563" stroke-width="1"/>
@@ -99,7 +99,7 @@
 <circle cx="366" cy="154" r="7" fill="none" stroke="#009E73" stroke-width="1.6" stroke-dasharray="3,2"/>
 <text x="378" y="158" class="small">Reversal (actual direction change)</text>
 <rect x="644" y="70" width="292" height="324" rx="8" fill="#F8FAFC" stroke="#E5E7EB"/>
-<text x="660" y="94" class="sec">B. Required Audit &amp; Failure Reasons</text>
+<text x="660" y="94" class="sec">B. Session Audit &amp; Failure Reasons</text>
 <rect x="660" y="108" width="260" height="118" rx="6" fill="#FFFFFF" stroke="#0072B2" stroke-width="1.3"/>
 <text x="672" y="128" class="lbl" font-weight="700" fill="#0072B2">Implemented (staircase package)</text>
 <text x="672" y="146" class="mono">Streak: Zero | One | Two</text>
@@ -108,12 +108,12 @@
 <text x="672" y="198" class="small">See response_post &amp; six_hits</text>
 <text x="672" y="214" class="small">(Z3 4.15.4, 2/2 valid goals, docs/proof.md)</text>
 <rect x="660" y="238" width="260" height="142" rx="6" fill="#FFFFFF" stroke="#D55E00" stroke-width="1.3"/>
-<text x="672" y="258" class="lbl" font-weight="700" fill="#D55E00">Threshold Report (Planned)</text>
+<text x="672" y="258" class="lbl" font-weight="700" fill="#D55E00">Threshold Report (Session::estimate)</text>
 <text x="672" y="276" class="small">&#8226; Valid trials: 15 (invalid count separate)</text>
 <text x="672" y="294" class="small">Stop at 6 reversals or 40 valid trials</text>
 <text x="672" y="312" class="small">4 reversals so far (7, 10, 11, 14)</text>
-<text x="672" y="330" class="lbl" font-weight="700">Threshold pending</text>
-<text x="672" y="348" class="mono">Too few reversals.</text>
-<text x="672" y="366" class="mono">Continue sampling.</text>
-<text x="28" y="420" class="small">Synthetic schematic · Rebuild: python3 validation/figures.py · See staircase/rule.mbt, docs/methods.md, and docs/proof.md</text>
+<text x="672" y="330" class="lbl" font-weight="700">Not stopped in schematic</text>
+<text x="672" y="348" class="mono">Session::estimate() -&gt; NotStopped</text>
+<text x="672" y="366" class="mono">No numeric threshold shown.</text>
+<text x="28" y="420" class="small">Synthetic schematic · Rebuild: python3 validation/figures.py · See staircase/rule.mbt, session.mbt, estimate.mbt, and docs/methods.md</text>
 </svg>

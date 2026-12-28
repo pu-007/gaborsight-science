@@ -107,17 +107,29 @@ Interface: [`tumbling_e/pkg.generated.mbti`](../tumbling_e/pkg.generated.mbti) �
 - `pub fn Opening::foreground(Self, row~ : Int32, column~ : Int32, pixels_per_cell? : Int32) -> Bool raise MaskError`
   - **Defaults & domain:** `pixels_per_cell` defaults to `1`, valid range `1..=429496729` (so `5 * pixels_per_cell` fits in `Int32`). `row` and `column` must lie in `0..<(5 * pixels_per_cell)`.
 
-## 8. 3-Down/1-Up Staircase Rule — `pu-007/gaborsight-science/staircase`
+## 8. Staircase Rule, Session and Threshold Estimate — `pu-007/gaborsight-science/staircase`
 
-Interface: [`staircase/pkg.generated.mbti`](../staircase/pkg.generated.mbti) · Implementation: [`staircase/rule.mbt`](../staircase/rule.mbt) · Proof: [`docs/proof.md`](proof.md)
+Interface: [`staircase/pkg.generated.mbti`](../staircase/pkg.generated.mbti) · Implementation: [`rule.mbt`](../staircase/rule.mbt), [`session.mbt`](../staircase/session.mbt), [`estimate.mbt`](../staircase/estimate.mbt) · Proof: [`docs/proof.md`](proof.md) · Example: [`examples/staircase_session/main.mbt`](../examples/staircase_session/main.mbt) · Independent check: [`validation/staircase_session.py`](../validation/staircase_session.py)
 
-- `pub(all) enum Streak { Zero; One; Two }` (`#derive(Eq, @debug.Debug)`)
-- `pub(all) enum Step { Hold; Increase; Decrease }` (`#derive(Eq, @debug.Debug)`)
-- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)`
-  - **Behavior.** On a correct response, `Zero→One(Hold)`, `One→Two(Hold)`, and `Two→Zero(Decrease)`. A valid incorrect response returns `(Zero, Increase)`. The caller determines validity and submits each accepted response once. The returned `Step` is a direction. The caller applies step sizes and bounds and owns reversals, stopping and estimation.
+- `pub(all) enum Streak { Zero; One; Two }` and `pub(all) enum Step { Hold; Increase; Decrease }` (`#derive(Eq, @debug.Debug)`).
+- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — on a correct response, `Zero→One(Hold)`, `One→Two(Hold)`, and `Two→Zero(Decrease)`. A valid incorrect response returns `(Zero, Increase)`. The caller determines validity and submits each accepted response once. The returned `Step` is a direction only; keep using it for custom step rules, or use the checked session below.
+- `pub let algorithm_version : String` is `staircase-session-v1`. Store it with session and replay records.
+- `pub(all) enum StepDomain { Geometric }` names the only implemented step domain: non-Hold steps multiply the current positive level by a dimensionless ratio.
+- `pub(all) enum StopReason { ReversalTarget; ValidTrialLimit }` is returned as `Some(reason)` once the session stops; `None` means active.
+- `pub(all) suberror StaircaseError { InvalidStartLevel; InvalidMinLevel; InvalidMaxLevel; InvalidBounds; StartOutsideBounds; InvalidDecreaseRatio; InvalidIncreaseRatio; InvalidTargetReversals; InvalidMaxValidTrial; InvalidDiscardReversals; InvalidMinUsedReversals; IncompatibleReversalCounts }` carries the rejected configuration class.
+- `pub struct SessionConfig { start_level; min_level; max_level; step_domain; decrease_ratio; increase_ratio; target_reversals; max_valid_trials; discard_initial_reversals; min_used_reversals }` (`Double` levels and ratios, `Int32` counts).
+- `pub fn SessionConfig::new(start_level~, min_level~, max_level~, step_domain~, decrease_ratio~, increase_ratio~, target_reversals~, max_valid_trials~, discard_initial_reversals~, min_used_reversals~) -> Self raise StaircaseError`
+  - **Units & domain.** `start_level`, `min_level`, `max_level` are finite positive levels in one caller-chosen unit with `min_level <= start_level <= max_level` and `min_level < max_level`. Ratios are finite with `0 < decrease_ratio < 1` and `increase_ratio > 1`. Counts satisfy `target_reversals >= 1`, `max_valid_trials >= 1`, `discard_initial_reversals >= 0`, `min_used_reversals >= 1`, and `discard_initial_reversals + min_used_reversals <= target_reversals`.
+- `type Session` is opaque. `Session::new(config : SessionConfig) -> Session` starts at `start_level` with `Zero` streak and zero counts.
+  - `Session::level(Self) -> Double` returns the current level.
+  - `Session::valid_count(Self) -> Int32`, `Session::reversal_count(Self) -> Int32`, `Session::bound_hit_count(Self) -> Int32` and `Session::stop_reason(Self) -> StopReason?` expose session audit state.
+  - `pub struct Transition { step : Step; level_before : Double; level_after : Double; moved : Bool; reversal : Bool }`.
+  - `Session::respond(Self, correct~ : Bool) -> (Self, Transition)` consumes one valid response. `Hold` leaves the level; `Decrease` multiplies by `decrease_ratio`; `Increase` multiplies by `increase_ratio`; the result is clamped to `[min_level, max_level]`. A non-Hold request whose raw target is `<= min_level` or `>= max_level` counts as a bound hit. Direction is created only by actual movement; a clipped non-moving request changes no direction and cannot reverse. A reversal occurs only when actual movement changes direction, and its recorded level is `level_before`. Stop checks run after each valid response: `target_reversals` yields `ReversalTarget` even when `max_valid_trials` is also reached on that response; otherwise `max_valid_trials` yields `ValidTrialLimit`. Once stopped, `respond` returns the same session and a no-op `Hold` transition.
+- `pub(all) enum EstimateReason { Estimated; NoValidResponses; NotStopped; InsufficientReversals; BoundDominated }` (`#derive(Eq, @debug.Debug)`).
+- `pub struct Estimate { reason; threshold : Double?; log10_sd : Double?; valid_count; reversal_count; used_reversal_count; bound_hit_count }`.
+- `Session::estimate(Self) -> Estimate` — precedence: zero valid responses gives `NoValidResponses`; an active session gives `NotStopped`; at least half of valid responses being bound hits (`bound_hit_count >= valid_count - valid_count / 2`) gives `BoundDominated`; after discarding the first `discard_initial_reversals` reversal levels, fewer than `min_used_reversals` remaining gives `InsufficientReversals`; otherwise `Estimated`. `threshold` is the geometric mean of the used reversal levels (mean of log10 values transformed back by `10^x`), in the same unit as levels. `log10_sd` is their sample standard deviation in base-10 log space (divisor n − 1), or `None` for fewer than two used reversals. Missing values are `None`, never zero; reversal counts are not confidence intervals. The estimator does not require or imply clinical validity, psychometric-function fitting, or cross-frequency aggregation; the host owns invalid attempts, deduplication, storage and recovery.
 
-
-[Executable examples](../staircase/rule_test.mbt) · `moon test staircase --deny-warn`
+[Executable examples](../staircase/rule_test.mbt) · [Session tests](../staircase/session_test.mbt) · [Runnable example](../examples/staircase_session/main.mbt) · `moon test staircase --deny-warn`
 
 ## 9. Two-Interval Plan
 

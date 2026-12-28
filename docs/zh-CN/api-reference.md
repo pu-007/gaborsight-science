@@ -96,15 +96,29 @@
 - `pub fn Opening::clockwise(Self) -> Self` — 顺时针转 90°。
 - `pub fn Opening::foreground(Self, row~ : Int32, column~ : Int32, pixels_per_cell? : Int32) -> Bool raise MaskError` — `pixels_per_cell` 默认 `1`（范围 `1..=429496729`），行列范围 `0..<(5 * pixels_per_cell)`。
 
-## 8. 三下一上阶梯规则 — `pu-007/gaborsight-science/staircase`
+## 8. 三下一上阶梯规则、会话与阈值估计 — `pu-007/gaborsight-science/staircase`
 
-接口：[`staircase/pkg.generated.mbti`](../../staircase/pkg.generated.mbti) · 实现：[`staircase/rule.mbt`](../../staircase/rule.mbt) · 证明：[`docs/proof.md`](../proof.md)
+接口：[`staircase/pkg.generated.mbti`](../../staircase/pkg.generated.mbti) · 实现：[`rule.mbt`](../../staircase/rule.mbt)、[`session.mbt`](../../staircase/session.mbt)、[`estimate.mbt`](../../staircase/estimate.mbt) · 证明：[`docs/proof.md`](../proof.md) · 示例：[`examples/staircase_session/main.mbt`](../../examples/staircase_session/main.mbt) · 独立复算：[`validation/staircase_session.py`](../../validation/staircase_session.py)
 
-- `pub(all) enum Streak { Zero; One; Two }`、`pub(all) enum Step { Hold; Increase; Decrease }`
-- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — 连对三次依次返回 `Hold`、`Hold`、`Decrease` 并清零，有效但答错返回 `(Zero, Increase)`。宿主判定有效性并仅提交一次。`Step` 只给调整方向，宿主应用步长、上下限并处理反转、停止和估计。
+- `pub(all) enum Streak { Zero; One; Two }` 与 `pub(all) enum Step { Hold; Increase; Decrease }`（`#derive(Eq, @debug.Debug)`）。
+- `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — 连对三次依次返回 `Hold`、`Hold`、`Decrease` 并清零，有效但答错返回 `(Zero, Increase)`。宿主判定有效性并仅提交一次。`Step` 只给调整方向，可用于自定义步长规则，或改用下方受检会话。
+- `pub let algorithm_version : String` 为 `staircase-session-v1`，应随会话与重放记录保存。
+- `pub(all) enum StepDomain { Geometric }` 标明已实现的唯一步长域：非 `Hold` 步将正水平乘以无量纲比值。
+- `pub(all) enum StopReason { ReversalTarget; ValidTrialLimit }` 在停止后以 `Some(reason)` 返回；`None` 表示仍在进行。
+- `pub(all) suberror StaircaseError { InvalidStartLevel; InvalidMinLevel; InvalidMaxLevel; InvalidBounds; StartOutsideBounds; InvalidDecreaseRatio; InvalidIncreaseRatio; InvalidTargetReversals; InvalidMaxValidTrial; InvalidDiscardReversals; InvalidMinUsedReversals; IncompatibleReversalCounts }` 标明被拒绝的配置类别。
+- `pub struct SessionConfig { start_level; min_level; max_level; step_domain; decrease_ratio; increase_ratio; target_reversals; max_valid_trials; discard_initial_reversals; min_used_reversals }`（水平与比值为 `Double`，计数为 `Int32`）。
+- `pub fn SessionConfig::new(start_level~, min_level~, max_level~, step_domain~, decrease_ratio~, increase_ratio~, target_reversals~, max_valid_trials~, discard_initial_reversals~, min_used_reversals~) -> Self raise StaircaseError`
+  - **单位与输入域**：`start_level`、`min_level`、`max_level` 为同一调用方单位下的有限正水平，满足 `min_level <= start_level <= max_level` 且 `min_level < max_level`。比值为有限数，`0 < decrease_ratio < 1`、`increase_ratio > 1`。计数满足 `target_reversals >= 1`、`max_valid_trials >= 1`、`discard_initial_reversals >= 0`、`min_used_reversals >= 1`，且 `discard_initial_reversals + min_used_reversals <= target_reversals`。
+- `type Session` 不透明。`Session::new(config : SessionConfig) -> Session` 从 `start_level` 与 `Zero` 连对状态开始，计数清零。
+  - `Session::level(Self) -> Double` 返回当前水平。
+  - `Session::valid_count(Self) -> Int32`、`Session::reversal_count(Self) -> Int32`、`Session::bound_hit_count(Self) -> Int32` 与 `Session::stop_reason(Self) -> StopReason?` 提供审计状态。
+  - `pub struct Transition { step : Step; level_before : Double; level_after : Double; moved : Bool; reversal : Bool }`。
+  - `Session::respond(Self, correct~ : Bool) -> (Self, Transition)` 消费一次有效回答。`Hold` 保持水平；`Decrease` 乘 `decrease_ratio`；`Increase` 乘 `increase_ratio`；结果夹到 `[min_level, max_level]`。非 `Hold` 请求的未夹取目标 `<= min_level` 或 `>= max_level` 记一次边界命中。只有实际移动才建立方向；夹取后未移动的请求不改变方向，也不产生反转。仅实际移动方向变化时计为反转，记录的水平为 `level_before`。每次有效回答后检查停止：达到 `target_reversals` 返回 `ReversalTarget`，即使同一次回答也达到 `max_valid_trials` 仍优先；否则达到 `max_valid_trials` 返回 `ValidTrialLimit`。停止后 `respond` 返回原会话和无操作 `Hold` 转移。
+- `pub(all) enum EstimateReason { Estimated; NoValidResponses; NotStopped; InsufficientReversals; BoundDominated }`（`#derive(Eq, @debug.Debug)`）。
+- `pub struct Estimate { reason; threshold : Double?; log10_sd : Double?; valid_count; reversal_count; used_reversal_count; bound_hit_count }`。
+- `Session::estimate(Self) -> Estimate` — 优先级：零有效回答返回 `NoValidResponses`；会话尚未停止返回 `NotStopped`；边界命中至少占有效回答半数（`bound_hit_count >= valid_count - valid_count / 2`）返回 `BoundDominated`；丢弃最早的 `discard_initial_reversals` 个反转水平后，剩余少于 `min_used_reversals` 返回 `InsufficientReversals`；否则返回 `Estimated`。`threshold` 为所使用反转水平的几何均值（log10 均值经 `10^x` 还原），单位与水平相同。`log10_sd` 为这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不以 0 补缺；反转数不是置信区间。估计量不代表临床有效性，不做心理测量函数拟合或跨频率汇总；无效尝试、去重、存储与恢复由宿主负责。
 
-
-[可运行测试](../../staircase/rule_test.mbt) · `moon test staircase --deny-warn`
+[可运行测试](../../staircase/rule_test.mbt) · [会话测试](../../staircase/session_test.mbt) · [可运行示例](../../examples/staircase_session/main.mbt) · `moon test staircase --deny-warn`
 
 ## 9. 两时段计划
 

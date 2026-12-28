@@ -103,7 +103,7 @@ python3 validation/figures.py
 | Screen Geometry | [`images/screen-geometry.svg`](images/screen-geometry.svg) | Flat-screen scale `S = ρD`, centered vs. off-axis angles, CSS-to-buffer px, axial Nyquist |
 | sRGB & Quantization | [`images/srgb-quantization.svg`](images/srgb-quantization.svg) | Linear `round(255L)` vs. sRGB `gray8` (`0.5 → 128 vs 188`, `0.7 → 218`), 4×4 Bayer ranks |
 | 2IFC Timeline (planned) | [`images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | Planned schedule vs. software `rAF` callbacks vs. unverified physical emission |
-| Staircase Trajectory | [`images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | Implemented `Streak::respond` trace + planned reversal/stopping/unestimated reasons |
+| Staircase Trajectory | [`images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | `Streak::respond` trace + `Session`/`Session::estimate` audit fields and explicit failure reasons (schematic) |
 | Flanker Spacing & E Mask | [`images/flanker-spacing.svg`](images/flanker-spacing.svg) | `Wavelengths(3) = 0.5°` vs. `Sigmas(3) = 2.1°` at `6 cpd, σ = 0.7°` + 5×5 `Opening::Right` |
 
 ## Two-interval replay output · 两时段重放输出

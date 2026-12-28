@@ -1,0 +1,5 @@
+import {
+  "pu-007/gaborsight-science/staircase",
+}
+
+pkgtype(kind: "executable")

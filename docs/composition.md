@@ -11,7 +11,7 @@
 | 需要把一个 sRGB 码值转为字节 | [quantization](../quantization/README.mbt.md) 依赖 `photometry`，无需导入 `gabor` | — | `gray8` 对单点就近量化或按绝对像素坐标抖动，调用方检查图像边界 |
 | 需要 Gabor 灰度帧 | [frame](../frame/README.mbt.md) 组合 `geometry`、`gabor`、`photometry` 和 `quantization` | 宿主显示与调度 | [整帧示例](../examples/generate_stimulus/main.mbt)含窗外背景。[局部示例](../frame/README.mbt.md#只生成局部窗口)只返回窗口，保留全幅几何与 Bayer 相位。[三图示例](triplet.md)在线性光域合成共享背景上的多个刺激。 |
 | 需要判断 E 视标某点是否着色 | [tumbling_e](../tumbling_e/README.md) 的 `Opening::foreground` | 拥挤阵列 | [示例](../examples/tumbling_e/main.mbt)输出四份格表，无需字体或光度包 |
-| 已有自己的图像或声音任务，只需要调整强度 | `staircase` 的 `Streak::respond` | 可配置 1/2/3-down 1-up、加权上下步长、边界、估计器和模拟观察者 | 自己提交有效回答，不引入 Gabor 类型、计时或会话要求 |
+| 已有自己的图像或声音任务，只需要调整强度 | `staircase` 的 `Streak::respond`、`SessionConfig`、`Session` 与 `Session::estimate` | 恒定刺激法、更多加权步长序列与模拟观察者 | 自己提交有效回答，不引入 Gabor 类型、计时或会话要求；[示例](../examples/staircase_session/main.mbt)与[独立复算](../validation/staircase_session.py)核对步长、反转、停止和阈值 |
 | 需要单题的目标顺序与重放 | [two_interval](zh-CN/user-guide.md#生成并重放两时段计划) | 多题调度、恒定刺激法、试次有效性、会话恢复和导出 | [示例](../examples/two_interval/main.mbt)从显式种子生成恰一目标，并重用中断的原计划 |
 
 ## Tumbling E 的采样边界
@@ -22,4 +22,4 @@ E 视标是 5×5 的方形掩码。朝右时，左侧一列和第 1、3、5 行�
 
 ## 自适应方法的复用边界
 
-有效回答驱动方向规则，方向和步长共同决定下一次强度。反转只统计实际移动的方向改变。停止策略和阈值估计单列。理想等步长 n-down/1-up 的名义点为 `2^(-1/n)`，不适用于任意加权步长。1-down/1-up 的 50% 在两选一检测中等于猜测下限，实验配置应检查目标是否可达。恒定刺激法以预设水平和随机次序采集反应，不随单次回答调整水平。QUEST、Psi 和曲线拟合后续独立评估。
+有效回答驱动方向规则，方向和步长共同决定下一次强度。反转只统计实际移动的方向改变，命中边界而未移动不构成反转。`staircase` 的 `Session` 实现可配置几何步长、边界、反转、显式停止原因和阈值估计；`Streak::respond` 仍保留为只返回方向计数的底层规则。阈值使用所使用反转水平的 log10 几何均值，离散度为 log10 样本标准差，缺失用 `None`。理想等步长 n-down/1-up 的名义点为 `2^(-1/n)`，不适用于任意加权步长。1-down/1-up 的 50% 在两选一检测中等于猜测下限，实验配置应检查目标是否可达。恒定刺激法以预设水平和随机次序采集反应，不随单次回答调整水平。QUEST、Psi 和曲线拟合后续独立评估。
