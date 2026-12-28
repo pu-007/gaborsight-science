@@ -46,6 +46,7 @@
 - `pub fn Srgb::new(Double) -> Self raise PhotometryError`
 - `pub fn Srgb::decode(Self) -> LinearLight raise PhotometryError`
 - `pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError`
+- `pub fn ContrastPair::new(reference~ : Double, relative_increment~ : Double) -> Self raise ContrastPairError` 生成以参考值为几何中心的名义对比度对，返回只读的 `low`、`high`，均为 `Double`。[取值域、失败与可运行示例](contrast-pair.md)
 
 构造值须有限且在 `[0, 1]`。在相对线性光域以 `contrast ∈ [0, 1]`、`sample ∈ [-1, 1]` 调制，越界报 `OutOfRange`，正值下溢报 `Underflow`。`encode` 与 `decode` 在该域与 sRGB 之间转换。Michelson 对比度为 `(maximum − minimum) / (maximum + minimum)`，反序报 `ReversedExtrema`，全黑报 `ZeroDenominator`。
 

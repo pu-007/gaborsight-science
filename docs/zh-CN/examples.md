@@ -8,6 +8,7 @@
 
 | 示例 | 唯一源码 | 运行与验证命令 | 关键预期输出 |
 |---|---|---|---|
+| **两时段对比度辨别** | [可运行示例](../../examples/contrast_pair/main.mbt) | `moon run examples/contrast_pair \| python3 -B validation/contrast_pair.py` | 109,324 个灰度字节精确匹配，中心码为 200 和 177。[方法与帧](contrast-pair.md) |
 | **两档校准、面积与 Bayer 对照** | [帧测试](../../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd 时两档均得到 218。达到 Nyquist 界点即拒绝。离轴 Bayer 相位与合法整帧一致。 |
 | **三图检测** | [可运行示例](../../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 个灰度字节精确匹配，两幅宽间距帧随时段交换对调。[方法与帧](triplet.md) |
 | **4K 上的 2×2 局部输出** | [可执行帧说明](../../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | 四个样本和四个字节，每字节均为 218 |

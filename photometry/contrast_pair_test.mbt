@@ -5,6 +5,7 @@ test "geometrically centred nominal contrast pairs" {
   for
     (reference, increment, lo, hi) in [
       (0.4, 0.6, 0.25, 0.64),
+      (0.4, 0.25, 0.32, 0.5),
       (0.5, 1.0, 0.25, 1.0),
       (0.25, 3.0, 0.0625, 1.0),
     ] {
@@ -26,8 +27,13 @@ test "geometrically centred nominal contrast pairs" {
 
 ///|
 test "reject excessive high contrast without clipping either member" {
-  for reference in [0.75, 0.5000000000000001, 1.0] {
-    let increment = if reference == 0.75 { 0.6 } else { 1.0 }
+  for
+    (reference, increment) in [
+      (0.75, 0.6),
+      (0.95, 0.25),
+      (0.5000000000000001, 1.0),
+      (1.0, 1.0),
+    ] {
     try
       @photometry.ContrastPair::new(reference~, relative_increment=increment)
     catch {

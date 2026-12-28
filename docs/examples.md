@@ -8,6 +8,7 @@ Each example links to its source, either a runnable package or an executable tes
 
 | Example | Source | Run & Verify Command | Key Expected Output |
 |---|---|---|---|
+| **Two-interval contrast discrimination** | [Contrast pair example](../examples/contrast_pair/main.mbt) | `moon run examples/contrast_pair \| python3 -B validation/contrast_pair.py` | 109,324 exact gray bytes. The center codes are 200 and 177. [Methods and frames](contrast-pair.md) |
 | **Three-Gabor detection** | [Triplet example](../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 exact gray8 matches. The two wide frames exchange places exactly. [Methods and frames](triplet.md) |
 | **Two calibrations, area and Bayer checks** | [Frame tests](../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd gives 218 in both calibrations. The Nyquist boundary is rejected. The off-axis Bayer phase matches a legal full frame. |
 | **2×2 local output on 4K** | [Executable frame guide](../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | Four samples and four bytes, each byte 218 |
