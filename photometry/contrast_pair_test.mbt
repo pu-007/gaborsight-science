@@ -1,7 +1,8 @@
 ///|
 test "geometrically centred nominal contrast pairs" {
   // Decimal rational oracles: (2/5) × (8/5) and (2/5) ÷ (8/5),
-  // followed by exact binary endpoints and a case above the Lab step cap.
+  // followed by exact binary endpoints and a pair with Δ above the archived
+  // clear protocol's upper bound of 1.
   for
     (reference, increment, lo, hi) in [
       (0.4, 0.6, 0.25, 0.64),
