@@ -3,6 +3,8 @@ priv struct PreparedPlacement {
   window : Window
   prepared : PreparedWindow
   contrast : Double
+  x_angles : ReadOnlyArray[Double]?
+  y_angles : ReadOnlyArray[Double]?
 }
 
 ///|
@@ -43,7 +45,25 @@ fn prepare_placements(
     } catch {
       cause => raise Placement(index~, cause~)
     }
-    { window, prepared, contrast: placement.target.contrast, }
+    let axes = precompute_axes(
+      display,
+      prepared,
+      window.left_px,
+      window.top_px,
+      window.width_px,
+      window.height_px,
+    )
+    let (x_angles, y_angles) = match axes {
+      Some((xs, ys)) => (Some(xs), Some(ys))
+      None => (None, None)
+    }
+    {
+      window,
+      prepared,
+      contrast: placement.target.contrast,
+      x_angles,
+      y_angles,
+    }
   })
 }
 
@@ -70,8 +90,15 @@ fn carrier_at(
   index : Int32,
 ) -> Double raise LayoutError {
   let prepared = placement.prepared
-  let (x_deg, y_deg) = angular_offsets(display, prepared, row, column) catch {
-    cause => raise Placement(index~, cause~)
+  let (x_deg, y_deg) = match (placement.x_angles, placement.y_angles) {
+    (Some(xs), Some(ys)) => {
+      let window = placement.window
+      (xs[column - window.left_px], ys[row - window.top_px])
+    }
+    _ =>
+      angular_offsets(display, prepared, row, column) catch {
+        cause => raise Placement(index~, cause~)
+      }
   }
   prepared.carrier.carrier_sample(x_deg~, y_deg~) catch {
     err => raise Placement(index~, cause=Carrier(err))
@@ -145,6 +172,13 @@ fn render_layout_pixels(
 ) -> Frame raise LayoutError {
   let width_px = output.width_px
   let height_px = output.height_px
+  let background_srgb = background.encode() catch {
+    err => raise Output(Render(Encoding(err)))
+  }
+  let background_sample : Sample = {
+    linear: background,
+    srgb: background_srgb,
+  }
   let samples : ReadOnlyArray[Sample] = ReadOnlyArray::makei(count, index => {
     let (row, column) = pixel_at(index, width_px)
     let light = composite_at(
@@ -154,8 +188,12 @@ fn render_layout_pixels(
       output.top_px + row,
       output.left_px + column,
     )
-    encode_sample(light) catch {
-      cause => raise Output(Render(cause))
+    if light.value == background.value {
+      background_sample
+    } else {
+      encode_sample(light) catch {
+        cause => raise Output(Render(cause))
+      }
     }
   })
   let gray8 = Bytes::makei(count, index => {
