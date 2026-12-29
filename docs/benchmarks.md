@@ -60,30 +60,34 @@ All four targets produced the same probe byte: `217` for the single-target
 scenarios and `203` for the multi-target composite. Probe equality checks the
 sampled byte only, not the full output buffer.
 
-### Windows native
+### Windows
 
-Recorded 2026-12-29 on the same machine under Windows, `--target native` only,
-with MSVC `14.52.37025` (Visual Studio Build Tools 2026 `18.13.2`) and Windows
-SDK `10.0.26100.0`, the same MoonBit toolchain and the same development build.
-Run from a Developer Command Prompt (`vcvars64.bat` loaded):
+Recorded 2026-12-29 on the same machine under Windows, with MSVC `14.52.37025`
+(Visual Studio Build Tools 2026 `18.13.2`) and Windows SDK `10.0.26100.0` for
+`native`, Node.js `v26.15.1` for `js`, and the same MoonBit toolchain and
+development build for all four targets. Run from a Developer Command Prompt
+(`vcvars64.bat` loaded):
 
 ```bat
-moon run examples/benchmark --target native | python validation/benchmark.py
+for %t in (native js wasm wasm-gc) do @moon run examples/benchmark --target %t | python validation/benchmark.py
 ```
 
-| Scenario | native (Windows) |
-|---|---:|
-| `full_1080p` | 686,800 µs (1.2%) |
-| `full_1440p` | 1,150,816 µs (0.6%) |
-| `local_512_1080p` | 163,790 µs (1.9%) |
-| `local_512_1440p` | 163,389 µs (1.5%) |
-| `local_512_4k` | 162,251 µs (1.8%) |
-| `multi_target_local_4k` | 396,476 µs (0.6%) |
+| Scenario | native (Windows) | js (Windows) | wasm (Windows) | wasm-gc (Windows) |
+|---|---:|---:|---:|---:|
+| `full_1080p` | 686,800 µs (1.2%) | 247,721 µs (8.4%) | 361,318 µs (1.8%) | 319,037 µs (7.0%) |
+| `full_1440p` | 1,150,816 µs (0.6%) | 388,188 µs (7.6%) | 602,301 µs (0.7%) | 544,944 µs (12.4%) |
+| `local_512_1080p` | 163,790 µs (1.9%) | 65,486 µs (7.1%) | 111,233 µs (1.7%) | 76,434 µs (5.5%) |
+| `local_512_1440p` | 163,389 µs (1.5%) | 64,034 µs (6.0%) | 111,556 µs (3.9%) | 99,795 µs (20.3%) |
+| `local_512_4k` | 162,251 µs (1.8%) | 63,765 µs (8.9%) | 104,257 µs (2.8%) | 93,432 µs (4.9%) |
+| `multi_target_local_4k` | 396,476 µs (0.6%) | 170,854 µs (5.7%) | 275,445 µs (2.7%) | 227,894 µs (2.6%) |
 
-Probes matched the Linux run (`217` single-target, `203` multi-target). These
-Windows native means are about 1.4–1.8× the WSL2 Linux native means above; the
-OS and runtime differ, so this is an observation rather than a controlled
-comparison. Windows JS, Wasm and Wasm GC timings were not re-measured.
+All four targets produced the same probe bytes as the Linux run (`217`
+single-target, `203` multi-target). Windows native means are about 1.4–1.8× the
+WSL2 Linux native means above; Windows `js` means are lower than the WSL2 Linux
+`js` means (for example 247,721 µs vs 278,071 µs on `full_1080p`); `wasm` is
+within about 10% of the Linux values and `wasm-gc` varies from -5% to +22%.
+The OS, runtime and host load differ, so these are observations rather than a
+controlled comparison.
 
 ## Limits and unmeasured items
 
@@ -94,9 +98,8 @@ comparison. Windows JS, Wasm and Wasm GC timings were not re-measured.
   underflow checks far from the patch center; that is expected rejection, not
   a benchmark case.
 - Peak/average memory or allocation counts were not measured.
-- Windows native is recorded above for `--target native` only; the other three
-  targets on Windows were not re-measured, and `moon prove` cannot run on
-  Windows with this toolchain (see
+- Windows is recorded above for all four targets on 2026-12-29; `moon prove`
+  cannot run on Windows with this toolchain (see
   [Windows native builds](quickstart.md#windows-native-builds)).
 - No comparison with PsychoPy, Psychtoolbox or other implementations has been
   run. Results must not be used to claim superiority over them.
