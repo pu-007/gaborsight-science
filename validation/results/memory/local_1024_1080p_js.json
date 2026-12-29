@@ -5,7 +5,7 @@
   "scenario": "local_1024_1080p",
   "command": [
     "node",
-    "C:\\Users\\zion\\gabor-sight-workspace\\.worktrees\\wt-14\\gaborsight-science\\_build\\js\\debug\\build\\examples\\memory_probe\\memory_probe.js",
+    "<repo>/_build/js/debug/build/examples/memory_probe/memory_probe.js",
     "--scenario",
     "local_1024_1080p",
     "--backend",

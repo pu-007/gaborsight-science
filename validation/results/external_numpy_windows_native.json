@@ -10,7 +10,7 @@
     "python": "3.14.5",
     "numpy": "2.5.5"
   },
-  "moon_version": "moon 0.1.20261218 (6ec65ea 2026-12-18) ~\\.moon\\bin\\moon.exe\nmoonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~\\.moon\\bin\\moonc.exe\nmoonrun 0.1.20261218 (6ec65ea 2026-12-18) ~\\.moon\\bin\\moonrun.exe",
+  "moon_version": "moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon.exe\nmoonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc.exe\nmoonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun.exe",
   "tool_availability": {
     "numpy": {
       "installed": true,

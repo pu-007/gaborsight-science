@@ -68,6 +68,10 @@ def sample_process(process, pid: int) -> dict:
                 sample['rss'] = sample['wset']
         except Exception:
             pass
+        if sys.platform.startswith('linux'):
+            status = linux_status(pid)
+            if 'VmHWM' in status:
+                sample['hwm'] = status['VmHWM']
     elif sys.platform.startswith('linux'):
         status = linux_status(pid)
         if 'VmRSS' in status:

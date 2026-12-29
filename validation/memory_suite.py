@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -58,23 +59,20 @@ SCENARIOS = (
 
 
 def artifact_command(target: str) -> list[str]:
+    native_name = 'memory_probe.exe' if os.name == 'nt' else 'memory_probe'
     if target == 'native':
-        exe = (
-            REPO_ROOT / '_build/native/debug/build/examples/memory_probe/'
-            'memory_probe.exe'
-        )
-        return [str(exe)]
+        return [
+            '_build/native/debug/build/examples/memory_probe/' + native_name
+        ]
     if target == 'js':
-        js = (
-            REPO_ROOT / '_build/js/debug/build/examples/memory_probe/'
-            'memory_probe.js'
-        )
-        return ['node', str(js)]
-    wasm = (
-        REPO_ROOT / f'_build/{target}/debug/build/examples/memory_probe/'
-        'memory_probe.wasm'
-    )
-    return ['moonrun', str(wasm)]
+        return [
+            'node',
+            '_build/js/debug/build/examples/memory_probe/memory_probe.js',
+        ]
+    return [
+        'moonrun',
+        f'_build/{target}/debug/build/examples/memory_probe/memory_probe.wasm',
+    ]
 
 
 def main():
@@ -172,8 +170,10 @@ def main():
                 'node_total_allocated_bytes': heap.get('total_allocated_bytes'),
                 'node_peak_malloced_memory_bytes': heap.get('peak_malloced_memory'),
                 'probe': child,
-                'raw_file': str(
-                    raw_path.resolve().relative_to(REPO_ROOT)
+                'raw_file': (
+                    str(raw_path.resolve().relative_to(REPO_ROOT))
+                    if raw_path.resolve().is_relative_to(REPO_ROOT)
+                    else str(raw_path)
                 ).replace('\\', '/'),
             })
             print(

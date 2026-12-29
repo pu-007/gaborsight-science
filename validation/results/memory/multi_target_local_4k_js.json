@@ -5,7 +5,7 @@
   "scenario": "multi_target_local_4k",
   "command": [
     "node",
-    "C:\\Users\\zion\\gabor-sight-workspace\\.worktrees\\wt-14\\gaborsight-science\\_build\\js\\debug\\build\\examples\\memory_probe\\memory_probe.js",
+    "<repo>/_build/js/debug/build/examples/memory_probe/memory_probe.js",
     "--scenario",
     "multi_target_local_4k",
     "--backend",

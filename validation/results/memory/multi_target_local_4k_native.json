@@ -4,7 +4,7 @@
   "backend": "native",
   "scenario": "multi_target_local_4k",
   "command": [
-    "C:\\Users\\zion\\gabor-sight-workspace\\.worktrees\\wt-14\\gaborsight-science\\_build\\native\\debug\\build\\examples\\memory_probe\\memory_probe.exe",
+    "<repo>/_build/native/debug/build/examples/memory_probe/memory_probe.exe",
     "--scenario",
     "multi_target_local_4k",
     "--backend",

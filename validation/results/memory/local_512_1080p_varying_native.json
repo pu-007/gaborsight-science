@@ -4,7 +4,7 @@
   "backend": "native",
   "scenario": "local_512_1080p_varying",
   "command": [
-    "C:\\Users\\zion\\gabor-sight-workspace\\.worktrees\\wt-14\\gaborsight-science\\_build\\native\\debug\\build\\examples\\memory_probe\\memory_probe.exe",
+    "<repo>/_build/native/debug/build/examples/memory_probe/memory_probe.exe",
     "--scenario",
     "local_512_1080p_varying",
     "--backend",

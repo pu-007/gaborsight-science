@@ -4,7 +4,7 @@
   "backend": "native",
   "scenario": "full_1080p",
   "command": [
-    "C:\\Users\\zion\\gabor-sight-workspace\\.worktrees\\wt-14\\gaborsight-science\\_build\\native\\debug\\build\\examples\\memory_probe\\memory_probe.exe",
+    "<repo>/_build/native/debug/build/examples/memory_probe/memory_probe.exe",
     "--scenario",
     "full_1080p",
     "--backend",

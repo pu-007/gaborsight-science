@@ -5,7 +5,7 @@
   "scenario": "local_512_1080p_varying",
   "command": [
     "moonrun",
-    "C:\\Users\\zion\\gabor-sight-workspace\\.worktrees\\wt-14\\gaborsight-science\\_build\\wasm-gc\\debug\\build\\examples\\memory_probe\\memory_probe.wasm",
+    "<repo>/_build/wasm-gc/debug/build/examples/memory_probe/memory_probe.wasm",
     "--scenario",
     "local_512_1080p_varying",
     "--backend",
