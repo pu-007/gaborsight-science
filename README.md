@@ -99,7 +99,8 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 ## Validation and Limits
 
 - **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
-- **Behavior:** The recorded suite passed 134 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Behavior:** The recorded suite passed 137 tests on each of native, JavaScript, Wasm, and Wasm GC (local 2026-12-29 JS/Wasm/Wasm GC runs and Linux CI). [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Performance:** A repeatable frame-generation benchmark covers 1080p/1440p full frames, 512×512 local windows on 1080p/1440p/4K canvases and a 3-target local 4K layout across all four backends with deterministic probe bytes. [Method, platform and limits](docs/benchmarks.md); no external implementation comparison or memory measurement is claimed.
 - **Contracts:** With the default model, `moon prove` and Z3 discharged 18 goals for frame indexing, two for the staircase, and two for interval planning. These cover the stated preconditions and transitions, not floating-point accuracy or the scientific validity of a protocol.
 - **Review:** [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks, and visual inspection. MoonBit Skills, generated `.mbti` interfaces, and executable counterexamples let lower-cost agents repeat focused checks without reconstructing the whole application.
 
@@ -112,6 +113,7 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 | **API Reference** | Look up independent packages, signatures, domains, units, errors, and runnable tests | [API Reference](docs/api-reference.md) · [简体中文](docs/zh-CN/api-reference.md) |
 | **Examples Gallery** | Inspect runnable examples, parameters, scientific plates, and rebuild commands | [Examples Gallery](docs/examples.md) · [简体中文](docs/zh-CN/examples.md) |
 | **Methods & Validation** | Check formulas, references, tolerances, counterexamples, and formal proof bounds | [Methods & Validation](docs/methods-and-validation.md) · [简体中文](docs/zh-CN/methods-and-validation.md) |
+| **Performance** | Reproduce frame-generation timings and limits across backends | [Benchmarks](docs/benchmarks.md) · [Benchmark example](examples/benchmark/main.mbt) |
 
 Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials/gabor-orientation.md) · [Reading the Tumbling E Optotype Mask](docs/tutorials/tumbling-e-mask.md) · [Full Docs Index](docs/README.md)
 
