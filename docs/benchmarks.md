@@ -102,8 +102,8 @@ Timing conditions recorded for the run below:
 Recorded 2026-12-29 on the host above. Values are median microseconds per
 render with recorded min–max range in parentheses; five runs per scenario.
 The full summaries (including quartiles, IQR, MAD, sample variance and
-standard deviation, batch size and run count) are in
-`validation/results/benchmark_p2_windows_{native,js,wasm,wasm-gc}_after.jsonl`.
+standard deviation, batch size and run count) are in `validation/results/`
+(`benchmark_p2_windows_{native,js,wasm,wasm-gc}_after.jsonl`).
 Before values from the same host/session are in the matching `_before.jsonl`
 files. All four targets passed the extended validator (17 scenarios, 5 runs,
 probe bytes and statistics checked) and the core validator.
@@ -276,7 +276,8 @@ full-frame audit package is restricted to those targets. `js` and `wasm-gc`
 remain covered by the 139 cross-target tests and by the existing independent
 Python pixel pipeline: `moon run examples/generate_stimulus --target T |
 python validation/frame.py` reports `Exact gray8 matches: 42461` on all four
-targets (recorded in `validation/results/frame_reference_windows_*.txt`);
+targets (recorded under `validation/results/` as
+`frame_reference_windows_*.txt`);
 `examples/triplet`, `examples/moving` and `examples/crowding_array` also run on
 all four targets in CI. The 1080p full-frame file-based audit was not run on
 `js`/`wasm-gc`; this is a documented coverage limitation.
@@ -349,9 +350,10 @@ python3 validation/memory_suite.py --build \
   --summary validation/results/memory_p2_windows.json
 
 # Whole-frame independent audit (native and wasm)
+results_dir=validation/results
 for target in native wasm; do
   python3 validation/frame_audit.py --target "$target" --negative-controls \
-    --output "validation/results/frame_audit_windows_${target}.json"
+    --output "$results_dir/frame_audit_windows_${target}.json"
 done
 
 # External NumPy reference baseline

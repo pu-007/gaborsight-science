@@ -32,6 +32,7 @@ Documentation is organized by reader task. Code, public `.mbti` interfaces, and 
 - **Multi-target, lateral masking & crowding**: [Layouts, overlap, phase and letters](tutorials/crowding-and-multitarget.md) ([简体中文](zh-CN/tutorials/crowding-and-multitarget.md))
 - **Replay & numerical consistency**: [State chains, tolerances and backends](tutorials/replay-and-consistency.md) ([简体中文](zh-CN/tutorials/replay-and-consistency.md))
 - **Formal proof scope**: [What proofs do and do not establish](tutorials/proof-scope.md) ([简体中文](zh-CN/tutorials/proof-scope.md))
+
 The following technical notes are in Chinese. The [figure guide](gallery.md) includes both languages.
 
 - **Composable package boundaries**: [docs/composition.md](composition.md)

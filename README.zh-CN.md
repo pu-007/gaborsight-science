@@ -99,7 +99,10 @@ moon test staircase --deny-warn
 ## 验证结果与适用范围
 
 - **数值。** 独立参考程序按约定容差比较线性光样本。七组合成场景在每个后端都有 42,461 个灰度字节精确匹配。比较对象是原始缓冲，不是截图。
-- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 134 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 139 项测试；benchmark 校验器 23 项正负例通过。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+- **性能与内存。** 可重复帧生成基准覆盖 17 个场景（核心 6 个，另有窗口尺寸、Bayer、参数变化、批量、裁剪和多目标），四端各运行 5 次。进程工作集、JS 堆/分配和理论字节点载荷分开记录，不能互换。[方法、平台与限制](docs/benchmarks.md)。
+- **独立参考。** NumPy 文件级审计在 native/wasm 逐像素核对 11 个场景并含负例；另有 NumPy 公式/数组参考覆盖 3 个代表场景。这些是公式级对照，不等同于 PsychoPy/Psychtoolbox 或显示时序对照。JS/Wasm GC 受 `async/fs` 限制未跑文件级审计，由四端 139 项测试和四端 42,461 字节生成器复算覆盖。[性能专题](docs/benchmarks.md)。
+- **独立消费者。** `consumers/` 下两个独立 MoonBit 模块（`gabor-stimulus-cli`、`psychophysics-sim`）使用已发布 0.5.0 包，并从库发布包中排除；它们是项目提供的示例，不是第三方采用。[独立消费者](docs/zh-CN/independent-consumers.md)。
 - **契约。** 默认模型下，`moon prove` 和 Z3 验证了帧索引 18 个、阶梯 2 个、两时段计划 2 个证明目标。结论只覆盖指定前提和程序行为，不证明浮点精度或实验假设。
 - **复核。** [Workspace 的分工](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开。MoonBit 官方 Skills、自动生成的 `.mbti` 接口和可执行反例，让低成本模型也能重复核对一条规则，无须重新理解整个应用。
 
@@ -112,8 +115,11 @@ moon test staircase --deny-warn
 | **API Reference / API 参考** | 按独立包查阅公开签名、输入域、默认值、单位、错误与可执行示例 | [API 参考](docs/zh-CN/api-reference.md) · [English](docs/api-reference.md) |
 | **Examples Gallery / 示例与图版** | 查看唯一可运行示例源、参数、科学图版与重建命令 | [示例与图版](docs/zh-CN/examples.md) · [English](docs/examples.md) |
 | **Methods & Validation / 方法与验证** | 核对公式、文献、采样极限、误差容差、反例与形式化证明边界 | [方法与验证](docs/zh-CN/methods-and-validation.md) · [English](docs/methods-and-validation.md) |
+| **Performance / 性能与内存** | 复现四端帧生成耗时、内存测量及限制 | [性能与内存](docs/benchmarks.md) · [基准示例](examples/benchmark/main.mbt) · [内存探针](examples/memory_probe/main.mbt) |
+| **Independent Consumers / 独立消费者** | 构建并测试使用已发布包的独立 MoonBit 工具 | [独立消费者](docs/zh-CN/independent-consumers.md) · [English](docs/independent-consumers.md) · [CLI 消费者](consumers/gabor-stimulus-cli/README.md) · [模拟消费者](consumers/psychophysics-sim/README.md) |
+| **Topics & Plates / 专题与图版** | 查阅 20 主题覆盖矩阵与科学图版重建命令 | [主题覆盖](docs/zh-CN/topics.md) · [图版](docs/gallery.md) · [English](docs/topics.md) |
 
-专题教程：[为什么 0° 的 Gabor 是竖纹](docs/zh-CN/tutorials/gabor-orientation.md) · [怎样读 Tumbling E 视标掩码](docs/zh-CN/tutorials/tumbling-e-mask.md) · [完整文档索引](docs/zh-CN/README.md)
+专题教程：[为什么 0° 的 Gabor 是竖纹](docs/zh-CN/tutorials/gabor-orientation.md) · [怎样读 Tumbling E 视标掩码](docs/zh-CN/tutorials/tumbling-e-mask.md) · [独立消费者](docs/zh-CN/independent-consumers.md) · [完整文档索引](docs/zh-CN/README.md)
 
 ## 当前范围与许可
 

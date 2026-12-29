@@ -38,6 +38,7 @@
 - **显示几何与浮点边界**：[docs/geometry.md](../geometry.md)
 - **科学方法与约定**：[docs/methods.md](../methods.md)
 - **验证矩阵与参考文献**：[docs/validation.md](../validation.md)
+- **性能与内存测量**：[docs/benchmarks.md](../benchmarks.md)（[English](../benchmarks.md)）
 - **形式化证明（Z3）**：[docs/proof.md](../proof.md)
 - **实验引擎设计草案（规划）**：[docs/design.md](../design.md)
 - **来源与迁移差异**：[docs/provenance.md](../provenance.md)

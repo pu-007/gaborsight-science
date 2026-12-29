@@ -24,8 +24,20 @@ jobs:
       - name: Check documentation links, anchors, tables and bilingual pairs
         run: moonx scripts/docs.mbtx
       - run: python validation/benchmark_test.py
-      - run: python -m pip install z3-solver==4.15.4.0
+      - run: python -m pip install z3-solver==4.15.4.0 numpy==2.5.5
       - run: moonx validation/prove.mbtx
+      - name: Verify the deterministic first frame on all four targets
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/generate_stimulus --target "$target" | python validation/frame.py
+          done
+        shell: bash
+      - name: Independent NumPy frame audit on native and wasm
+        run: |
+          for target in native wasm; do
+            python validation/frame_audit.py --target "$target" --negative-controls
+          done
+        shell: bash
       - run: moon run examples/spacing | python validation/spacing.py
         shell: bash
       - run: moon run examples/spacing --target js | python validation/spacing.py
@@ -83,6 +95,23 @@ jobs:
         run: |
           for dir in consumers/gabor-stimulus-cli consumers/psychophysics-sim; do
             (cd "$dir" && MOON_WORK=off moon fmt --check && MOON_WORK=off moon check --deny-warn && MOON_WORK=off moon test --deny-warn)
+          done
+        shell: bash
+      - name: Test standalone consumers against the 0.6.0 candidate source
+        run: |
+          tmp=$(mktemp -d)
+          mkdir -p "$tmp/science"
+          git archive HEAD | tar -x -C "$tmp/science"
+          cp -r consumers/gabor-stimulus-cli consumers/psychophysics-sim "$tmp/"
+          cat > "$tmp/moon.work" <<'EOF'
+          members = [
+            "./science",
+            "./gabor-stimulus-cli",
+            "./psychophysics-sim",
+          ]
+          EOF
+          for dir in "$tmp/gabor-stimulus-cli" "$tmp/psychophysics-sim"; do
+            (cd "$dir" && moon tree --json | grep -q 'gaborsight-science' && moon check --deny-warn && moon test --deny-warn)
           done
         shell: bash
       - run: moon package --list
