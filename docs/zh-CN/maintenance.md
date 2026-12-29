@@ -51,4 +51,8 @@ Mooncakes 上的 `pu-007/gaborsight-science@0.1.0` 于 2026-12-23 首发，对�
 
 `pu-007/gaborsight-science@0.3.0` 于 2026-12-29 01:54（北京时间，注册表 `created_at` 为 `2026-12-28T17:54:14Z`）发布，源提交为 [`af3f6548466c13a05e175d522f3a68bdeac87b43`](https://github.com/pu-007/gaborsight-science/commit/af3f6548466c13a05e175d522f3a68bdeac87b43)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/52351510576) 通过。预检返回 HTTP 202，正式上传返回 HTTP 200，`moon view` 核对 SHA-256 `b2720daf8f7039d9089de9b42853895a8cc9546b0e77491ce6d83daa5cf19596`、MIT 与 173 个文件。此版本新增确定性几何阶梯会话、显式停止原因与阈值估计；四端各通过 116 项测试，发布脚本在临时消费者中安装并运行间距示例。，正式上传返回 HTTP 200；`moon view` 报告 SHA-256 `303d302d0f223dbb4fcb281a8a37b4fec3660b8e5371053ef3f9a33703cde689`、MIT 和 166 个文件。本版新增多目标布局与 `ContrastPair`。发布脚本在临时消费者中安装并运行间距示例（四行，最大绝对误差 `7.4e-17` 度）。
 
+### 0.4.0 发布证据
+
+`pu-007/gaborsight-science@0.4.0` 于 2026-12-29 12:19（北京时间，注册表 `created_at` 为 `2026-12-29T04:19:32Z`）发布，源提交为 [`b7f30bc2f9174d14f38c116fab7249360beae834`](https://github.com/pu-007/gaborsight-science/commit/b7f30bc2f9174d14f38c116fab7249360beae834)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/52447443974) 通过。预检返回 HTTP 202，正式上传返回 HTTP 200，`moon view` 核对 SHA-256 `f4b89570c5fea6a2f45fb04edc95724c27c3df6e3f1f67155501f0470b0404f6`、MIT 与 191 个文件。此版本新增 `crowding` 5×5 Tumbling E 阵列包与 `moving_gabor` 三 Gabor 方向包，包含受检布局、渲染器、可运行示例与独立 Python 参考；四端各通过 126 项测试，发布脚本用独立参考核对两个新示例并在临时消费者中安装包。
+
 用 `moon test scripts/release.mbtx --deny-warn` 复现离线回归。样本覆盖错误参数和缺确认、已发或已弃用版本、注册表不可读、预检失败、正式响应 HTTP 202、响应含糊，以及从预检到 HTTP 200 和回查的顺序。测试使用内存响应，不访问端点或凭据。本次脚本验收未调用真实预检或发布。
