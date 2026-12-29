@@ -52,4 +52,10 @@ jobs:
             moon run examples/moving --target "$target" | python validation/moving_gabor.py
           done
         shell: bash
+      - name: Validate benchmark schema and deterministic probes on all targets
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/benchmark --target "$target" | python3 validation/benchmark.py
+          done
+        shell: bash
       - run: moon package --list

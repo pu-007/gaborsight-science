@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/bench",
+  "moonbitlang/core/json",
+  "pu-007/gaborsight-science/frame",
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/photometry",
+}
+
+pkgtype(kind: "executable")

@@ -26,5 +26,6 @@ The following technical notes are in Chinese. The [figure guide](gallery.md) inc
 - **Psychophysical methods & conventions**: [docs/methods.md](methods.md)
 - **Validation matrix & literature**: [docs/validation.md](validation.md)
 - **Formal verification (Z3 proofs)**: [docs/proof.md](proof.md)
+- **Performance and benchmarks**: [docs/benchmarks.md](benchmarks.md)
 - **Experiment engine design (planned)**: [docs/design.md](design.md)
 - **Provenance & migration differences**: [docs/provenance.md](provenance.md)

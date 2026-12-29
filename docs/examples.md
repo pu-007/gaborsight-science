@@ -25,6 +25,7 @@ Each example links to its source, either a runnable package or an executable tes
 | **Tumbling E 4-way masks** | [`examples/tumbling_e/main.mbt`](../examples/tumbling_e/main.mbt) | `moon run examples/tumbling_e \| python3 validation/tumbling_e.py` | 5×5 `Right`, `Down`, `Left`, `Up`, 100/100 cells exact (17 foreground each) |
 | **sRGB & Michelson photometry** | [`examples/photometry/main.mbt`](../examples/photometry/main.mbt) | `moon run examples/photometry \| python3 validation/photometry.py` | `L=0.5 → s≈0.735357`, 786 checks pass (260 decode, 260 encode, 86 modulate, 152 michelson, 28 errors) |
 | **8-bit grayscale quantization** | [`examples/quantization/main.mbt`](../examples/quantization/main.mbt) | `moon run examples/quantization --target native \| python3 validation/quantization.py` | `L=0.5 → nearest=188`, `integer mismatches=0` for both `Nearest` and `Bayer4` |
+| **Frame generation benchmark** | [`examples/benchmark/main.mbt`](../examples/benchmark/main.mbt) | `moon run examples/benchmark --target js \| python3 validation/benchmark.py` | 6 scenarios, deterministic probe bytes 217/203; timings and limits in [Performance and Benchmarks](benchmarks.md) |
 
 Run pipelines in Bash with `set -o pipefail` from the repository root. The table includes values from the source stream and the validator. Remove the pipe and Python command to see the stream. Run `moon test --target all --deny-warn` for the four-backend test suite.
 
