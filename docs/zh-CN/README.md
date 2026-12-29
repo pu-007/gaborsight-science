@@ -19,7 +19,19 @@
 - **Gabor 方向与频谱**：[为什么 0° 的 Gabor 光栅是竖纹](tutorials/gabor-orientation.md)（[English](../tutorials/gabor-orientation.md)）
 - **Tumbling E 视标掩码**：[怎样读 Tumbling E 视标掩码](tutorials/tumbling-e-mask.md)（[English](../tutorials/tumbling-e-mask.md)）
 - **三图侧向掩蔽的界限**：[各协议实际测量什么](lateral-masking.md)（[English](../lateral-masking.md)）
-- **对比敏感度**：[由检测阈值计算](tutorials/contrast-sensitivity.md)（[English](../tutorials/contrast-sensitivity.md)）
+- **对比敏感度与 CSF**：[由检测阈值计算](tutorials/contrast-sensitivity.md)（[English](../tutorials/contrast-sensitivity.md)）
+- **心理测量函数**：[Weibull 模型与参数](tutorials/weibull-psychometric.md)（[English](../tutorials/weibull-psychometric.md)）
+- **似然与拟合不确定度**：[拟合质量、剖面似然与自助法](tutorials/fit-likelihood.md)（[English](../tutorials/fit-likelihood.md)）
+- **模拟观察者与偏差**：[确定性集合与测量偏差](tutorials/simulated-observers.md)（[English](../tutorials/simulated-observers.md)）
+- **反转、停止与可靠性**：[阶梯规则与短会话限制](tutorials/staircase-reliability.md)（[English](../tutorials/staircase-reliability.md)）
+- **多条件交错**：[宿主组合与独立状态](tutorials/interleaved-conditions.md)（[English](../tutorials/interleaved-conditions.md)）
+- **恒定刺激法**：[固定水平、似然拟合与限制](tutorials/constant-stimuli.md)（[English](../tutorials/constant-stimuli.md)）
+- **多空间频率实验**：[逐频率采样与 CSF 表](tutorials/multi-spatial-frequency.md)（[English](../tutorials/multi-spatial-frequency.md)）
+- **采样与混叠**：[局部 Nyquist 极限与显示条件](tutorials/sampling-and-aliasing.md)（[English](../tutorials/sampling-and-aliasing.md)）
+- **多目标、侧向掩蔽与拥挤**：[布局、重叠、相位与字母阵列](tutorials/crowding-and-multitarget.md)（[English](../tutorials/crowding-and-multitarget.md)）
+- **重放与数值一致性**：[状态链、容差与后端](tutorials/replay-and-consistency.md)（[English](../tutorials/replay-and-consistency.md)）
+- **形式化证明范围**：[证明能解决和不能解决什么](tutorials/proof-scope.md)（[English](../tutorials/proof-scope.md)）
+- **主题覆盖矩阵**：[主题覆盖与差距清单](topics.md)（[English](../topics.md)）
 - **组合式边界**：[docs/composition.md](../composition.md)
 - **图版重建步骤**：[docs/gallery.md](../gallery.md)
 - **显示几何与浮点边界**：[docs/geometry.md](../geometry.md)
