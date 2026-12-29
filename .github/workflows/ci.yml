@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check documentation links, anchors, tables and bilingual pairs
+        run: moonx scripts/docs.mbtx
       - run: python validation/benchmark_test.py
       - run: python -m pip install z3-solver==4.15.4.0
       - run: moonx validation/prove.mbtx
@@ -52,6 +54,17 @@ jobs:
             moon run examples/staircase_session --target "$target" | python validation/staircase_session.py
             moon run examples/psychometric --target "$target" | python validation/psychometric.py
             moon run examples/staircase_robustness --target "$target" | python validation/staircase_robustness.py
+          done
+        shell: bash
+      - name: Compare tutorial examples with independent references
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/weibull_curves --target "$target" | python validation/weibull_curves.py
+            moon run examples/constant_stimuli --target "$target" | python validation/constant_stimuli.py
+            moon run examples/likelihood_diagnostics --target "$target" | python validation/likelihood_diagnostics.py
+            moon run examples/interleaved_conditions --target "$target" | python validation/interleaved_conditions.py
+            moon run examples/sampling_limits --target "$target" | python validation/sampling_limits.py
+            moon run examples/multi_frequency --target "$target" | python validation/multi_frequency.py
           done
         shell: bash
       - name: Compare moving-Gabor frames with the independent pixel reference
