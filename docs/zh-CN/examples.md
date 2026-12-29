@@ -11,6 +11,8 @@
 | **两时段对比度辨别** | [可运行示例](../../examples/contrast_pair/main.mbt) | `moon run examples/contrast_pair \| python3 -B validation/contrast_pair.py` | 109,324 个灰度字节精确匹配，中心码为 200 和 177。[方法与帧](contrast-pair.md) |
 | **两档校准、面积与 Bayer 对照** | [帧测试](../../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd 时两档均得到 218。达到 Nyquist 界点即拒绝。离轴 Bayer 相位与合法整帧一致。 |
 | **三图检测** | [可运行示例](../../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 个灰度字节精确匹配，两幅宽间距帧随时段交换对调。[方法与帧](triplet.md) |
+| **拥挤 5×5 字母阵列** | [拥挤示例](../../examples/crowding_array/main.mbt) | `moon run examples/crowding_array \| python3 validation/crowding.py` | 3 组条件各 66,049 个精确灰度字节。背景 188，前景码 113、171 与 45。 |
+| **移图 Gabor 四方向** | [移图示例](../../examples/moving/main.mbt) | `moon run examples/moving \| python3 validation/moving_gabor.py` | 4 组向外取整并集窗口，线性光/sRGB 最大绝对误差 1.78e-15/1.33e-15。 |
 | **4K 上的 2×2 局部输出** | [可执行帧说明](../../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | 四个样本和四个字节，每字节均为 218 |
 | **两时段计划与重试** | [`examples/two_interval/main.mbt`](../../examples/two_interval/main.mbt) | `moon run examples/two_interval` | 第 1 题只抽一次 `1 → 48271`，重试保持原计划，第 2 题推进到 `182605794`。 |
 | **提交一次两时段应答** | [内存示例](../../two_interval/commit.mbt.md) | `moon test two_interval/commit.mbt.md --target all --deny-warn` | 重试保持游标和连对状态，有效应答只提交一次并返回阶梯方向。 |

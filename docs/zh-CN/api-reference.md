@@ -134,3 +134,33 @@
 将 `state_after` 保留在待用计划内，宿主接收有效应答时才将其提交为下一游标。`State::plan` 和 `Streak::respond` 只返回计算值，宿主负责筛选事件、原子提交、持久化与导出。[提交流程](user-guide.md#只提交有效应答) · [可运行的内存示例](../../two_interval/commit.mbt.md)
 
 递推来自 C++ 的非密码伪随机生成器 `std::minstd_rand`。本接口显式拒绝零和越界状态。[算法规范](https://eel.is/c++draft/rand.predef) · [生成接口](../../two_interval/pkg.generated.mbti) · [已知向量测试](../../two_interval/plan_test.mbt) · [重放示例](user-guide.md#生成并重放两时段计划)
+
+## 10. 拥挤字母阵列 — `pu-007/gaborsight-science/crowding`
+
+接口：[`crowding/pkg.generated.mbti`](../../crowding/pkg.generated.mbti) · 包说明：[`crowding/README.md`](../../crowding/README.md) · 示例：[`examples/crowding_array/main.mbt`](../../examples/crowding_array/main.mbt) · 独立核对：[`validation/crowding.py`](../../validation/crowding.py)
+
+- `pub let algorithm_version : String` 为 `crowding-letter-array-v1`；`pub let contrast_definition : String` 记录 `Lmin = L0 * (1 - contrast) / (1 + contrast)`。
+- `pub fn opening_for_trial(trial_id~ : Int32) -> @tumbling_e.Opening` 按题号 `1, 2, 3, 0` 对 4 取模循环 `Right, Down, Left, Up`；负题号按同一周期回绕。
+- `pub(all) suberror CrowdingError { InvalidLetterSize; InvalidGapRatio; InvalidGridSize; InvalidContrast; Clipped; PixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32); Geometry(@geometry.GeometryError); Photometry(@photometry.PhotometryError); Quantization(@quantization.QuantizationError); Mask(@tumbling_e.MaskError) }`。
+- `pub struct Condition { opening; letter_size_deg; gap_ratio; grid_n; contrast }` 由 `Condition::new(opening~, letter_size_deg~, gap_ratio~, grid_n~, contrast~) -> Self raise CrowdingError` 校验构造。
+  - **输入域。** 视标边长须有限且为正，中心距比须有限且 `> 1`，`grid_n` 须为正奇整数，对比度须有限且位于 `[0, 1]`；拒绝时抛出对应构造错误。
+  - `Condition::center_spacing_deg(Self) -> Double` 返回 `letter_size_deg * gap_ratio`；`edge_gap_deg(Self) -> Double` 返回 `letter_size_deg * (gap_ratio - 1)`；`extent_deg(Self) -> Double` 返回方形半边长 `((grid_n - 1) / 2) * center_spacing + letter_size / 2`。
+  - `Condition::foreground_light(Self, background~ : @photometry.LinearLight) -> @photometry.LinearLight raise CrowdingError` 返回压暗后的最小线性光 `L0 * (1 - contrast) / (1 + contrast)`。
+- `window(display~, canvas_width_px~, canvas_height_px~, condition~) -> @frame.Window raise CrowdingError` 把角半宽换算为缓冲像素，相对画布中心向外对称取整；越界报 `Clipped`，几何失败报 `Geometry`。
+- `pub struct ArrayFrames { window : @frame.Window; absent : Bytes; present : Bytes; background_gray8 : Byte; foreground_gray8 : Byte }`。
+- `generate_frames(display~, canvas_width_px~, canvas_height_px~, condition~, background~) -> ArrayFrames raise CrowdingError` 以最近邻量化生成同一窗口的两份 gray8 缓冲：`absent` 只隐藏中心视标并保留外围阵列，`present` 显示全部视标。窗口超过 `frame.pixel_limit()` 报 `PixelLimit`；几何、掩码、光度与量化错误均显式传播，不返回部分帧。
+
+## 11. 移图 Gabor 方向 — `pu-007/gaborsight-science/moving_gabor`
+
+接口：[`moving_gabor/pkg.generated.mbti`](../../moving_gabor/pkg.generated.mbti) · 包说明：[`moving_gabor/README.md`](../../moving_gabor/README.md) · 示例：[`examples/moving/main.mbt`](../../examples/moving/main.mbt) · 独立核对：[`validation/moving_gabor.py`](../../validation/moving_gabor.py)
+
+- `pub let algorithm_version : String` 为 `moving-gabor-direction-v1`。
+- `pub(all) enum Direction { Left; Right; Up; Down }` 与 `pub(all) enum Axis { Horizontal; Vertical }` 派生 `Eq` 和 `Debug`。
+- `pub fn direction_for_trial(trial_id~ : Int32) -> Direction` 按题号 `1, 2, 3, 0` 对 4 取模循环 `Left, Right, Up, Down`；负题号按同一周期回绕。
+- `Direction::axis(Self) -> Axis` 把左右方向映射为 `Horizontal`、上下方向映射为 `Vertical`；`Direction::carrier_direction_deg(Self) -> Double` 在水平轴为 `0.0`、垂直轴为 `90.0`；`Direction::target_interval(Self) -> @two_interval.Interval` 把 `Left`/`Down` 映射为 `First`，`Right`/`Up` 映射为 `Second`。
+- `pub(all) suberror MovingGaborError { InvalidShift; InvalidGap; InvalidSupportRadius; InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidContrast; InvalidPhase; Clipped; Geometry(@geometry.GeometryError); Layout(@frame.LayoutError) }`。
+- `pub struct Condition { direction; shift_deg; gap_deg; support_radius_deg; frequency_cpd; sigma_u_deg; sigma_v_deg; contrast; phase_deg }` 由 `Condition::new(direction~, shift_deg~, gap_deg~, support_radius_deg~, frequency_cpd~, sigma_u_deg~, sigma_v_deg~, contrast~, phase_deg~) -> Self raise MovingGaborError` 校验构造。偏移、间隔与支撑半径须有限且位于 `(0, 90)` 度，频率与两轴 σ 须有限且为正，对比度须有限且位于 `[0, 1]`，相位须有限。
+- `Condition::target(Self) -> @frame.Target` 返回共用载波，其 `direction_deg` 由位移轴推导。
+- `pub struct Layout { reference_a : @frame.PlacedTarget; reference_b : @frame.PlacedTarget; shifted : @frame.PlacedTarget; window : @frame.Window }`。
+- `layout(display~, canvas_width_px~, canvas_height_px~, condition~) -> Layout raise MovingGaborError` 在水平位移时把两参考置于 `(0, ±gap)`、垂直位移时置于 `(∓gap, 0)`，偏移目标置于所选方向 `shift_deg` 处。每个支撑为角中心 ± 支撑半径向外取整的方形窗口，并返回并集窗口；越过画布报 `Clipped`。
+- `generate_local_frame(display~, canvas_width_px~, canvas_height_px~, condition~, background~, mode~ : @frame.Mode) -> @frame.LocalFrame raise MovingGaborError` 通过 `frame.generate_local_layout` 渲染 `[reference_a, reference_b, shifted]`；帧布局、采样与合成错误包在 `Layout` 中。

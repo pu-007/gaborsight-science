@@ -9,7 +9,7 @@ A stripe pattern can have exactly the same pixel values on two screens and still
 **One implementation serves the lab bench and the web.** Run reference checks in a native program, then compile the same MoonBit packages to JavaScript or WebAssembly. The calculations need no display, browser, or database. An existing experiment runner can keep its own timing and input system and import only the geometry, rendering, or trial-planning code it needs.
 
 - **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.3.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
-- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Current Lab builds resolve released Science packages; version 0.2.0 supplies multi-target layout and `ContrastPair`, while the [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) remains a pinned-source record.
+- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Current Lab builds resolve released Science packages; version 0.3.0 supplies multi-target layout, `ContrastPair`, and the staircase session/estimator, while the [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) remains a pinned-source record.
 - **Trace the evidence.** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records failed cases, independent checks, and changes prompted by Lab.
 
 ## First Frame from Source
@@ -46,7 +46,8 @@ MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.proc
 
 - **Contrast detection.** Generate a grating that fades toward its edges. Show it in one interval and a uniform background in the other. Compare the output buffers across spatial frequencies before collecting responses.
 - **Lateral masking.** Convert the spacing in a paper to visual degrees, then to screen coordinates. Check the positions before the host draws the central target and flankers.
-- **Visual crowding.** Inspect masks for four orientations of the letter E. Use them as inputs to an external layout engine. Automatic arrays are still planned; the staircase package provides a deterministic session and threshold estimate for recorded valid responses.
+- **Visual crowding.** Lay out a centered 5×5 array of Tumbling E letters with one shared opening and nominal Michelson contrast. Compare the two buffers with and without the central letter.
+- **Moving Gabor direction.** Place two fixed reference Gabors and one displaced Gabor along one of four directions, then map the direction to a two-interval target and a shared carrier axis.
 
 | Task | Package | Result you can inspect |
 |---|---|---|
@@ -55,6 +56,8 @@ MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.proc
 | Contrast and encoding | [Photometry](photometry/) · [Quantization](quantization/) | Compute Michelson contrast, convert between linear light and sRGB, and compare nearest rounding with ordered dithering. |
 | Stimulus generation | [Gabor](gabor/) · [Frame](frame/) | Set frequency, orientation, phase, envelope widths, background, and contrast. Inspect one sample, a full frame, or a window. |
 | Optotypes | [Tumbling E](tumbling_e/) | Generate a mask with the opening facing up, down, left, or right. |
+| Crowding arrays | [Crowding](crowding/) | Validate letter size, spacing and gap ratio; render absent/present nearest-quantized arrays for a centered window. |
+| Moving-Gabor directions | [Moving Gabor](moving_gabor/) | Derive direction schedules, target intervals, carrier axis, outward-rounded support layout and one composite local frame. |
 | Reproducible trials | [Two-interval plan](two_interval/) | Record the target interval and generator states before and after a draw. |
 | Adaptive contrast | [Staircase](staircase/) | The three-down, one-up rule returns a streak and direction; a checked geometric session adds bounds, reversal counting, stop reasons and a geometric-mean threshold estimate. [Rule test](staircase/rule_test.mbt) · [Session test](staircase/session_test.mbt) · [Example](examples/staircase_session/main.mbt) · [Original case](docs/provenance.md) |
 

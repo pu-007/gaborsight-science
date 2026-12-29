@@ -1,0 +1,7 @@
+import {
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/moving_gabor",
+  "pu-007/gaborsight-science/photometry",
+}
+
+pkgtype(kind: "executable")

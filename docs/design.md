@@ -1,8 +1,8 @@
 # 实验引擎设计草案
 
-当前实现见[组合式设计](composition.md)。根包换算间距，`geometry` 处理显示几何，`gabor` 通过 `photometry` 计算单点线性光，`tumbling_e` 查询二值笔画，`staircase` 独立处理应答规则、确定性会话与阈值估计。
+当前实现见[组合式设计](composition.md)。根包换算间距，`geometry` 处理显示几何，`gabor` 通过 `photometry` 计算单点线性光，`tumbling_e` 查询二值笔画，`crowding` 生成居中 Tumbling E 阵列的成对缓冲，`moving_gabor` 布置三块 Gabor 与四向映射，`staircase` 独立处理应答规则、确定性会话与阈值估计。
 
-`quantization` 将已编码的单通道 sRGB 值量化为一个字节。`frame` 能生成[单个 Gabor](../frame/README.mbt.md)与[多刺激布局](triplet.md)的灰度帧。[两时段计划](zh-CN/user-guide.md#生成并重放两时段计划)用版本化随机状态生成和重放目标顺序。试次调度和会话管理仍在规划中。
+`quantization` 将已编码的单通道 sRGB 值量化为一个字节。`frame` 能生成[单个 Gabor](../frame/README.mbt.md)与[多刺激布局](triplet.md)的灰度帧。[两时段计划](zh-CN/user-guide.md#生成并重放两时段计划)用版本化随机状态生成和重放目标顺序。移图与拥挤已提供可独立调用的协议条件、布局和渲染入口；试次调度、阈值拟合与会话管理仍在规划中。
 
 | 方向 | 职责 | 边界 |
 |---|---|---|

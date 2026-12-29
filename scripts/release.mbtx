@@ -276,6 +276,25 @@ async fn registry_has(version : String) -> Bool {
 }
 
 ///|
+async fn check_reference_example(
+  example : String,
+  validator : String,
+  name : String,
+  scratch : String,
+) -> Unit {
+  let rendered = moon("Render \{name}", ["run", "--frozen", example])
+  let capture = "\{scratch}/\{name}.txt"
+  @fs.write_binary(capture, rendered.stdout_binary())
+  let reference = command(
+    "Compare \{name} with the independent reference",
+    "python3",
+    [validator],
+    stdin=FromFile(capture),
+  )
+  println(reference.stdout_text().trim().to_owned())
+}
+
+///|
 async fn check_spacing(
   dir : String,
   example : String,
@@ -469,6 +488,12 @@ async fn check_package(version : String, scratch : String) -> String {
       stdin=FromFile(capture),
     ),
   )
+  check_reference_example(
+    "examples/crowding_array", "validation/crowding.py", "crowding", scratch,
+  )
+  check_reference_example(
+    "examples/moving", "validation/moving_gabor.py", "moving", scratch,
+  )
 
   ignore(
     moon("Build candidate archive", [
@@ -485,6 +510,7 @@ async fn check_package(version : String, scratch : String) -> String {
       "README.md", "README.zh-CN.md", "README.en.md", "LICENSE", "moon.mod", "moon.pkg",
       "pkg.generated.mbti", "spacing.mbt", "examples/spacing/main.mbt", "examples/spacing/moon.pkg",
       "docs/quickstart.md", "frame/index.mbtp", "staircase/model.mbtp", "validation/spacing.py",
+      "crowding/README.md", "moving_gabor/README.md", "validation/crowding.py", "validation/moving_gabor.py",
     ] {
     guard entries.contains(file) else {
       raise ReleaseError("Candidate ZIP is missing \{file}.")

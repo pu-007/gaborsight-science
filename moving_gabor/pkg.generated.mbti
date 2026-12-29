@@ -1,0 +1,77 @@
+// Generated file, DON'T EDIT IT
+package "pu-007/gaborsight-science/moving_gabor"
+
+import {
+  "moonbitlang/core/debug",
+  "pu-007/gaborsight-science/frame",
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/photometry",
+  "pu-007/gaborsight-science/two_interval",
+}
+
+// Values
+pub let algorithm_version : String
+
+pub fn direction_for_trial(trial_id~ : Int32) -> Direction
+
+pub fn generate_local_frame(display~ : @geometry.Display, canvas_width_px~ : Int32, canvas_height_px~ : Int32, condition~ : Condition, background~ : @photometry.LinearLight, mode~ : @frame.Mode) -> @frame.LocalFrame raise MovingGaborError
+
+pub fn layout(display~ : @geometry.Display, canvas_width_px~ : Int32, canvas_height_px~ : Int32, condition~ : Condition) -> Layout raise MovingGaborError
+
+// Errors
+pub(all) suberror MovingGaborError {
+  InvalidShift
+  InvalidGap
+  InvalidSupportRadius
+  InvalidFrequency
+  InvalidSigmaU
+  InvalidSigmaV
+  InvalidContrast
+  InvalidPhase
+  Clipped
+  Geometry(@geometry.GeometryError)
+  Layout(@frame.LayoutError)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Axis {
+  Horizontal
+  Vertical
+}
+
+pub struct Condition {
+  direction : Direction
+  shift_deg : Double
+  gap_deg : Double
+  support_radius_deg : Double
+  frequency_cpd : Double
+  sigma_u_deg : Double
+  sigma_v_deg : Double
+  contrast : Double
+  phase_deg : Double
+}
+pub fn Condition::new(direction~ : Direction, shift_deg~ : Double, gap_deg~ : Double, support_radius_deg~ : Double, frequency_cpd~ : Double, sigma_u_deg~ : Double, sigma_v_deg~ : Double, contrast~ : Double, phase_deg~ : Double) -> Self raise MovingGaborError
+pub fn Condition::target(Self) -> @frame.Target
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Direction {
+  Left
+  Right
+  Up
+  Down
+}
+pub fn Direction::axis(Self) -> Axis
+pub fn Direction::carrier_direction_deg(Self) -> Double
+pub fn Direction::target_interval(Self) -> @two_interval.Interval
+
+pub struct Layout {
+  reference_a : @frame.PlacedTarget
+  reference_b : @frame.PlacedTarget
+  shifted : @frame.PlacedTarget
+  window : @frame.Window
+}
+
+// Type aliases
+
+// Traits

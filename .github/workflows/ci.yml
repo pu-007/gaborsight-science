@@ -33,4 +33,16 @@ jobs:
             moon run examples/triplet --target "$target" | python validation/triplet.py
           done
         shell: bash
+      - name: Compare crowding arrays with the independent byte reference
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/crowding_array --target "$target" | python validation/crowding.py
+          done
+        shell: bash
+      - name: Compare moving-Gabor frames with the independent pixel reference
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/moving --target "$target" | python validation/moving_gabor.py
+          done
+        shell: bash
       - run: moon package --list

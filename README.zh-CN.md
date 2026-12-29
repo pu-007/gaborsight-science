@@ -9,7 +9,7 @@
 **科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
 - **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.3.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
-- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.2.0 提供多目标布局与 `ContrastPair`，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
+- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
 - **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
 ## 从源码生成第一帧
@@ -46,7 +46,8 @@ MoonBit 生态中已有用于分析图像的[滤波器](https://mooncakes.io/doc
 
 - **对比度检测。** 生成一组从中心向边缘逐渐淡出的条纹。实验程序在一个时段显示条纹，另一个时段只显示背景。采集作答前，可以先对照不同空间频率下的像素输出。
 - **侧向掩蔽。** 先把文献里的侧翼间距换成视角，再换成屏幕坐标。实验程序据此核对中心目标和干扰图案的位置，再组合画面。
-- **视觉拥挤。** 分别检查四个方向的 E 视标掩码，交给已有布局程序排列。自动生成视标阵列仍在计划中；阶梯包可为已记录的有效回答运行确定性会话并估计阈值。
+- **视觉拥挤。** 把四个方向的 Tumbling E 排成居中 5×5 阵列，统一开口、视标大小与名义 Michelson 对比度，比较去掉与保留中心视标的两份缓冲。
+- **移图方向。** 用两个固定参考 Gabor 和一个沿上下左右偏移的中心 Gabor 组成一帧，把方向与两时段目标及共用载波轴对应起来。
 
 | 用途 | 可单独调用的包 | 可以核对的结果 |
 |---|---|---|
@@ -55,6 +56,8 @@ MoonBit 生态中已有用于分析图像的[滤波器](https://mooncakes.io/doc
 | 对比度与编码 | [光度](photometry/) · [量化](quantization/) | 计算 Michelson 对比度，转换线性光与 sRGB，对照就近量化和有序抖动。 |
 | 刺激生成 | [Gabor](gabor/) · [帧](frame/) | 指定频率、方向、相位、双轴包络、背景与对比度，读取单点样本、整帧或局部窗口。 |
 | 视标生成 | [Tumbling E](tumbling_e/) | 生成开口朝上、下、左、右的视标掩码。 |
+| 拥挤阵列 | [拥挤](crowding/) | 校对视标大小、中心距与间隙，渲染居中窗口中不带/带中心视标的最近邻量化缓冲。 |
+| 移图方向 | [移图 Gabor](moving_gabor/) | 推导方向顺序、两时段目标、载波轴、向外取整的支撑布局与一次局部帧合成。 |
 | 试次重放 | [两时段计划](two_interval/) | 记录目标时段与抽题前后的随机状态。 |
 | 自适应对比度 | [阶梯](staircase/) | 三下一上规则返回连对状态和调整方向；受检几何会话补充上下限、反转计数、停止原因和几何均值阈值估计。[规则测试](staircase/rule_test.mbt) · [会话测试](staircase/session_test.mbt) · [示例](examples/staircase_session/main.mbt) · [历史反例](docs/provenance.md) |
 

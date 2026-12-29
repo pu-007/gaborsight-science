@@ -1,0 +1,61 @@
+// Generated file, DON'T EDIT IT
+package "pu-007/gaborsight-science/crowding"
+
+import {
+  "pu-007/gaborsight-science/frame",
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/photometry",
+  "pu-007/gaborsight-science/quantization",
+  "pu-007/gaborsight-science/tumbling_e",
+}
+
+// Values
+pub let algorithm_version : String
+
+pub let contrast_definition : String
+
+pub fn generate_frames(display~ : @geometry.Display, canvas_width_px~ : Int32, canvas_height_px~ : Int32, condition~ : Condition, background~ : @photometry.LinearLight) -> ArrayFrames raise CrowdingError
+
+pub fn opening_for_trial(trial_id~ : Int32) -> @tumbling_e.Opening
+
+pub fn window(display~ : @geometry.Display, canvas_width_px~ : Int32, canvas_height_px~ : Int32, condition~ : Condition) -> @frame.Window raise CrowdingError
+
+// Errors
+pub(all) suberror CrowdingError {
+  InvalidLetterSize
+  InvalidGapRatio
+  InvalidGridSize
+  InvalidContrast
+  Clipped
+  PixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32)
+  Geometry(@geometry.GeometryError)
+  Photometry(@photometry.PhotometryError)
+  Quantization(@quantization.QuantizationError)
+  Mask(@tumbling_e.MaskError)
+}
+
+// Types and methods
+pub struct ArrayFrames {
+  window : @frame.Window
+  absent : Bytes
+  present : Bytes
+  background_gray8 : Byte
+  foreground_gray8 : Byte
+}
+
+pub struct Condition {
+  opening : @tumbling_e.Opening
+  letter_size_deg : Double
+  gap_ratio : Double
+  grid_n : Int32
+  contrast : Double
+}
+pub fn Condition::center_spacing_deg(Self) -> Double
+pub fn Condition::edge_gap_deg(Self) -> Double
+pub fn Condition::extent_deg(Self) -> Double
+pub fn Condition::foreground_light(Self, background~ : @photometry.LinearLight) -> @photometry.LinearLight raise CrowdingError
+pub fn Condition::new(opening~ : @tumbling_e.Opening, letter_size_deg~ : Double, gap_ratio~ : Double, grid_n~ : Int32, contrast~ : Double) -> Self raise CrowdingError
+
+// Type aliases
+
+// Traits

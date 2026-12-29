@@ -14,6 +14,8 @@
 | Tumbling E | 四份独立格表逐格核对，每向 17 格前景，共 100 格，误差容限为 0。另查整数缩放、旋转和越界 | [黑盒测试](../tumbling_e/mask_test.mbt) · [格表对照](../validation/tumbling_e.py) |
 | 单目标灰度帧 | 七个场景共 42,461 点。线性光和 sRGB 绝对误差各不超过 `1e-12`，零对比度线性光和所有灰度码须精确匹配。另查窗口边界、采样和行优先索引 | [黑盒测试](../frame/frame_test.mbt) · [逐点对照](../validation/frame.py) · [截面与误差图](../frame/README.mbt.md) · [整数证明范围](proof.md) |
 | 多刺激叠加 | 四端各核 226,367 个字节。独立复算线性光与 sRGB 容差各 `1e-12`，最大误差分别 `9.99e-16` 和 `8.88e-16`。核对时段对调、两独立协议、重叠与局部 Bayer 相位 | [复跑与读图](triplet.md) · [独立参考](../validation/triplet.py) · [4K 与错误测试](../frame/layout_test.mbt) |
+| 拥挤阵列 | 嵌入独立 5×5 E 格表，核对向外取整窗口、最近单元索引、最近邻灰度与 Michelson 前景公式。三组条件各 66,049 字节精确匹配；非法条件、越界与超像素上限均拒绝 | [黑盒测试](../crowding/crowding_test.mbt) · [示例](../examples/crowding_array/main.mbt) · [独立参考](../validation/crowding.py) |
+| 移图 Gabor | 独立复算支撑窗、有符号角差、共用载波与叠加线性光。四组共 55,097 个字节精确匹配，线性光/sRGB 容差 `1e-12`，实测最大 `1.78e-15`/`1.33e-15` | [黑盒测试](../moving_gabor/moving_gabor_test.mbt) · [示例](../examples/moving/main.mbt) · [独立参考](../validation/moving_gabor.py) |
 | 单题计划与内存提交 | 固定种子复算前后状态和目标时段。中断复用计划，只有首个有效应答提交新游标和阶梯状态 | [已知向量与误重抽反例](../two_interval/plan_test.mbt) · [内存示例](../two_interval/commit.mbt.md) |
 | 完整会话 | 注入丢帧、失焦、全无效、重复事件和意外版本，核对持久化、恢复、记录及导出汇总 | Science 无完整会话接口。[Lab 隔离源码复验](#lab-隔离源码复验)覆盖有限的单图恢复与导出场景 |
 | 阈值模拟 | 固定种子，用有已知心理测量函数的观察者跨多次模拟，分开报告目标点、偏差、离散程度、边界命中率和有效试次数，比较起点、步长和停止条件 | 确定性会话、停止和估计器已由合成序列核对（见上一行）；多随机种子观察者模拟待做 |

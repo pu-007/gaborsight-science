@@ -10,7 +10,9 @@
 | 需要按视角求一个点的线性光 | [gabor](../gabor/README.mbt.md) 依赖 [photometry](../photometry/README.mbt.md)，后者也可单独使用 | 通用正弦光栅、Gaussian Blob | [示例](../examples/gabor/main.mbt)输出角坐标和线性光，[频谱](gallery.md)由验证脚本计算 |
 | 需要把一个 sRGB 码值转为字节 | [quantization](../quantization/README.mbt.md) 依赖 `photometry`，无需导入 `gabor` | — | `gray8` 对单点就近量化或按绝对像素坐标抖动，调用方检查图像边界 |
 | 需要 Gabor 灰度帧 | [frame](../frame/README.mbt.md) 组合 `geometry`、`gabor`、`photometry` 和 `quantization` | 宿主显示与调度 | [整帧示例](../examples/generate_stimulus/main.mbt)含窗外背景。[局部示例](../frame/README.mbt.md#只生成局部窗口)只返回窗口，保留全幅几何与 Bayer 相位。[三图示例](triplet.md)在线性光域合成共享背景上的多个刺激。 |
-| 需要判断 E 视标某点是否着色 | [tumbling_e](../tumbling_e/README.md) 的 `Opening::foreground` | 拥挤阵列 | [示例](../examples/tumbling_e/main.mbt)输出四份格表，无需字体或光度包 |
+| 需要判断 E 视标某点是否着色 | [tumbling_e](../tumbling_e/README.md) 的 `Opening::foreground` | — | [示例](../examples/tumbling_e/main.mbt)输出四份格表，无需字体或光度包 |
+| 需要生成拥挤字母阵列 | [crowding](../crowding/README.md) 的 `Condition`、`window`、`generate_frames` | 开口方向识别与阈值测量 | [示例](../examples/crowding_array/main.mbt)与[独立复算](../validation/crowding.py)核对窗口、掩码、对比度公式与逐字节输出 |
+| 需要布置移图 Gabor | [moving_gabor](../moving_gabor/README.md) 的 `Condition`、`layout`、`generate_local_frame` | 阈值测量与更多方向 | [示例](../examples/moving/main.mbt)与[独立复算](../validation/moving_gabor.py)核对支撑窗、载波与逐点线性光 |
 | 已有自己的图像或声音任务，只需要调整强度 | `staircase` 的 `Streak::respond`、`SessionConfig`、`Session` 与 `Session::estimate` | 恒定刺激法、更多加权步长序列与模拟观察者 | 自己提交有效回答，不引入 Gabor 类型、计时或会话要求；[示例](../examples/staircase_session/main.mbt)与[独立复算](../validation/staircase_session.py)核对步长、反转、停止和阈值 |
 | 需要单题的目标顺序与重放 | [two_interval](zh-CN/user-guide.md#生成并重放两时段计划) | 多题调度、恒定刺激法、试次有效性、会话恢复和导出 | [示例](../examples/two_interval/main.mbt)从显式种子生成恰一目标，并重用中断的原计划 |
 
@@ -18,7 +20,7 @@
 
 E 视标是 5×5 的方形掩码。朝右时，左侧一列和第 1、3、5 行着色，其余单元留空，共 17 个着色单元。`clockwise()` 使开口顺时针转 90°。笔画和间隙均占边长的 1/5。行向下、列向右，从左上角开始计数。每格边长 `pixels_per_cell` 默认为 1，只接受整数像素。[掩码查询](../tumbling_e/pkg.generated.mbti)返回像素中心是否落在笔画内，颜色、非整数缩放和抗锯齿由调用方处理。
 
-[黑盒测试](../tumbling_e/mask_test.mbt)检查四向开口、旋转四次恒等和同面积。后续检查带干扰项的行列阵列时，应记录中心视标方向、干扰项、中心距与边缘间隔。不得把中心是否出现的两时段检测和开口方向识别合并统计。拥挤阈值应标明任务、单位、视标大小和基线。
+[黑盒测试](../tumbling_e/mask_test.mbt)检查四向开口、旋转四次恒等和同面积。`crowding` 在此之上生成居中方形字母阵列并记录中心视标方向、中心距与边缘间隔；`absent`/`present` 仅改变中心视标。不得把中心是否出现的两时段检测和开口方向识别合并统计。拥挤阈值应标明任务、单位、视标大小和基线。
 
 ## 自适应方法的复用边界
 

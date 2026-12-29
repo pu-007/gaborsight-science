@@ -145,3 +145,33 @@ Import `pu-007/gaborsight-science/two_interval`.
 Keep `state_after` with the pending plan and use it as the next committed cursor only when the host accepts a valid response. `State::plan` and `Streak::respond` return values without changing host state. The host handles which events are eligible, atomic commits, persistence and exports. [Commit lifecycle](user-guide.md#commit-only-a-valid-response) · [Executable in-memory example](../two_interval/commit.mbt.md)
 
 The recurrence is the non-cryptographic C++ `std::minstd_rand` engine. This interface explicitly rejects zero and out-of-range states. [Engine specification](https://eel.is/c++draft/rand.predef) · [Generated interface](../two_interval/pkg.generated.mbti) · [Known-vector tests](../two_interval/plan_test.mbt) · [Replay example](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)
+
+## 10. Crowding Letter Array — `pu-007/gaborsight-science/crowding`
+
+Interface: [`crowding/pkg.generated.mbti`](../crowding/pkg.generated.mbti) · Package guide: [`crowding/README.md`](../crowding/README.md) · Example: [`examples/crowding_array/main.mbt`](../examples/crowding_array/main.mbt) · Independent check: [`validation/crowding.py`](../validation/crowding.py)
+
+- `pub let algorithm_version : String` is `crowding-letter-array-v1`; `pub let contrast_definition : String` records `Lmin = L0 * (1 - contrast) / (1 + contrast)`.
+- `pub fn opening_for_trial(trial_id~ : Int32) -> @tumbling_e.Opening` cycles `Right, Down, Left, Up` for ids `1, 2, 3, 0` modulo 4; negative ids wrap into the same cycle.
+- `pub(all) suberror CrowdingError { InvalidLetterSize; InvalidGapRatio; InvalidGridSize; InvalidContrast; Clipped; PixelLimit(requested_pixels~ : Int64, limit_pixels~ : Int32); Geometry(@geometry.GeometryError); Photometry(@photometry.PhotometryError); Quantization(@quantization.QuantizationError); Mask(@tumbling_e.MaskError) }`.
+- `pub struct Condition { opening; letter_size_deg; gap_ratio; grid_n; contrast }` is built with `Condition::new(opening~, letter_size_deg~, gap_ratio~, grid_n~, contrast~) -> Self raise CrowdingError`.
+  - **Domain.** Letter edge length must be finite and positive; the center spacing ratio must be finite and `> 1`; `grid_n` must be a positive odd `Int32`; contrast must be finite in `[0, 1]`. Rejections use the matching constructor error variant.
+  - `Condition::center_spacing_deg(Self) -> Double` returns `letter_size_deg * gap_ratio`; `edge_gap_deg(Self) -> Double` returns `letter_size_deg * (gap_ratio - 1)`; `extent_deg(Self) -> Double` returns the square half-extent `((grid_n - 1) / 2) * center_spacing + letter_size / 2`.
+  - `Condition::foreground_light(Self, background~ : @photometry.LinearLight) -> @photometry.LinearLight raise CrowdingError` returns the darkened minimum `L0 * (1 - contrast) / (1 + contrast)`.
+- `window(display~, canvas_width_px~, canvas_height_px~, condition~) -> @frame.Window raise CrowdingError` converts the angular half-extent to buffer pixels, rounds it outward symmetrically around canvas center, and rejects `Clipped` or geometry failures.
+- `pub struct ArrayFrames { window : @frame.Window; absent : Bytes; present : Bytes; background_gray8 : Byte; foreground_gray8 : Byte }`.
+- `generate_frames(display~, canvas_width_px~, canvas_height_px~, condition~, background~) -> ArrayFrames raise CrowdingError` renders both nearest-quantized gray8 buffers of the same window. `absent` hides only the center letter while the outer array stays visible; `present` shows all letters. Windows above `frame.pixel_limit()` raise `PixelLimit`; geometry, mask, photometry and quantization errors propagate without partial frames.
+
+## 11. Moving Gabor Direction — `pu-007/gaborsight-science/moving_gabor`
+
+Interface: [`moving_gabor/pkg.generated.mbti`](../moving_gabor/pkg.generated.mbti) · Package guide: [`moving_gabor/README.md`](../moving_gabor/README.md) · Example: [`examples/moving/main.mbt`](../examples/moving/main.mbt) · Independent check: [`validation/moving_gabor.py`](../validation/moving_gabor.py)
+
+- `pub let algorithm_version : String` is `moving-gabor-direction-v1`.
+- `pub(all) enum Direction { Left; Right; Up; Down }` and `pub(all) enum Axis { Horizontal; Vertical }` derive `Eq` and `Debug`.
+- `pub fn direction_for_trial(trial_id~ : Int32) -> Direction` cycles `Left, Right, Up, Down` for ids `1, 2, 3, 0` modulo 4; negative ids wrap into the same cycle.
+- `Direction::axis(Self) -> Axis` maps horizontal directions to `Horizontal` and vertical ones to `Vertical`. `Direction::carrier_direction_deg(Self) -> Double` is `0.0` on the horizontal axis and `90.0` on the vertical axis. `Direction::target_interval(Self) -> @two_interval.Interval` maps `Left` and `Down` to `First`, `Right` and `Up` to `Second`.
+- `pub(all) suberror MovingGaborError { InvalidShift; InvalidGap; InvalidSupportRadius; InvalidFrequency; InvalidSigmaU; InvalidSigmaV; InvalidContrast; InvalidPhase; Clipped; Geometry(@geometry.GeometryError); Layout(@frame.LayoutError) }`.
+- `pub struct Condition { direction; shift_deg; gap_deg; support_radius_deg; frequency_cpd; sigma_u_deg; sigma_v_deg; contrast; phase_deg }` is built with `Condition::new(direction~, shift_deg~, gap_deg~, support_radius_deg~, frequency_cpd~, sigma_u_deg~, sigma_v_deg~, contrast~, phase_deg~) -> Self raise MovingGaborError`. Shift, gap and support radius must be finite in `(0, 90)` degrees; frequency and sigmas finite and positive; contrast finite in `[0, 1]`; phase finite.
+- `Condition::target(Self) -> @frame.Target` returns the shared carrier with `direction_deg` derived from the displacement axis.
+- `pub struct Layout { reference_a : @frame.PlacedTarget; reference_b : @frame.PlacedTarget; shifted : @frame.PlacedTarget; window : @frame.Window }`.
+- `layout(display~, canvas_width_px~, canvas_height_px~, condition~) -> Layout raise MovingGaborError` places the two references at `(0, ±gap)` for horizontal or `(∓gap, 0)` for vertical displacement and the shifted Gabor at `shift_deg` along the chosen direction. Each support is the outward-rounded square around center ± support radius; the union is returned as `window`. Supports crossing the canvas raise `Clipped`.
+- `generate_local_frame(display~, canvas_width_px~, canvas_height_px~, condition~, background~, mode~ : @frame.Mode) -> @frame.LocalFrame raise MovingGaborError` renders `[reference_a, reference_b, shifted]` with `frame.generate_local_layout`; frame placement, sampling and composite errors are wrapped in `Layout`.
