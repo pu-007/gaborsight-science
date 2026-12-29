@@ -1,5 +1,5 @@
 ///|
-let benchmark_count : UInt32 = 5
+let default_benchmark_count : UInt32 = 5
 
 ///|
 fn emit(
@@ -8,14 +8,31 @@ fn emit(
   summary : @bench.Summary,
   probe : Int32,
   last : Int32,
+  count : UInt32,
+  verify_last~ : Bool = true,
+  renders_per_call~ : Int32 = 1,
+  extended~ : Bool = false,
 ) -> Unit raise {
-  guard last == probe else { fail("repeated render changed the probe pixel") }
-  let row : Json = {
-    "name": name,
-    "backend": backend,
-    "count": benchmark_count,
-    "probe": probe,
-    "summary": @json.to_json(summary),
+  if verify_last {
+    guard last == probe else { fail("repeated render changed the probe pixel") }
+  }
+  let row : Json = if extended {
+    {
+      "name": name,
+      "backend": backend,
+      "count": count,
+      "probe": probe,
+      "renders_per_call": renders_per_call,
+      "summary": @json.to_json(summary),
+    }
+  } else {
+    {
+      "name": name,
+      "backend": backend,
+      "count": count,
+      "probe": probe,
+      "summary": @json.to_json(summary),
+    }
   }
   println(row.stringify())
 }
@@ -32,12 +49,24 @@ fn main {
       }
     }
   }
+  let suite = match option_value(args, "--suite") {
+    Some(value) => value
+    None => "core"
+  }
+  let count = parse_bench_count(args, default_benchmark_count)
   let display = try! @geometry.Display::new(
     reference_mm=85.6,
     reference_px=802,
     distance_mm=500,
   )
   let background = try! @photometry.LinearLight::new(0.5)
+  if suite == "extended" {
+    try! run_extended(backend, count, display, background)
+    return
+  }
+  guard suite == "core" else {
+    fail("unknown --suite \{suite} (expected core or extended)")
+  }
   let target : @frame.Target = {
     frequency_cpd: 6.0,
     sigma_u_deg: 0.2,
@@ -72,8 +101,8 @@ fn main {
     }
     render()
     let probe = sink
-    let summary = @bench.single_bench(name~, count=benchmark_count, render)
-    emit(backend, name, summary, probe, sink)
+    let summary = @bench.single_bench(name~, count~, render)
+    emit(backend, name, summary, probe, sink, count)
   }
   for
     (name, width, height, left, top) in [
@@ -101,8 +130,8 @@ fn main {
     }
     render()
     let probe = sink
-    let summary = @bench.single_bench(name~, count=benchmark_count, render)
-    emit(backend, name, summary, probe, sink)
+    let summary = @bench.single_bench(name~, count~, render)
+    emit(backend, name, summary, probe, sink, count)
   }
   let center_x = 1920
   let center_y = 1080
@@ -162,10 +191,6 @@ fn main {
   }
   render()
   let probe = sink
-  let multi = @bench.single_bench(
-    name="multi_target_local_4k",
-    count=benchmark_count,
-    render,
-  )
-  emit(backend, "multi_target_local_4k", multi, probe, sink)
+  let multi = @bench.single_bench(name="multi_target_local_4k", count~, render)
+  emit(backend, "multi_target_local_4k", multi, probe, sink, count)
 }
