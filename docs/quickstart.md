@@ -7,7 +7,7 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 ## 1. Prerequisites & Verified Versions
 
 - [MoonBit](https://www.moonbitlang.com/download) — verified with `moon 0.1.20261218` and `moonc v1.0.0-rc3`
-- A C compiler (for `--target native`) and Node.js (for `--target js`)
+- A C compiler (for `--target native`; on Windows this must be an MSVC toolchain, see [Windows native builds](#windows-native-builds)) and Node.js (for `--target js`)
 - Python 3.10+ standard library (for independent numerical cross-checks)
 - Optional: Z3 `4.15.4` (`z3-solver==4.15.4.0`) on Linux for formal proofs, and `numpy`, `matplotlib`, `Pillow` only if you want to regenerate raster PNG diagnostics
 
@@ -29,7 +29,14 @@ All four backends (`native`, `js`, `wasm`, `wasm-gc`) share the same black-box t
 
 ### Windows native builds
 
-On Windows, the `native` backend requires an MSVC toolchain (Visual Studio Build Tools with `cl.exe`, `link.exe` and a Windows SDK). MinGW `gcc` or LLVM `clang` alone is not sufficient: `moon run --target native` reports `Currently only MSVC is supported on Windows` until the MSVC environment is available. Verify with `where cl` from a Developer Command Prompt and run `moon test --target native --deny-warn` there; JavaScript, Wasm and Wasm GC targets do not require MSVC (`moon test --target js --deny-warn`). On 2026-12-29 the Windows workspace had MinGW `gcc` and LLVM `clang` but no MSVC `vswhere`, `cl.exe` or `link.exe`, so Windows native verification remained unrun rather than passed.
+On Windows, the `native` backend requires an MSVC toolchain (Visual Studio Build Tools with `cl.exe`, `link.exe` and a Windows SDK). MinGW `gcc` or LLVM `clang` alone is not sufficient: `moon run --target native` reports `Currently only MSVC is supported on Windows` until the MSVC environment is loaded. Open a Developer Command Prompt, or run `call "<Visual Studio>\VC\Auxiliary\Build\vcvars64.bat"` in the same `cmd` session before `moon`; `where cl.exe` and `where link.exe` must resolve. Then run:
+
+```bat
+moon build --target native
+moon test --target native --deny-warn
+```
+
+JavaScript, Wasm and Wasm GC targets do not require MSVC (`moon test --target js --deny-warn`). Verified on 2026-12-29 with Visual Studio Build Tools 2026 `18.13.2`, MSVC `14.52.37025` (x64) and Windows SDK `10.0.26100.0`: `moon fmt --check`, `moon check --deny-warn`, `moon build --target native` and `moon test --target native --deny-warn` passed (137 tests), and every example validation pipeline (`frame`, `geometry`, `gabor`, `photometry`, `quantization`, `spacing`, `tumbling_e`, `two_interval`, `contrast_pair`, `triplet`, `crowding`, `moving_gabor`, `staircase_session`, `psychometric`, `benchmark`) matched its Python reference. `moon prove` does not run on Windows with this toolchain: it stops with the harness anomaly `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")` before attempting a goal, so proofs stay a Linux/WSL step (`z3-solver==4.15.4.0`).
 
 ## 3. Generate and Verify Your First Frame
 

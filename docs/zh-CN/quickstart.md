@@ -7,11 +7,11 @@
 ## 1. 依赖与验证版本
 
 - [MoonBit](https://www.moonbitlang.com/download)（验证版本：`moon 0.1.20261218`、`moonc v1.0.0-rc3`）
-- C 编译器（用于 `--target native`）与 Node.js（用于 `--target js`）
+- C 编译器（用于 `--target native`；Windows 上须为 MSVC 工具链，见下文 Windows 原生构建）与 Node.js（用于 `--target js`）
 - Python 3.10+ 标准库（用于独立数值复核）
 - 可选：Linux 下的 Z3 `4.15.4`（`z3-solver==4.15.4.0`）用于形式化证明；仅在需要重新导出栅格诊断 PNG 时才需要 `numpy`、`matplotlib` 与 `Pillow`
 
-源码版本为 `0.5.0`。请用 Git 和 Bash 按下列步骤复现。
+源码版本为 `0.6.0`（`main` 上的开发候选；最新已发布仍为 `0.5.0`）。请用 Git 和 Bash 按下列步骤复现。
 
 ## 2. 克隆并在仓库根目录检查
 
@@ -26,6 +26,17 @@ moon test --target all --deny-warn
 ```
 
 `native`、`js`、`wasm`、`wasm-gc` 四个后端共用同一套黑盒测试与 `.mbt.md` 可执行文档测试。
+
+### Windows 原生构建
+
+Windows 的 `native` 后端需要 MSVC 工具链（Visual Studio Build Tools，含 `cl.exe`、`link.exe` 与 Windows SDK）。仅安装 MinGW `gcc` 或 LLVM `clang` 不够：未载入 MSVC 环境时 `moon run --target native` 会报 `Currently only MSVC is supported on Windows`。请在 Developer Command Prompt 中运行，或先在同一 `cmd` 里执行 `call "<Visual Studio>\VC\Auxiliary\Build\vcvars64.bat"`，并确认 `where cl.exe` 与 `where link.exe` 能解析：
+
+```bat
+moon build --target native
+moon test --target native --deny-warn
+```
+
+JavaScript、Wasm 与 Wasm GC 不需要 MSVC（`moon test --target js --deny-warn`）。2026-12-29 在 Visual Studio Build Tools 2026 `18.13.2`、MSVC `14.52.37025`（x64）与 Windows SDK `10.0.26100.0` 上验证：`moon fmt --check`、`moon check --deny-warn`、`moon build --target native`、`moon test --target native --deny-warn` 通过（137 项），全部示例的独立 Python 复核流水线通过。`moon prove` 在当前 Windows 工具链上停在 harness 异常 `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")`，尚未尝试任何目标，因此形式化证明仍在 Linux/WSL 上运行（`z3-solver==4.15.4.0`）。
 
 ## 3. 生成并核对第一帧
 

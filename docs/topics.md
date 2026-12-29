@@ -9,7 +9,7 @@ runnable checks and limits where those apply.
 
 | # | Topic | Authoritative entry | Gaps / notes |
 |---:|---|---|---|
-| 1 | Getting Started | [Quickstart](quickstart.md) · [简体中文](zh-CN/quickstart.md) | Windows native requires MSVC; documented under [Windows native builds](quickstart.md#windows-native-builds). |
+| 1 | Getting Started | [Quickstart](quickstart.md) · [简体中文](zh-CN/quickstart.md) | Windows native requires MSVC and was verified 2026-12-29 with Visual Studio Build Tools 2026 / MSVC `14.52`; see [Windows native builds](quickstart.md#windows-native-builds). |
 | 2 | Visual Angle and Display Calibration | [Geometry](geometry.md) · [User Guide](user-guide.md) · [Screen geometry SVG](images/screen-geometry.svg) | Physical display luminance and optical distance require separate measurement. |
 | 3 | Spatial Frequency | [Methods](methods.md#从屏幕到视角) · [`examples/spacing`](../examples/spacing/main.mbt) | — |
 | 4 | Gabor Stimulus Generation | [`gabor` guide](../gabor/README.mbt.md) · [`frame` guide](../frame/README.mbt.md) · [Orientation tutorial](tutorials/gabor-orientation.md) | Full-canvas small-σ supports are rejected on envelope underflow; local windows are the supported path. |
@@ -28,7 +28,7 @@ runnable checks and limits where those apply.
 | 17 | Numerical Validation | [Validation matrix](validation.md) · [Methods & Validation](methods-and-validation.md) · [`validation/`](../validation/) | Independent Python references cover fixed synthetic cases, not continuous parameter coverage. |
 | 18 | Formal Verification | [Proofs](proof.md) · [`validation/prove.mbtx`](../validation/prove.mbtx) | 22 default-model goals cover integer transitions/indexing, not floating-point rendering or statistical validity. |
 | 19 | Performance and Benchmarks | [Performance and Benchmarks](benchmarks.md) · [`examples/benchmark`](../examples/benchmark/main.mbt) | Frame-generation timings across four backends; no memory metric or external implementation comparison yet. |
-| 20 | Cross-platform Integration | [README](../README.md#moonbit-design-and-cross-platform-use) · [Composition](composition.md) · [CI workflow](../.github/workflows/ci.yml) | Four backends share tests; Windows native needs MSVC and is currently unverified on this workstation. |
+| 20 | Cross-platform Integration | [README](../README.md#moonbit-design-and-cross-platform-use) · [Composition](composition.md) · [CI workflow](../.github/workflows/ci.yml) | Four backends share tests; Windows native (MSVC) verified 2026-12-29 for build and tests, while `moon prove` remains Linux/WSL-only. |
 
 ## Verification entry points
 
