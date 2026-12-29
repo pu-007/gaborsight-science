@@ -94,7 +94,7 @@ jobs:
       - name: Test standalone consumer modules against the published dependency
         run: |
           for dir in consumers/gabor-stimulus-cli consumers/psychophysics-sim; do
-            (cd "$dir" && MOON_WORK=off moon fmt --check && MOON_WORK=off moon check --deny-warn && MOON_WORK=off moon test --deny-warn)
+            (cd "$dir" && moon update && MOON_WORK=off moon fmt --check && MOON_WORK=off moon check --deny-warn && MOON_WORK=off moon test --deny-warn)
           done
         shell: bash
       - name: Test standalone consumers against the 0.6.0 candidate source
