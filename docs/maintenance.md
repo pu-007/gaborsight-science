@@ -9,10 +9,21 @@ Before pushing, run these commands from the repository root with `moon 0.1.20261
 ```sh
 moon fmt
 moon fmt scripts/release.mbtx
+moonx scripts/docs.mbtx
 moonx scripts/release.mbtx check
 ```
 
 `check` runs formatting, four-backend checks and tests, the native build, offline release tests, and the generated interface diff. It checks fresh proof reports, compares native and JS spacing against [the rational reference](../validation/spacing.py), and compares the synthetic frames with [the independent frame reference](../validation/frame.py). It builds a temporary ZIP and checks its integrity, entries, and selected contents against the checkout. Review the candidate's documentation links, images, license, and interface changes before release.
+
+`moonx scripts/docs.mbtx` is the standalone documentation gate: it checks local
+links and Markdown heading anchors, image paths, example/command path tokens
+(`examples/`, `validation/`, `docs/images/`, `scripts/`, `two_interval/`),
+GitHub-Flavored Markdown table column counts, balanced code fences, and the
+English/Chinese pairs in [`docs/translations.tsv`](translations.tsv) (both
+files must exist and link to each other). It uses only the MoonBit standard
+library and exits nonzero on any missing target. Run it after editing
+Markdown or translation pairs; local layout limitations do not require it,
+while the CI workflow runs it on every push.
 
 The spacing reference compares four finite values against `Fraction(n, 6)`. Each value may differ by at most one unit in the last place of its reference double. On 2026-12-18, native and JS each reported a maximum absolute error of `7.4e-17` degrees. These are synthetic inputs.
 

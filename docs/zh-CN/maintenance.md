@@ -9,10 +9,13 @@
 ```sh
 moon fmt
 moon fmt scripts/release.mbtx
+moonx scripts/docs.mbtx
 moonx scripts/release.mbtx check
 ```
 
 `check` 运行格式检查、四端检查和测试、原生构建、发布脚本离线回归及生成接口差异检查。它检查新生成的证明报告，在 native 和 JS 上用[有理数参考](../../validation/spacing.py)核对间距，用[独立参考](../../validation/frame.py)核对合成帧。它打包到临时 ZIP，核验完整性、归档条目与关键文件内容。发布前继续审阅候选包的文档链接、图片、许可证和接口变化。
+
+`moonx scripts/docs.mbtx` 是独立的文档检查门禁：核对本地链接与 Markdown 标题锚点、图片路径、示例/命令路径词元（`examples/`、`validation/`、`docs/images/`、`scripts/`、`two_interval/`）、GitHub 风格 Markdown 表格列数、代码围栏是否闭合，以及 [`docs/translations.tsv`](../translations.tsv) 中的中英文对应页（两页必须存在且互相链接）。它只用 MoonBit 标准库，任何缺失目标都会非零退出。修改 Markdown 或翻译对应后运行；本地布局限制不作为门禁条件，CI 工作流会在每次推送时运行它。
 
 间距参考用 `Fraction(n, 6)` 复算四个有限值，容差为对应参考浮点结果的一个末位单位。2026-12-18，native 与 JS 的最大绝对误差均为 `7.4e-17` 度。这里使用合成输入。
 

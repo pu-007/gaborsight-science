@@ -79,6 +79,42 @@ this way:
   or a value from a different contrast definition must be rejected or left
   unconverted; do not clamp it into range.
 
+## From one threshold to a contrast sensitivity function (CSF)
+
+A single `S = 1/C` is one point. Repeating detection measurements at
+several spatial frequencies `f` gives a **contrast sensitivity function**
+
+```text
+CSF: f -> S(f) = 1 / C(f),      0 < C(f) <= 1
+```
+
+where each `C(f)` is a separately estimated contrast detection threshold
+in the same Michelson linear-light definition. Plot `S(f)` on a
+logarithmic frequency axis and report the threshold pair `(f, C(f))`
+together with the calibrated display, envelope `σ`, duration, background
+and protocol. The [multi-spatial-frequency tutorial](multi-spatial-frequency.md)
+shows the per-frequency sampling checks and a runnable synthetic table.
+
+![Synthetic contrast sensitivity function from 1 to 24 cpd on log-log axes. Five renderable frequencies follow a band-pass shape; the 24 cpd hollow point is not renderable on the example display because it exceeds the centered axial Nyquist limit.](../images/csf-synthetic.svg)
+
+*Plate: actual output of [examples/multi_frequency/main.mbt](../../examples/multi_frequency/main.mbt) (`synthetic_teaching_data=true`; **not** human measurements). The vertical dashed line is the centered axial Nyquist limit `21.82 cpd`; the hollow point fails `Display::check_sampling` and is marked rather than presented as a valid measurement. [Full-size SVG](../images/csf-synthetic.svg) · [Rebuild](../gallery.md#tutorial-figures)*
+
+Run the synthetic table and check:
+
+```bash
+set -o pipefail
+moon run examples/multi_frequency --target js | python3 validation/multi_frequency.py
+```
+
+The validator recomputes the display limit, sampling classification and
+each `1/C(f)` independently (`max abs err=0`). The printed 24 cpd row has
+`sampling_ok=false` and `1.818 px/cycle`, so it must not be counted as a
+renderable CSF point on that display. Science does not provide a
+multi-frequency scheduler, CSF curve-fitting model or clinical norm; the
+host collects per-frequency observations and each frequency is analyzed
+separately. Do not convert a relative increment `Δ` to a CSF point, and do
+not pool frequencies into one threshold.
+
 ## Lab display guidance
 
 Lab may display `S = 1/C` only for an estimated single-target or
@@ -101,3 +137,15 @@ is an optional presentation layer and does not change exported records.
   reasons from the staircase session, and see [Adaptive staircase](../../staircase/README.md).
 - The reciprocal is undefined at `0` and not a probability or a clinical
   score. No diagnosis or treatment claim follows from this number.
+
+## References
+
+- Campbell, F. W. & Robson, J. G. (1968). Application of Fourier analysis
+  to the visibility of gratings. *Journal of Physiology*, 197(3), 551–566.
+  <https://pubmed.ncbi.nlm.nih.gov/5666169/>
+- Pelli, D. G. & Bex, P. (2013). Measuring contrast sensitivity. *Vision
+  Research*, 90, 10–14. <https://doi.org/10.1016/j.visres.2013.04.015>
+- Kingdom, F. A. A. & Prins, N. (2016). *Psychophysics: A Practical
+  Introduction* (2nd ed.). Academic Press.
+- IEC 61966-2-1:1999, *Multimedia systems and equipment — Colour measurement and management — Part 2-1: Colour management — Default RGB colour space — sRGB*.
+- [Photometry guide](../../photometry/README.mbt.md) · [API Reference](../api-reference.md#3-photometry--pu-007gaborsight-sciencephotometry)
