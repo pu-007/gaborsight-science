@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/math",
+  "pu-007/gaborsight-science/fit",
+  "pu-007/gaborsight-science/observer",
+}
+
+pkgtype(kind: "executable")
