@@ -17,7 +17,7 @@ deterministic probe byte, then calls `@bench.single_bench(count=5)`. The
 core benchmark calibrates and batches iterations toward 100 ms, reports
 microseconds per call (`mean`, `median`, standard deviation, min/max) and
 prints one JSON object per scenario. The probe must equal the direct render
-and is checked independently by `validation/benchmark.py`.
+and is checked independently by `validation/benchmark.py`. Each record declares its `backend`; the validator checks the declared scenario set and backend, duplicate or missing records, finite numeric types, positive run counts, quartiles/median/IQR, sample variance/std-dev/percentage consistency, sample sum/mean, median absolute deviation percentage and the deterministic probe byte. `validation/benchmark_test.py` exercises valid records plus single-field corruptions (string or boolean `variance`, non-finite numbers, negative variance, inconsistent statistics, duplicates, missing scenarios and mismatched backends), and CI runs both the validator tests and all four targets. Schema/statistics validation, sampled-pixel probe equality, whole-frame pixel equality and timing performance are separate claims; passing this validator does not prove any of the others.
 
 | Scenario | Render call and canvas | Output pixels |
 |---|---|---:|
@@ -43,7 +43,7 @@ Reproduce with:
 
 ```bash
 for target in native js wasm wasm-gc; do
-  moon run examples/benchmark --target "$target" | python3 validation/benchmark.py
+  moon run examples/benchmark --target "$target" --backend "$target" | python3 validation/benchmark.py --backend "$target"
 done
 ```
 
@@ -69,7 +69,7 @@ development build for all four targets. Run from a Developer Command Prompt
 (`vcvars64.bat` loaded):
 
 ```bat
-for %t in (native js wasm wasm-gc) do @moon run examples/benchmark --target %t | python validation/benchmark.py
+for %t in (native js wasm wasm-gc) do @moon run examples/benchmark --target %t --backend %t | python validation/benchmark.py --backend %t
 ```
 
 | Scenario | native (Windows) | js (Windows) | wasm (Windows) | wasm-gc (Windows) |

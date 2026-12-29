@@ -10,7 +10,7 @@
 |---|---|---|---|
 | **两时段对比度辨别** | [可运行示例](../../examples/contrast_pair/main.mbt) | `moon run examples/contrast_pair \| python3 -B validation/contrast_pair.py` | 109,324 个灰度字节精确匹配，中心码为 200 和 177。[方法与帧](contrast-pair.md) |
 | **两档校准、面积与 Bayer 对照** | [帧测试](../../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd 时两档均得到 218。达到 Nyquist 界点即拒绝。离轴 Bayer 相位与合法整帧一致。 |
-| **三图检测** | [可运行示例](../../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 个灰度字节精确匹配，两幅宽间距帧随时段交换对调。[方法与帧](triplet.md) |
+| **三图检测** | [可运行示例](../../examples/triplet/main.mbt) | `moon run examples/triplet \| python3 validation/triplet.py` | 226,367 个灰度字节精确匹配，两幅宽间距帧随时段交换对调。[方法与帧](triplet.md) |
 | **拥挤 5×5 字母阵列** | [拥挤示例](../../examples/crowding_array/main.mbt) | `moon run examples/crowding_array \| python3 validation/crowding.py` | 3 组条件各 66,049 个精确灰度字节。背景 188，前景码 113、171 与 45。 |
 | **移图 Gabor 四方向** | [移图示例](../../examples/moving/main.mbt) | `moon run examples/moving \| python3 validation/moving_gabor.py` | 4 组向外取整并集窗口，线性光/sRGB 最大绝对误差 1.78e-15/1.33e-15。 |
 | **4K 上的 2×2 局部输出** | [可执行帧说明](../../frame/README.mbt.md#只生成局部窗口) | `moon test frame/README.mbt.md --filter '4K target window*' --deny-warn` | 四个样本和四个字节，每字节均为 218 |
@@ -25,6 +25,7 @@
 | **Tumbling E 四向掩码** | [`examples/tumbling_e/main.mbt`](../../examples/tumbling_e/main.mbt) | `moon run examples/tumbling_e \| python3 validation/tumbling_e.py` | 5×5 `Right`、`Down`、`Left`、`Up`，100/100 格精确匹配（每向 17 格前景） |
 | **sRGB 与 Michelson 光度** | [`examples/photometry/main.mbt`](../../examples/photometry/main.mbt) | `moon run examples/photometry \| python3 validation/photometry.py` | `L=0.5 → s≈0.735357`，786 项核对通过（解码 260、编码 260、调制 86、对比度 152、错误 28） |
 | **8 位灰度量化** | [`examples/quantization/main.mbt`](../../examples/quantization/main.mbt) | `moon run examples/quantization --target native \| python3 validation/quantization.py` | `L=0.5 → nearest=188`，`Nearest` 与 `Bayer4` 均报 `integer mismatches=0` |
+| **帧生成基准** | [`examples/benchmark/main.mbt`](../../examples/benchmark/main.mbt) | `moon run examples/benchmark --target js --backend js \| python3 validation/benchmark.py --backend js` | 6 个场景，确定性探针字节 217/203，校验统计摘要；耗时与限制见[性能与基准](../benchmarks.md) |
 
 在 Bash 中从仓库根目录执行管道前请先 `set -o pipefail`。表中列出示例输出及验证器结果。去掉管道和 Python 命令可查看原始输出。用 `moon test --target all --deny-warn` 运行四端测试。
 

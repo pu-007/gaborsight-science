@@ -45,7 +45,7 @@
 - `pub fn LinearLight::modulate(Self, contrast~ : Double, sample~ : Double) -> Self raise PhotometryError`
 - `pub fn Srgb::new(Double) -> Self raise PhotometryError`
 - `pub fn Srgb::decode(Self) -> LinearLight raise PhotometryError`
-- `pub fn contrast_sensitivity(threshold~ : Double) -> Double raise PhotometryError` — 检测对比度阈值 `C ∈ (0, 1]` 的倒数对比度 `1/C`（无量纲）；非有限、非正或 `> 1` 抛出 `InvalidContrast`，倒数为无穷时抛出 `OutOfRange`。不直接把辨别任务的相对增量当作检测阈值。
+- `pub fn contrast_sensitivity(threshold~ : Double) -> Double raise PhotometryError` — **仅属于 `main` 上的 `0.6.0` 候选接口，已发布的 `0.5.0` 包尚未导出**（在安装 `0.5.0` 的消费者中调用会得到 `E4021`）。检测对比度阈值 `C ∈ (0, 1]` 的倒数对比度 `1/C`（无量纲）；非有限、非正或 `> 1` 抛出 `InvalidContrast`，倒数为无穷时抛出 `OutOfRange`。不直接把辨别任务的相对增量当作检测阈值。
 - `pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError`
 - `pub fn ContrastPair::new(reference~ : Double, relative_increment~ : Double) -> Self raise ContrastPairError` 生成以参考值为几何中心的名义对比度对，返回只读的 `low`、`high`，均为 `Double`。[取值域、失败与可运行示例](contrast-pair.md)
 

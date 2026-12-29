@@ -24,7 +24,7 @@ test "从采样极值计算对比度" {
 }
 ```
 
-`michelson` 计算 `(maximum−minimum)/(maximum+minimum)`，极值反序和全黑分别抛出 `ReversedExtrema` 和 `ZeroDenominator`。检测对比度阈值 `C` 在 `(0,1]` 内时，`contrast_sensitivity(threshold~ C)` 返回无量纲倒数对比度 `1/C`；非有限、非正或大于 1 的阈值抛出 `InvalidContrast`，极小阈值导致倒数溢出时抛出 `OutOfRange`。它只换算检测阈值，不把辨别任务的相对增量 Δ 直接当作对比度阈值。
+`michelson` 计算 `(maximum−minimum)/(maximum+minimum)`，极值反序和全黑分别抛出 `ReversedExtrema` 和 `ZeroDenominator`。`0.6.0` 候选接口 `contrast_sensitivity`（已发布 `0.5.0` 尚未导出）在检测对比度阈值 `C` 于 `(0,1]` 内时返回无量纲倒数对比度 `1/C`；非有限、非正或大于 1 的阈值抛出 `InvalidContrast`，极小阈值导致倒数溢出时抛出 `OutOfRange`。它只换算检测阈值，不把辨别任务的相对增量 Δ 直接当作对比度阈值。
 
 ```mbt check
 ///|

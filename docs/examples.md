@@ -9,7 +9,7 @@ Each example links to its source, either a runnable package or an executable tes
 | Example | Source | Run & Verify Command | Key Expected Output |
 |---|---|---|---|
 | **Two-interval contrast discrimination** | [Contrast pair example](../examples/contrast_pair/main.mbt) | `moon run examples/contrast_pair \| python3 -B validation/contrast_pair.py` | 109,324 exact gray bytes. The center codes are 200 and 177. [Methods and frames](contrast-pair.md) |
-| **Three-Gabor detection** | [Triplet example](../examples/triplet/main.mbt) | `moon run examples/triplet | python3 validation/triplet.py` | 226,367 exact gray8 matches. The two wide frames exchange places exactly. [Methods and frames](triplet.md) |
+| **Three-Gabor detection** | [Triplet example](../examples/triplet/main.mbt) | `moon run examples/triplet \| python3 validation/triplet.py` | 226,367 exact gray8 matches. The two wide frames exchange places exactly. [Methods and frames](triplet.md) |
 | **Crowding 5×5 letter arrays** | [Crowding example](../examples/crowding_array/main.mbt) | `moon run examples/crowding_array \| python3 validation/crowding.py` | 3 conditions × 66,049 exact gray8 bytes. Background 188; foreground codes 113, 171 and 45. |
 | **Moving-Gabor four directions** | [Moving-Gabor example](../examples/moving/main.mbt) | `moon run examples/moving \| python3 validation/moving_gabor.py` | 4 cases × outward-rounded union windows, max abs linear/sRGB error 1.78e-15/1.33e-15. |
 | **Two calibrations, area and Bayer checks** | [Frame tests](../frame/local_frame_test.mbt) | `moon test frame/local_frame_test.mbt --target all --deny-warn` | 2 cpd gives 218 in both calibrations. The Nyquist boundary is rejected. The off-axis Bayer phase matches a legal full frame. |
@@ -25,7 +25,7 @@ Each example links to its source, either a runnable package or an executable tes
 | **Tumbling E 4-way masks** | [`examples/tumbling_e/main.mbt`](../examples/tumbling_e/main.mbt) | `moon run examples/tumbling_e \| python3 validation/tumbling_e.py` | 5×5 `Right`, `Down`, `Left`, `Up`, 100/100 cells exact (17 foreground each) |
 | **sRGB & Michelson photometry** | [`examples/photometry/main.mbt`](../examples/photometry/main.mbt) | `moon run examples/photometry \| python3 validation/photometry.py` | `L=0.5 → s≈0.735357`, 786 checks pass (260 decode, 260 encode, 86 modulate, 152 michelson, 28 errors) |
 | **8-bit grayscale quantization** | [`examples/quantization/main.mbt`](../examples/quantization/main.mbt) | `moon run examples/quantization --target native \| python3 validation/quantization.py` | `L=0.5 → nearest=188`, `integer mismatches=0` for both `Nearest` and `Bayer4` |
-| **Frame generation benchmark** | [`examples/benchmark/main.mbt`](../examples/benchmark/main.mbt) | `moon run examples/benchmark --target js \| python3 validation/benchmark.py` | 6 scenarios, deterministic probe bytes 217/203; timings and limits in [Performance and Benchmarks](benchmarks.md) |
+| **Frame generation benchmark** | [`examples/benchmark/main.mbt`](../examples/benchmark/main.mbt) | `moon run examples/benchmark --target js --backend js \| python3 validation/benchmark.py --backend js` | 6 scenarios, deterministic probe bytes 217/203, validated summary statistics; timings and limits in [Performance and Benchmarks](benchmarks.md) |
 
 Run pipelines in Bash with `set -o pipefail` from the repository root. The table includes values from the source stream and the validator. Remove the pipe and Python command to see the stream. Run `moon test --target all --deny-warn` for the four-backend test suite.
 

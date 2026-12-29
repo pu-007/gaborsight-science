@@ -36,7 +36,7 @@ runnable checks and limits where those apply.
 moon test --target all --deny-warn
 moonx validation/prove.mbtx
 for target in native js wasm wasm-gc; do
-  moon run examples/benchmark --target "$target" | python3 validation/benchmark.py
+  moon run examples/benchmark --target "$target" --backend "$target" | python3 validation/benchmark.py --backend "$target"
 done
 ```
 

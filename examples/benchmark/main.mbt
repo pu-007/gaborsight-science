@@ -3,6 +3,7 @@ let benchmark_count : UInt32 = 5
 
 ///|
 fn emit(
+  backend : String,
   name : String,
   summary : @bench.Summary,
   probe : Int32,
@@ -11,6 +12,7 @@ fn emit(
   guard last == probe else { fail("repeated render changed the probe pixel") }
   let row : Json = {
     "name": name,
+    "backend": backend,
     "count": benchmark_count,
     "probe": probe,
     "summary": @json.to_json(summary),
@@ -20,6 +22,16 @@ fn emit(
 
 ///|
 fn main {
+  let args = @env.args()
+  let mut backend = "unspecified"
+  for index, arg in args {
+    if arg == "--backend" && index + 1 < args.length() {
+      let value = args[index + 1]
+      if !value.is_empty() {
+        backend = value
+      }
+    }
+  }
   let display = try! @geometry.Display::new(
     reference_mm=85.6,
     reference_px=802,
@@ -61,7 +73,7 @@ fn main {
     render()
     let probe = sink
     let summary = @bench.single_bench(name~, count=benchmark_count, render)
-    emit(name, summary, probe, sink)
+    emit(backend, name, summary, probe, sink)
   }
   for
     (name, width, height, left, top) in [
@@ -90,7 +102,7 @@ fn main {
     render()
     let probe = sink
     let summary = @bench.single_bench(name~, count=benchmark_count, render)
-    emit(name, summary, probe, sink)
+    emit(backend, name, summary, probe, sink)
   }
   let center_x = 1920
   let center_y = 1080
@@ -155,5 +167,5 @@ fn main {
     count=benchmark_count,
     render,
   )
-  emit("multi_target_local_4k", multi, probe, sink)
+  emit(backend, "multi_target_local_4k", multi, probe, sink)
 }

@@ -35,4 +35,4 @@ moon test tumbling_e --target all --deny-warn
 moon run examples/tumbling_e | python3 validation/tumbling_e.py
 ```
 
-本包仅覆盖二值几何。非整数缩放、抗锯齿、字体渲染与多视标拥挤阵列不在本包范围内（拥挤阵列见 [crowding 包](../../crowding/README.md)）。
+本包仅覆盖二值几何。非整数缩放、抗锯齿、字体渲染与多视标拥挤阵列不在本包范围内（拥挤阵列见 [crowding 包](../../../crowding/README.md)）。

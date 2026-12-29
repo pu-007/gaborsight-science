@@ -11,7 +11,7 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 - Python 3.10+ standard library (for independent numerical cross-checks)
 - Optional: Z3 `4.15.4` (`z3-solver==4.15.4.0`) on Linux for formal proofs, and `numpy`, `matplotlib`, `Pillow` only if you want to regenerate raster PNG diagnostics
 
-Use Git and Bash for the steps below. The source version in `moon.mod` is `0.6.0` (development candidate on `main`; the latest published package is still `0.5.0`).
+Use Git and Bash for the steps below. The source version in `moon.mod` is `0.6.0` (development candidate on `main`; the latest published package is still `0.5.0`). The `photometry.contrast_sensitivity` example in [API Reference](api-reference.md) and [Methods](methods.md) is a `0.6.0` candidate API: installing the published `0.5.0` package and calling it fails with `E4021` because the function is not exported there. Run it from this source checkout (or a later release that includes it).
 
 ## 2. Clone and Verify the Toolchain
 
