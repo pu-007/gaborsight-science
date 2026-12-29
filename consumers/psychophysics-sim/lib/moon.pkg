@@ -1,0 +1,10 @@
+import {
+  "pu-007/gaborsight-science/fit",
+  "pu-007/gaborsight-science/observer",
+  "pu-007/gaborsight-science/staircase",
+}
+
+import {
+  "gaborsight-consumers/psychophysics-sim/lib" @sim,
+  "moonbitlang/core/json",
+} for "test"

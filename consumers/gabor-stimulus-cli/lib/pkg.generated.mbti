@@ -1,0 +1,138 @@
+// Generated file, DON'T EDIT IT
+package "gaborsight-consumers/gabor-stimulus-cli/lib"
+
+import {
+  "pu-007/gaborsight-science/frame",
+  "pu-007/gaborsight-science/gabor",
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/photometry",
+}
+
+// Values
+pub fn describe_frame_error(@frame.FrameError) -> String
+
+pub fn describe_gabor_error(@gabor.GaborError) -> String
+
+pub fn describe_geometry_error(@geometry.GeometryError) -> String
+
+pub fn describe_layout_error(@frame.LayoutError) -> String
+
+pub fn describe_local_frame_error(@frame.LocalFrameError) -> String
+
+pub fn describe_photometry_error(@photometry.PhotometryError) -> String
+
+pub fn error_message(CliError) -> String
+
+pub fn expand_batch(RenderSpec, Array[Double], Array[Double], Array[Double], Array[Double]) -> Array[BatchItem] raise CliError
+
+pub fn make_display(DisplaySpec) -> @geometry.Display raise CliError
+
+pub fn manifest_json(ReadOnlyArray[OutputRecord]) -> String raise CliError
+
+pub fn parse_image_format(String) -> ImageFormat raise CliError
+
+pub fn parse_layout_config(String) -> LayoutConfig raise CliError
+
+pub fn parse_quantize_mode(String) -> QuantizeMode raise CliError
+
+pub fn pgm_header(Int32, Int32) -> String
+
+pub fn render_stimulus(RenderSpec) -> RenderedImage raise CliError
+
+pub fn validate_display(DisplaySpec) -> Unit raise CliError
+
+pub fn validate_render_spec(RenderSpec) -> Unit raise CliError
+
+pub fn validate_target(TargetSpec) -> Unit raise CliError
+
+// Errors
+pub(all) suberror CliError {
+  InvalidArgument(String)
+}
+pub fn CliError::message(Self) -> String
+
+// Types and methods
+pub(all) struct BatchItem {
+  file_name : String
+  spec : RenderSpec
+}
+
+pub(all) struct DisplaySpec {
+  reference_mm : Double
+  reference_px : Double
+  distance_mm : Double
+}
+pub fn DisplaySpec::default() -> Self
+
+pub(all) enum ImageFormat {
+  Pgm
+  Gray8
+}
+pub fn ImageFormat::extension(Self) -> String
+pub fn ImageFormat::name(Self) -> String
+
+pub(all) struct LayoutConfig {
+  spec : RenderSpec
+  output : String?
+  manifest : String?
+}
+
+pub(all) struct OutputRecord {
+  file_name : String
+  spec : RenderSpec
+  rendered : RenderedImage
+}
+
+pub(all) struct PlacementInfo {
+  requested_x_deg : Double
+  requested_y_deg : Double
+  center_x_deg : Double
+  center_y_deg : Double
+  window_left_px : Int32
+  window_top_px : Int32
+  window_width_px : Int32
+  window_height_px : Int32
+}
+
+pub(all) enum QuantizeMode {
+  Nearest
+  Bayer4
+}
+pub fn QuantizeMode::name(Self) -> String
+
+pub(all) struct RenderSpec {
+  width_px : Int32
+  height_px : Int32
+  background : Double
+  mode : QuantizeMode
+  format : ImageFormat
+  display : DisplaySpec
+  targets : Array[TargetSpec]
+}
+pub fn RenderSpec::default() -> Self
+
+pub(all) struct RenderedImage {
+  width_px : Int32
+  height_px : Int32
+  format : ImageFormat
+  bytes : Bytes
+  placements : Array[PlacementInfo]
+  display_px_per_mm : Double
+  display_scale_px : Double
+}
+
+pub(all) struct TargetSpec {
+  frequency_cpd : Double
+  sigma_u_deg : Double
+  sigma_v_deg : Double
+  direction_deg : Double
+  phase_deg : Double
+  contrast : Double
+  x_deg : Double
+  y_deg : Double
+}
+pub fn TargetSpec::default() -> Self
+
+// Type aliases
+
+// Traits

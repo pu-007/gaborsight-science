@@ -20,6 +20,7 @@
 - **Tumbling E 视标掩码**：[怎样读 Tumbling E 视标掩码](tutorials/tumbling-e-mask.md)（[English](../tutorials/tumbling-e-mask.md)）
 - **三图侧向掩蔽的界限**：[各协议实际测量什么](lateral-masking.md)（[English](../lateral-masking.md)）
 - **对比敏感度与 CSF**：[由检测阈值计算](tutorials/contrast-sensitivity.md)（[English](../tutorials/contrast-sensitivity.md)）
+- **独立消费者**：[独立 MoonBit 工具与生态调研](independent-consumers.md)（[English](../independent-consumers.md)）
 - **心理测量函数**：[Weibull 模型与参数](tutorials/weibull-psychometric.md)（[English](../tutorials/weibull-psychometric.md)）
 - **似然与拟合不确定度**：[拟合质量、剖面似然与自助法](tutorials/fit-likelihood.md)（[English](../tutorials/fit-likelihood.md)）
 - **模拟观察者与偏差**：[确定性集合与测量偏差](tutorials/simulated-observers.md)（[English](../tutorials/simulated-observers.md)）

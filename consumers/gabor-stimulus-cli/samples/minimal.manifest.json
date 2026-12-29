@@ -1,0 +1,49 @@
+{
+  "schema": "gabor-stimulus-manifest-v1",
+  "consumer": "gabor-stimulus-cli",
+  "consumer_version": "0.1.0",
+  "science_module": "pu-007/gaborsight-science",
+  "science_version_tested": "0.5.0",
+  "image": {
+    "width_px": 256,
+    "height_px": 256,
+    "background_linear": 0.5,
+    "mode": "nearest",
+    "format": "pgm",
+    "display": {
+      "reference_mm": 600,
+      "reference_px": 5100,
+      "distance_mm": 600,
+      "px_per_mm": 8.5,
+      "scale_px": 5100
+    }
+  },
+  "entries": [
+    {
+      "index": 0,
+      "file": "samples/minimal.pgm",
+      "format": "pgm",
+      "bytes": 65551,
+      "targets": [
+        {
+          "frequency_cpd": 2,
+          "sigma_u_deg": 0.25,
+          "sigma_v_deg": 0.5,
+          "direction_deg": 0,
+          "phase_deg": 0,
+          "contrast": 0.4,
+          "requested_x_deg": 0,
+          "requested_y_deg": 0,
+          "center_x_deg": 0,
+          "center_y_deg": 0,
+          "window_px": {
+            "left_px": 0,
+            "top_px": 0,
+            "width_px": 256,
+            "height_px": 256
+          }
+        }
+      ]
+    }
+  ]
+}

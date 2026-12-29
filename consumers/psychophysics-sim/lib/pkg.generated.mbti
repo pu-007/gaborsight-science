@@ -1,0 +1,126 @@
+// Generated file, DON'T EDIT IT
+package "gaborsight-consumers/psychophysics-sim/lib"
+
+import {
+  "pu-007/gaborsight-science/fit",
+  "pu-007/gaborsight-science/observer",
+  "pu-007/gaborsight-science/staircase",
+}
+
+// Values
+pub fn describe_fit_error(@fit.FitError) -> String
+
+pub fn describe_observer_error(@observer.ObserverError) -> String
+
+pub fn describe_staircase_error(@staircase.StaircaseError) -> String
+
+pub fn error_message(SimError) -> String
+
+pub let fit_slope_max : Double
+
+pub let fit_slope_min : Double
+
+pub fn make_curve(StudyConfig) -> @observer.Curve raise SimError
+
+pub fn make_staircase(StudyConfig) -> @staircase.SessionConfig raise SimError
+
+pub fn parse_step_kind(String) -> StepKind raise SimError
+
+pub fn reason_name(@staircase.EstimateReason) -> String
+
+pub fn simulate_study(StudyConfig) -> StudySummary raise SimError
+
+pub fn simulate_trajectory(StudyConfig, Int64) -> Trajectory raise SimError
+
+pub let staircase_target_accuracy : Double
+
+pub fn summary_csv(StudyConfig, StudySummary) -> String
+
+pub fn summary_json(StudyConfig, StudySummary, Trajectory?) -> String
+
+pub fn validate_config(StudyConfig) -> Unit raise SimError
+
+// Errors
+pub(all) suberror SimError {
+  InvalidArgument(String)
+}
+
+// Types and methods
+pub(all) enum StepKind {
+  Linear
+  Geometric
+}
+pub fn StepKind::name(Self) -> String
+
+pub(all) struct StudyConfig {
+  threshold : Double
+  slope : Double
+  guess_rate : Double
+  lapse_rate : Double
+  start_level : Double
+  min_level : Double
+  max_level : Double
+  step_kind : StepKind
+  decrease_step : Double
+  increase_step : Double
+  decrease_ratio : Double
+  increase_ratio : Double
+  target_reversals : Int32
+  max_valid_trials : Int32
+  discard_initial_reversals : Int32
+  min_used_reversals : Int32
+  simulations : Int32
+  seed : Int64
+  fit_points : Int32
+  fit_repeats : Int32
+}
+pub fn StudyConfig::default() -> Self
+
+pub(all) struct StudySummary {
+  target_level : Double
+  estimated : Int32
+  estimate_rate : Double
+  mean_estimate : Double?
+  mean_error_vs_target : Double?
+  mean_absolute_error_vs_target : Double?
+  rmse_vs_target : Double?
+  mean_error_vs_true_threshold : Double?
+  rmse_vs_true_threshold : Double?
+  mean_valid_trials : Double
+  mean_reversals : Double
+  mean_log10_sd : Double?
+  bound_hit_rate : Double
+  no_valid_responses : Int32
+  not_stopped : Int32
+  insufficient_reversals : Int32
+  bound_dominated : Int32
+  unrepresentable_threshold : Int32
+  reversal_target_stops : Int32
+  valid_trial_limit_stops : Int32
+  no_stop_reason : Int32
+  fit_threshold : Double
+  fit_slope : Double
+  fit_log_likelihood : Double
+  fit_evaluations : Int32
+  fit_at_boundary : Bool
+  fit_observation_count : Int32
+  fit_seed : Int64
+  fit_level_min : Double
+  fit_level_max : Double
+  fit_points : Int32
+  fit_repeats : Int32
+}
+
+pub(all) struct Trajectory {
+  seed : Int64
+  trials : Int32
+  estimate_reason : String
+  threshold : Double?
+  log10_sd : Double?
+  stop_reason : String?
+  csv : String
+}
+
+// Type aliases
+
+// Traits

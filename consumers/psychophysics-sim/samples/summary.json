@@ -1,0 +1,86 @@
+{
+  "schema": "psychophysics-sim-summary-v1",
+  "consumer": "psychophysics-sim",
+  "consumer_version": "0.1.0",
+  "science_module": "pu-007/gaborsight-science",
+  "science_version_tested": "0.5.0",
+  "algorithm_versions": {
+    "observer": "observer-weibull-minstd-v1",
+    "staircase": "staircase-session-v1",
+    "fit": "weibull-fit-grid-v1"
+  },
+  "observer": {
+    "threshold": 0.4,
+    "slope": 2,
+    "guess_rate": 0.5,
+    "lapse_rate": 0.02,
+    "staircase_target_accuracy": 0.7937005259840998,
+    "target_level": 0.3891386692923016
+  },
+  "staircase": {
+    "start_level": 0.4,
+    "min_level": 0.1,
+    "max_level": 0.9,
+    "step_domain": "linear",
+    "decrease_step": 0.05,
+    "increase_step": 0.05,
+    "target_reversals": 4,
+    "max_valid_trials": 30,
+    "discard_initial_reversals": 1,
+    "min_used_reversals": 3
+  },
+  "simulation": {
+    "count": 200,
+    "seed_first": 1,
+    "seed_last": 200
+  },
+  "summary": {
+    "estimated": 191,
+    "estimate_rate": 0.955,
+    "mean_estimate": 0.3900439798950895,
+    "mean_error_vs_target": 0.0009053106027878677,
+    "mean_absolute_error_vs_target": 0.04850401276138765,
+    "rmse_vs_target": 0.06230754597924944,
+    "mean_error_vs_true_threshold": -0.009956020104910535,
+    "rmse_vs_true_threshold": 0.06309146562727912,
+    "mean_valid_trials": 19.255,
+    "mean_reversals": 3.945,
+    "mean_log10_sd": 0.0646508599626427,
+    "bound_hit_rate": 0,
+    "failure_reasons": {
+      "no_valid_responses": 0,
+      "not_stopped": 0,
+      "insufficient_reversals": 9,
+      "bound_dominated": 0,
+      "unrepresentable_threshold": 0
+    },
+    "stop_reasons": {
+      "reversal_target": 191,
+      "valid_trial_limit": 9,
+      "none": 0
+    }
+  },
+  "fit_check": {
+    "seed": 1,
+    "levels": 8,
+    "repeats": 16,
+    "observations": 128,
+    "threshold_min": 0.1,
+    "threshold_max": 0.9,
+    "slope_min": 0.5,
+    "slope_max": 4,
+    "threshold": 0.3773942685935539,
+    "slope": 4,
+    "log_likelihood": -46.256523948494724,
+    "evaluations": 921,
+    "at_boundary": true
+  },
+  "trajectory": {
+    "seed": 7,
+    "trials": 15,
+    "estimate_reason": "Estimated",
+    "threshold": 0.3979057207896392,
+    "log10_sd": 0.05460793848436367,
+    "stop_reason": "ReversalTarget"
+  }
+}

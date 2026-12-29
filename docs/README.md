@@ -20,6 +20,7 @@ Documentation is organized by reader task. Code, public `.mbti` interfaces, and 
 - **Tumbling E optotype mask**: [Reading the Tumbling E Mask](tutorials/tumbling-e-mask.md) ([简体中文](zh-CN/tutorials/tumbling-e-mask.md))
 - **Three-Gabor lateral masking limits**: [What the protocols measure](lateral-masking.md) ([简体中文](zh-CN/lateral-masking.md))
 - **Contrast sensitivity & CSF**: [From a detection threshold](tutorials/contrast-sensitivity.md) ([简体中文](zh-CN/tutorials/contrast-sensitivity.md))
+- **Independent consumers**: [Standalone MoonBit tools and ecosystem survey](independent-consumers.md) ([简体中文](zh-CN/independent-consumers.md))
 - **Psychometric functions**: [Weibull model and parameters](tutorials/weibull-psychometric.md) ([简体中文](zh-CN/tutorials/weibull-psychometric.md))
 - **Likelihood & fit uncertainty**: [Fit quality, profile likelihood, bootstrap](tutorials/fit-likelihood.md) ([简体中文](zh-CN/tutorials/fit-likelihood.md))
 - **Simulated observers & bias**: [Deterministic ensembles and measurement bias](tutorials/simulated-observers.md) ([简体中文](zh-CN/tutorials/simulated-observers.md))

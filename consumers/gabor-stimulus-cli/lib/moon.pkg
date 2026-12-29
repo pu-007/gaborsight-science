@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "pu-007/gaborsight-science/frame",
+  "pu-007/gaborsight-science/gabor",
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/photometry",
+}
+
+import {
+  "gaborsight-consumers/gabor-stimulus-cli/lib" @stim,
+} for "test"
