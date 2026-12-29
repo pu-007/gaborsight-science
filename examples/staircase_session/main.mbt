@@ -42,9 +42,7 @@ fn main {
     start_level=0.5,
     min_level=0.125,
     max_level=1.0,
-    step_domain=@staircase.Geometric,
-    decrease_ratio=0.5,
-    increase_ratio=2.0,
+    step_domain=@staircase.Geometric(decrease_ratio=0.5, increase_ratio=2.0),
     target_reversals=3,
     max_valid_trials=30,
     discard_initial_reversals=1,
@@ -53,8 +51,14 @@ fn main {
   let responses = [true, true, true, false, true, true, true, false]
   let mut session = @staircase.Session::new(cfg)
   println(@staircase.algorithm_version)
+  let (domain, decrease_ratio, increase_ratio) = match cfg.step_domain {
+    @staircase.Geometric(decrease_ratio~, increase_ratio~) =>
+      ("geometric", decrease_ratio, increase_ratio)
+    @staircase.Linear(decrease_step~, increase_step~) =>
+      ("linear", decrease_step, increase_step)
+  }
   println(
-    "config start=\{cfg.start_level} min=\{cfg.min_level} max=\{cfg.max_level} decrease_ratio=\{cfg.decrease_ratio} increase_ratio=\{cfg.increase_ratio} target_reversals=\{cfg.target_reversals} max_valid_trials=\{cfg.max_valid_trials} discard_initial_reversals=\{cfg.discard_initial_reversals} min_used_reversals=\{cfg.min_used_reversals}",
+    "config start=\{cfg.start_level} min=\{cfg.min_level} max=\{cfg.max_level} domain=\{domain} decrease_ratio=\{decrease_ratio} increase_ratio=\{increase_ratio} target_reversals=\{cfg.target_reversals} max_valid_trials=\{cfg.max_valid_trials} discard_initial_reversals=\{cfg.discard_initial_reversals} min_used_reversals=\{cfg.min_used_reversals}",
   )
   println(
     "trial\tcorrect\tstep\tbefore\tafter\tmoved\treversal\tvalid\treversals\tbound_hits\tstop",

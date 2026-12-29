@@ -14,9 +14,7 @@ fn config(
     start_level~,
     min_level~,
     max_level~,
-    step_domain=@staircase.Geometric,
-    decrease_ratio~,
-    increase_ratio~,
+    step_domain=@staircase.Geometric(decrease_ratio~, increase_ratio~),
     target_reversals~,
     max_valid_trials~,
     discard_initial_reversals~,
@@ -505,4 +503,115 @@ test "bound dominance uses the ceiling half for an odd valid count" {
   assert_eq(session.valid_count(), 5)
   assert_eq(session.bound_hit_count(), 2)
   assert_eq(session.estimate().reason, @staircase.InsufficientReversals)
+}
+
+///|
+fn linear_config(
+  start_level~ : Double = 0.5,
+  min_level~ : Double = 0.1,
+  max_level~ : Double = 0.9,
+  decrease_step~ : Double = 0.1,
+  increase_step~ : Double = 0.1,
+  target_reversals~ : Int32 = 2,
+  max_valid_trials~ : Int32 = 20,
+  discard_initial_reversals~ : Int32 = 0,
+  min_used_reversals~ : Int32 = 1,
+) -> @staircase.SessionConfig raise @staircase.StaircaseError {
+  @staircase.SessionConfig::new(
+    start_level~,
+    min_level~,
+    max_level~,
+    step_domain=@staircase.Linear(decrease_step~, increase_step~),
+    target_reversals~,
+    max_valid_trials~,
+    discard_initial_reversals~,
+    min_used_reversals~,
+  )
+}
+
+///|
+test "linear step domain updates by additive steps and estimates reversals" {
+  let cfg = linear_config(target_reversals=2, max_valid_trials=20)
+  let (session, transitions) = play(cfg, [
+    true, true, true, false, true, true, true, false,
+  ])
+  assert_eq(session.valid_count(), 7)
+  assert_eq(session.reversal_count(), 2)
+  assert_eq(session.bound_hit_count(), 0)
+  assert_true((transitions[2].level_after - 0.4).abs() <= 1.0e-15)
+  assert_true((transitions[3].level_after - 0.5).abs() <= 1.0e-15)
+  assert_true(transitions[3].reversal)
+  assert_eq(transitions[7].step, @staircase.Hold)
+  assert_true(!transitions[7].moved)
+  assert_eq(session.stop_reason(), Some(@staircase.ReversalTarget))
+  let estimate = session.estimate()
+  assert_eq(estimate.reason, @staircase.Estimated)
+  let expected = (0.4 * 0.5).sqrt()
+  assert_true((estimate.threshold.unwrap() - expected).abs() <= 1.0e-15)
+  let expected_sd = @math.log10(0.4 / 0.5).abs() / 2.0.sqrt()
+  assert_true((estimate.log10_sd.unwrap() - expected_sd).abs() <= 1.0e-14)
+}
+
+///|
+test "linear steps clamp at bounds without creating reversals on non-movement" {
+  let cfg = linear_config(
+    start_level=0.2,
+    min_level=0.1,
+    max_level=0.3,
+    target_reversals=2,
+    max_valid_trials=10,
+  )
+  let (session, transitions) = play(cfg, [
+    true, true, true, false, true, true, true,
+  ])
+  assert_eq(session.valid_count(), 7)
+  assert_eq(session.reversal_count(), 2)
+  assert_true(transitions[2].moved)
+  assert_true((transitions[2].level_after - 0.1).abs() <= 1.0e-15)
+  assert_true(!transitions[2].reversal)
+  assert_eq(transitions[3].step, @staircase.Increase)
+  assert_true((transitions[3].level_after - 0.2).abs() <= 1.0e-15)
+  assert_true(transitions[3].reversal)
+  assert_eq(transitions[5].step, @staircase.Hold)
+  assert_true(!transitions[5].moved)
+  assert_eq(session.bound_hit_count(), 2)
+  assert_true(transitions[6].moved)
+  assert_eq(transitions[6].step, @staircase.Decrease)
+  assert_true(transitions[6].reversal)
+  assert_true((transitions[6].level_after - 0.1).abs() <= 1.0e-15)
+  assert_eq(session.stop_reason(), Some(@staircase.ReversalTarget))
+  let clamped = linear_config(
+    start_level=0.1,
+    min_level=0.1,
+    max_level=0.3,
+    target_reversals=1,
+    max_valid_trials=5,
+  )
+  let (still, still_transitions) = play(clamped, [true, true, true])
+  assert_eq(still.bound_hit_count(), 1)
+  assert_eq(still.reversal_count(), 0)
+  assert_true(!still_transitions[2].moved)
+  assert_true(!still_transitions[2].reversal)
+  assert_true((still.level() - 0.1).abs() <= 1.0e-15)
+}
+
+///|
+test "linear step domain rejects non-positive or non-finite steps" {
+  for
+    bad in [
+      @double.not_a_number, @double.infinity, @double.neg_infinity, 0.0, -0.1,
+    ] {
+    try linear_config(decrease_step=bad) catch {
+      @staircase.InvalidDecreaseStep => ()
+      err => raise err
+    } noraise {
+      _ => fail("accepted an invalid linear decrease step")
+    }
+    try linear_config(increase_step=bad) catch {
+      @staircase.InvalidIncreaseStep => ()
+      err => raise err
+    } noraise {
+      _ => fail("accepted an invalid linear increase step")
+    }
+  }
 }

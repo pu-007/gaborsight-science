@@ -91,9 +91,9 @@
 
 ### 确定性会话与阈值估计（`staircase`）
 
-`SessionConfig::new` 校验一份配置记录：`start_level`、`min_level`、`max_level`、`step_domain = Geometric`、`decrease_ratio`、`increase_ratio`、`target_reversals`、`max_valid_trials`、`discard_initial_reversals` 和 `min_used_reversals`。水平是同一调用方选定单位（例如名义对比度）内的有限正数；比值是无量纲乘数，要求 `0 < decrease_ratio < 1` 且 `increase_ratio > 1`。构造检查拒绝非有限或非正的水平或比值、`min_level >= max_level`、起点超出闭区间、非法计数，以及 `discard_initial_reversals + min_used_reversals > target_reversals`，并以明确的 `StaircaseError` 报错。
+`SessionConfig::new` 校验一份配置记录：`start_level`、`min_level`、`max_level`、`step_domain`（`Geometric(decrease_ratio~, increase_ratio~)` 为无量纲乘数比，`Linear(decrease_step~, increase_step~)` 为与水平同单位的加性步长）、`target_reversals`、`max_valid_trials`、`discard_initial_reversals` 和 `min_used_reversals`。水平是同一调用方选定单位（例如名义对比度或角度）内的有限正数；几何比值满足 `0 < decrease_ratio < 1` 且 `increase_ratio > 1`；线性步长有限且为正。构造检查拒绝非有限或非正的水平、非法比值或步长、`min_level >= max_level`、起点超出闭区间、非法计数，以及 `discard_initial_reversals + min_used_reversals > target_reversals`，并以明确的 `StaircaseError` 报错。
 
-`Session::new(config)` 从配置起点开始。`Session::respond(correct~)` 只接收有效回答，返回 `(Session, Transition)`。`Transition` 记录请求的 `Step`、`level_before`、`level_after`、`moved` 与 `reversal`。非 `Hold` 请求按对应乘数比缩放水平，再夹到闭区间边界；未夹取目标 `<= min_level` 或 `>= max_level` 时 `bound_hit_count` 加一。只有实际移动才建立方向：夹取后 `moved = false` 的请求不改变方向，也不产生反转。仅实际移动方向发生变化时计为反转，反转水平记录移动前的 `level_before`。每次有效回答后按以下优先级检查停止：反转数达到 `target_reversals` 时 `stop_reason()` 为 `Some(ReversalTarget)`，即使该次回答同时达到 `max_valid_trials` 仍优先；否则有效试次数达到 `max_valid_trials` 时为 `Some(ValidTrialLimit)`。停止后再次调用 `respond` 不改变会话，只返回无操作 `Hold` 转移。访问器提供 `level()`、`valid_count()`、`reversal_count()`、`bound_hit_count()` 与 `stop_reason()`。
+`Session::new(config)` 从配置起点开始。`Session::respond(correct~)` 只接收有效回答，返回 `(Session, Transition)`。`Transition` 记录请求的 `Step`、`level_before`、`level_after`、`moved` 与 `reversal`。非 `Hold` 请求在 `Geometric` 下按对应乘数比缩放水平、在 `Linear` 下加或减对应步长，再夹到闭区间边界；未夹取目标 `<= min_level` 或 `>= max_level` 时 `bound_hit_count` 加一。只有实际移动才建立方向：夹取后 `moved = false` 的请求不改变方向，也不产生反转。仅实际移动方向发生变化时计为反转，反转水平记录移动前的 `level_before`。每次有效回答后按以下优先级检查停止：反转数达到 `target_reversals` 时 `stop_reason()` 为 `Some(ReversalTarget)`，即使该次回答同时达到 `max_valid_trials` 仍优先；否则有效试次数达到 `max_valid_trials` 时为 `Some(ValidTrialLimit)`。停止后再次调用 `respond` 不改变会话，只返回无操作 `Hold` 转移。访问器提供 `level()`、`valid_count()`、`reversal_count()`、`bound_hit_count()` 与 `stop_reason()`。
 
 `Session::estimate()` 只为已停止会话报告数值阈值。原因优先级为：无有效回答 `NoValidResponses`、尚未停止 `NotStopped`、边界主导 `BoundDominated`（边界命中数至少占有效回答数一半：`bound_hit_count >= valid_count - valid_count / 2`）、可用反转不足 `InsufficientReversals`（丢弃最早的 `discard_initial_reversals` 个反转水平后剩余反转数少于 `min_used_reversals`）、还原后的几何均值不是有限正数 `UnrepresentableThreshold`、已估计 `Estimated`。阈值是所使用反转水平的几何均值：取 log10 均值后再用 `10^x` 还原，单位与会话水平相同。`log10_sd` 是这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不是 0；反转数不是置信区间。`algorithm_version` 为 `staircase-session-v1`，应与重放记录一起保存。
 
@@ -103,11 +103,19 @@
 moon run examples/staircase_session --target js | python3 validation/staircase_session.py
 ```
 
-示例丢弃首个反转 0.25，使用反转 0.5 与 0.25，报告阈值 `0.3535533905932738` 和 `log10_sd=0.2128603512745581`。`moon test staircase --deny-warn --target js` 运行规则与会话测试。库不拟合心理测量函数，不提供置信区间，不模拟观察者，不跨频率汇总，也不作临床解释。无效尝试、去重、持久化与恢复由宿主负责；每个有效回答只提交一次。
+示例丢弃首个反转 0.25，使用反转 0.5 与 0.25，报告阈值 `0.3535533905932738` 和 `log10_sd=0.2128603512745581`。`moon test staircase --deny-warn --target js` 运行规则与会话测试。`staircase` 包本身不拟合心理测量函数，不提供置信区间，不模拟观察者，也不跨频率汇总；独立的 `observer` 与 `fit` 包提供确定性模拟与 Weibull 似然拟合。任何包都不作临床解释。无效尝试、去重、持久化与恢复由宿主负责；每个有效回答只提交一次。
 
 ![连对六次下调两次，15 次有效应答中有 4 次反转，阈值待估。](../images/staircase-trajectory.svg)
 
 *图版 4 · 阶梯轨迹与阈值报告契约（合成示意图，重建命令：`python3 validation/figures.py`）。图中 15 次有效回答只达到 4 次反转，未达到示例的 6 次反转或 40 次有效回答停止条件，因此不报告阈值。库已实现 `Streak::respond` 以及确定性 `Session`/`Session::estimate` 接口；图中轨迹仅作示意，不是库运行的逐次重放。[原尺寸 SVG](../images/staircase-trajectory.svg) · [形式化证明](../proof.md)*
+
+### 模拟观察者与 Weibull 拟合（`observer`、`fit`）
+
+`observer` 计算 `p(x) = γ + (1 − γ − δ)(1 − exp(−(x/T)^β))`，对严格位于 `(γ, 1 − δ)` 的目标正确率反解曲线，并用显式种子（`1..=2147483646`）以 `(48271 × state) mod 2147483647` 抽取确定性伯努利回答。`simulate_session` 重放 `@staircase.Session` 直到停止，保留逐试次水平、概率、均匀变量、转移与状态链。`fit` 在固定比率下对阈值的斜率最大化伯努利对数似然：先用 33 × 17 的 log10 网格粗搜，再用 8 邻域模式搜索精修（步长减半，步长至多 `1e-10` 或满 256 轮）；似然因子下限 `1e-15`，`at_boundary` 标记距任一界 `1e-9` 以内的拟合。结果为确定性点估计，不提供置信区间或临床解释。
+
+```sh
+moon run examples/psychometric --target js | python3 validation/psychometric.py
+```
 
 ### 生成并重放两时段计划
 

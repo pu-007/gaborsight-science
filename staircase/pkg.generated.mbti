@@ -18,6 +18,8 @@ pub(all) suberror StaircaseError {
   StartOutsideBounds
   InvalidDecreaseRatio
   InvalidIncreaseRatio
+  InvalidDecreaseStep
+  InvalidIncreaseStep
   InvalidTargetReversals
   InvalidMaxValidTrial
   InvalidDiscardReversals
@@ -61,14 +63,12 @@ pub struct SessionConfig {
   min_level : Double
   max_level : Double
   step_domain : StepDomain
-  decrease_ratio : Double
-  increase_ratio : Double
   target_reversals : Int32
   max_valid_trials : Int32
   discard_initial_reversals : Int32
   min_used_reversals : Int32
 }
-pub fn SessionConfig::new(start_level~ : Double, min_level~ : Double, max_level~ : Double, step_domain~ : StepDomain, decrease_ratio~ : Double, increase_ratio~ : Double, target_reversals~ : Int32, max_valid_trials~ : Int32, discard_initial_reversals~ : Int32, min_used_reversals~ : Int32) -> Self raise StaircaseError
+pub fn SessionConfig::new(start_level~ : Double, min_level~ : Double, max_level~ : Double, step_domain~ : StepDomain, target_reversals~ : Int32, max_valid_trials~ : Int32, discard_initial_reversals~ : Int32, min_used_reversals~ : Int32) -> Self raise StaircaseError
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Step {
@@ -79,7 +79,8 @@ pub(all) enum Step {
 
 #derive(Eq, @debug.Debug)
 pub(all) enum StepDomain {
-  Geometric
+  Geometric(decrease_ratio~ : Double, increase_ratio~ : Double)
+  Linear(decrease_step~ : Double, increase_step~ : Double)
 }
 
 #derive(Eq, @debug.Debug)

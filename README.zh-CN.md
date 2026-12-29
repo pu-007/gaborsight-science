@@ -8,8 +8,8 @@
 
 **科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
-- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.4.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
-- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，0.4.0 新增拥挤阵列与移图 Gabor 协议，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
+- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.5.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
+- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，0.4.0 新增拥挤阵列与移图 Gabor 协议，0.5.0 新增线性阶梯步长、模拟观察者与确定性 Weibull 拟合，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
 - **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
 ## 从源码生成第一帧
@@ -59,7 +59,8 @@ MoonBit 生态中已有用于分析图像的[滤波器](https://mooncakes.io/doc
 | 拥挤阵列 | [拥挤](crowding/) | 校对视标大小、中心距与间隙，渲染居中窗口中不带/带中心视标的最近邻量化缓冲。 |
 | 移图方向 | [移图 Gabor](moving_gabor/) | 推导方向顺序、两时段目标、载波轴、向外取整的支撑布局与一次局部帧合成。 |
 | 试次重放 | [两时段计划](two_interval/) | 记录目标时段与抽题前后的随机状态。 |
-| 自适应对比度 | [阶梯](staircase/) | 三下一上规则返回连对状态和调整方向；受检几何会话补充上下限、反转计数、停止原因和几何均值阈值估计。[规则测试](staircase/rule_test.mbt) · [会话测试](staircase/session_test.mbt) · [示例](examples/staircase_session/main.mbt) · [历史反例](docs/provenance.md) |
+| 自适应对比度 | [阶梯](staircase/) | 三下一上规则返回连对状态和调整方向；受检几何或线性会话补充上下限、反转计数、停止原因和几何均值阈值估计。[规则测试](staircase/rule_test.mbt) · [会话测试](staircase/session_test.mbt) · [示例](examples/staircase_session/main.mbt) · [历史反例](docs/provenance.md) |
+| 模拟观察者与拟合 | [观察者](observer/) · [拟合](fit/) | 计算与反解 Weibull 曲线，抽取确定性观察者回答，重放阶梯模拟，并以确定性似然网格与模式搜索拟合阈值和斜率。[观察者说明](observer/README.md) · [拟合说明](fit/README.md) · [示例](examples/psychometric/main.mbt) |
 
 ## MoonBit 设计与跨平台复用
 
@@ -98,7 +99,7 @@ moon test staircase --deny-warn
 ## 验证结果与适用范围
 
 - **数值。** 独立参考程序按约定容差比较线性光样本。七组合成场景在每个后端都有 42,461 个灰度字节精确匹配。比较对象是原始缓冲，不是截图。
-- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 116 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
+- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 134 项测试。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
 - **契约。** 默认模型下，`moon prove` 和 Z3 验证了帧索引 18 个、阶梯 2 个、两时段计划 2 个证明目标。结论只覆盖指定前提和程序行为，不证明浮点精度或实验假设。
 - **复核。** [Workspace 的分工](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开。MoonBit 官方 Skills、自动生成的 `.mbti` 接口和可执行反例，让低成本模型也能重复核对一条规则，无须重新理解整个应用。
 
@@ -116,7 +117,7 @@ moon test staircase --deny-warn
 
 ## 当前范围与许可
 
-当前源码已支持[多 Gabor 布局和三图渲染](docs/zh-CN/triplet.md)以及带显式停止与失败原因的[阶梯会话和估计](staircase/estimate.mbt)。模拟观察者、心理测量函数拟合、置信区间和宿主会话存储仍在规划中。尝试记录、历史和导出由应用负责。示例只使用合成输入，物理亮度、发光时延和临床结果需另行验证。
+当前源码已支持[多 Gabor 布局和三图渲染](docs/zh-CN/triplet.md)、支持几何或线性步长且带显式停止与失败原因的[阶梯会话和估计](staircase/estimate.mbt)、[确定性模拟观察者与阶梯模拟](observer/README.md)，以及[确定性 Weibull 似然拟合](fit/README.md)。置信区间和宿主会话存储仍在规划中。尝试记录、历史和导出由应用负责。示例只使用合成输入，物理亮度、发光时延和临床结果需另行验证。
 
 原作的原创代码采用 MIT 许可。Science 重新实现了计算方法，不分发旧界面或第三方教程。
 

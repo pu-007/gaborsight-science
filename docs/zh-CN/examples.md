@@ -17,6 +17,7 @@
 | **两时段计划与重试** | [`examples/two_interval/main.mbt`](../../examples/two_interval/main.mbt) | `moon run examples/two_interval` | 第 1 题只抽一次 `1 → 48271`，重试保持原计划，第 2 题推进到 `182605794`。 |
 | **提交一次两时段应答** | [内存示例](../../two_interval/commit.mbt.md) | `moon test two_interval/commit.mbt.md --target all --deny-warn` | 重试保持游标和连对状态，有效应答只提交一次并返回阶梯方向。 |
 | **阶梯会话与阈值估计** | [`examples/staircase_session/main.mbt`](../../examples/staircase_session/main.mbt) | `moon run examples/staircase_session --target js \| python3 validation/staircase_session.py` | 8 次有效试次、3 次反转，丢弃首次后使用 2 次；阈值 `0.3535533905932738`，`log10_sd=0.2128603512745581` |
+| **Weibull 观察者、线性阶梯与似然拟合** | [`examples/psychometric/main.mbt`](../../examples/psychometric/main.mbt) | `moon run examples/psychometric --target js \| python3 validation/psychometric.py` | 7 次模拟试次、192 条观测；拟合阈值 `0.476011108662`、斜率 `2.26612441613`、`evaluations=929`；4 组 200 种子集合摘要；最大误差 `7.22e-16` |
 | **单目标 Gabor 帧** | [`examples/generate_stimulus/main.mbt`](../../examples/generate_stimulus/main.mbt) | `moon run examples/generate_stimulus --target native \| python3 validation/frame.py` | `Exact gray8 matches: 42461`（`center` 索引 12：`L=0.7 → gray8=218`） |
 | **间距单位换算** | [`examples/spacing/main.mbt`](../../examples/spacing/main.mbt) | `moon run examples/spacing \| python3 validation/spacing.py` | `3 wavelengths at 6 cpd = 0.5 deg`（4 行，最大误差 `≤ 1 ULP`） |
 | **显示几何与 Nyquist** | [`examples/geometry/main.mbt`](../../examples/geometry/main.mbt) | `moon run examples/geometry \| python3 validation/geometry.py` | 全屏 `3840 px = 42.013578861543714 deg`，36 样本全部通过 |
@@ -44,4 +45,4 @@
 
 ## 相关设计
 
-[两时段计划](user-guide.md#生成并重放两时段计划)可重放单题的目标顺序。[宿主试次与会话设计](../design.md#宿主试次与会话设计)说明会话记录、回放与导出。观察者模拟仍在规划中。[验证清单](../validation.md)
+[两时段计划](user-guide.md#生成并重放两时段计划)可重放单题的目标顺序。[宿主试次与会话设计](../design.md#宿主试次与会话设计)说明会话记录、回放与导出。观察者模拟与确定性 Weibull 拟合已分别在 `observer` 与 `fit` 实现；宿主会话存储仍在规划中。[验证清单](../validation.md)

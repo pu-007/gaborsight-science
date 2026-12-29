@@ -35,4 +35,4 @@ moon test tumbling_e --target all --deny-warn
 moon run examples/tumbling_e | python3 validation/tumbling_e.py
 ```
 
-The package covers binary geometry only. Non-integer scaling, anti-aliasing, font rendering, and multi-item crowding arrays are outside `tumbling_e` (crowding arrays are planned in [Experiment Engine Design](../design.md)).
+The package covers binary geometry only. Non-integer scaling, anti-aliasing, font rendering, and multi-item crowding arrays are outside `tumbling_e` (crowding arrays are implemented in the [crowding package](../crowding/README.md)).

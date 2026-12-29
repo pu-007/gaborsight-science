@@ -1,0 +1,54 @@
+// Generated file, DON'T EDIT IT
+package "pu-007/gaborsight-science/fit"
+
+import {
+  "moonbitlang/core/debug",
+  "pu-007/gaborsight-science/observer",
+}
+
+// Values
+pub let algorithm_version : String
+
+pub fn fit_weibull(ReadOnlyArray[Observation], config~ : FitConfig) -> Fit raise FitError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror FitError {
+  InvalidGuessRate
+  InvalidLapseRate
+  InvalidRates
+  InvalidThresholdBounds
+  InvalidSlopeBounds
+  InvalidLevel
+  NoObservations
+  NonFiniteLikelihood
+  UnrepresentableCurve
+}
+
+// Types and methods
+pub struct Fit {
+  curve : @observer.Curve
+  log_likelihood : Double
+  evaluations : Int32
+  at_boundary : Bool
+}
+
+pub struct FitConfig {
+  guess_rate : Double
+  lapse_rate : Double
+  threshold_min : Double
+  threshold_max : Double
+  slope_min : Double
+  slope_max : Double
+}
+pub fn FitConfig::new(guess_rate~ : Double, lapse_rate~ : Double, threshold_min~ : Double, threshold_max~ : Double, slope_min~ : Double, slope_max~ : Double) -> Self raise FitError
+
+pub struct Observation {
+  level : Double
+  correct : Bool
+}
+pub fn Observation::new(level~ : Double, correct~ : Bool) -> Self raise FitError
+
+// Type aliases
+
+// Traits

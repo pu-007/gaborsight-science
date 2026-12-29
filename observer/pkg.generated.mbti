@@ -1,0 +1,83 @@
+// Generated file, DON'T EDIT IT
+package "pu-007/gaborsight-science/observer"
+
+import {
+  "moonbitlang/core/debug",
+  "pu-007/gaborsight-science/staircase",
+}
+
+// Values
+pub let algorithm_version : String
+
+pub fn simulate_session(curve~ : Curve, config~ : @staircase.SessionConfig, seed~ : Int64) -> Simulation raise ObserverError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ObserverError {
+  InvalidThreshold
+  InvalidSlope
+  InvalidGuessRate
+  InvalidLapseRate
+  InvalidRates
+  InvalidLevel
+  InvalidAccuracy
+  InvalidSeed
+  Unrepresentable
+}
+
+// Types and methods
+pub struct Curve {
+  threshold : Double
+  slope : Double
+  guess_rate : Double
+  lapse_rate : Double
+}
+pub fn Curve::level_for_accuracy(Self, accuracy~ : Double) -> Double raise ObserverError
+pub fn Curve::new(threshold~ : Double, slope~ : Double, guess_rate~ : Double, lapse_rate~ : Double) -> Self raise ObserverError
+pub fn Curve::probability(Self, level~ : Double) -> Double raise ObserverError
+
+pub struct Observer {
+  curve : Curve
+  state : Int64
+}
+pub fn Observer::curve(Self) -> Curve
+pub fn Observer::new(curve~ : Curve, seed~ : Int64) -> Self raise ObserverError
+pub fn Observer::respond(Self, level~ : Double) -> (Self, Response) raise ObserverError
+pub fn Observer::state(Self) -> Int64
+
+pub struct Response {
+  level : Double
+  correct : Bool
+  probability : Double
+  uniform : Double
+  state_before : Int64
+  state_after : Int64
+}
+
+pub struct SimulatedTrial {
+  index : Int32
+  level_before : Double
+  probability : Double
+  uniform : Double
+  correct : Bool
+  step : @staircase.Step
+  level_after : Double
+  moved : Bool
+  reversal : Bool
+  state_before : Int64
+  state_after : Int64
+}
+
+pub struct Simulation {
+  curve : Curve
+  config : @staircase.SessionConfig
+  seed : Int64
+  trials : Array[SimulatedTrial]
+  estimate : @staircase.Estimate
+  stop_reason : @staircase.StopReason?
+  final_level : Double
+}
+
+// Type aliases
+
+// Traits

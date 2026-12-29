@@ -8,6 +8,7 @@ CONFIG = {
     'start': 0.5,
     'min': 0.125,
     'max': 1.0,
+    'domain': 'geometric',
     'decrease_ratio': 0.5,
     'increase_ratio': 2.0,
     'target_reversals': 3,
@@ -138,13 +139,16 @@ def main():
     if lines[0] != VERSION:
         sys.exit(f'unexpected algorithm version: {lines[0]!r}')
     config_fields = lines[1].split()
-    if not config_fields or config_fields[0] != 'config' or len(config_fields) != 10:
+    if not config_fields or config_fields[0] != 'config' or len(config_fields) != 11:
         sys.exit(f'invalid config line: {lines[1]!r}')
     config = dict(field.split('=', 1) for field in config_fields[1:])
     if set(config) != set(CONFIG):
         sys.exit(f'config keys differ: {sorted(config)}')
     for key, expected in CONFIG.items():
-        if key in INT_KEYS:
+        if key == 'domain':
+            if config[key] != expected:
+                sys.exit(f'config domain: expected {expected}, got {config[key]!r}')
+        elif key in INT_KEYS:
             if not config[key].isdigit() or int(config[key]) != expected:
                 sys.exit(f'config {key}: expected {expected}, got {config[key]!r}')
         elif abs(float(config[key]) - expected) > TOLERANCE:

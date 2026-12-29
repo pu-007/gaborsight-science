@@ -103,20 +103,20 @@
 - `pub(all) enum Streak { Zero; One; Two }` 与 `pub(all) enum Step { Hold; Increase; Decrease }`（`#derive(Eq, @debug.Debug)`）。
 - `pub fn Streak::respond(Self, correct~ : Bool) -> (Self, Step)` — 连对三次依次返回 `Hold`、`Hold`、`Decrease` 并清零，有效但答错返回 `(Zero, Increase)`。宿主判定有效性并仅提交一次。`Step` 只给调整方向，可用于自定义步长规则，或改用下方受检会话。
 - `pub let algorithm_version : String` 为 `staircase-session-v1`，应随会话与重放记录保存。
-- `pub(all) enum StepDomain { Geometric }` 标明已实现的唯一步长域：非 `Hold` 步将正水平乘以无量纲比值。
+- `pub(all) enum StepDomain { Geometric(decrease_ratio~ : Double, increase_ratio~ : Double); Linear(decrease_step~ : Double, increase_step~ : Double) }` 选择步长域。`Geometric` 将正水平乘以无量纲比值（`0 < decrease_ratio < 1`、`increase_ratio > 1`）；`Linear` 在水平同单位下加减正增量（`decrease_step > 0`、`increase_step > 0`）。
 - `pub(all) enum StopReason { ReversalTarget; ValidTrialLimit }` 在停止后以 `Some(reason)` 返回；`None` 表示仍在进行。
-- `pub(all) suberror StaircaseError { InvalidStartLevel; InvalidMinLevel; InvalidMaxLevel; InvalidBounds; StartOutsideBounds; InvalidDecreaseRatio; InvalidIncreaseRatio; InvalidTargetReversals; InvalidMaxValidTrial; InvalidDiscardReversals; InvalidMinUsedReversals; IncompatibleReversalCounts }` 标明被拒绝的配置类别。
-- `pub struct SessionConfig { start_level; min_level; max_level; step_domain; decrease_ratio; increase_ratio; target_reversals; max_valid_trials; discard_initial_reversals; min_used_reversals }`（水平与比值为 `Double`，计数为 `Int32`）。
-- `pub fn SessionConfig::new(start_level~, min_level~, max_level~, step_domain~, decrease_ratio~, increase_ratio~, target_reversals~, max_valid_trials~, discard_initial_reversals~, min_used_reversals~) -> Self raise StaircaseError`
-  - **单位与输入域**：`start_level`、`min_level`、`max_level` 为同一调用方单位下的有限正水平，满足 `min_level <= start_level <= max_level` 且 `min_level < max_level`。比值为有限数，`0 < decrease_ratio < 1`、`increase_ratio > 1`。计数满足 `target_reversals >= 1`、`max_valid_trials >= 1`、`discard_initial_reversals >= 0`、`min_used_reversals >= 1`，且 `discard_initial_reversals + min_used_reversals <= target_reversals`。
+- `pub(all) suberror StaircaseError { InvalidStartLevel; InvalidMinLevel; InvalidMaxLevel; InvalidBounds; StartOutsideBounds; InvalidDecreaseRatio; InvalidIncreaseRatio; InvalidDecreaseStep; InvalidIncreaseStep; InvalidTargetReversals; InvalidMaxValidTrial; InvalidDiscardReversals; InvalidMinUsedReversals; IncompatibleReversalCounts }` 标明被拒绝的配置类别。
+- `pub struct SessionConfig { start_level; min_level; max_level; step_domain; target_reversals; max_valid_trials; discard_initial_reversals; min_used_reversals }`（水平为 `Double`，计数为 `Int32`；比值或步长位于 `step_domain` 内）。
+- `pub fn SessionConfig::new(start_level~, min_level~, max_level~, step_domain~, target_reversals~, max_valid_trials~, discard_initial_reversals~, min_used_reversals~) -> Self raise StaircaseError`
+  - **单位与输入域**：`start_level`、`min_level`、`max_level` 为同一调用方单位下的有限正水平，满足 `min_level <= start_level <= max_level` 且 `min_level < max_level`。`Geometric` 比值为有限数，`0 < decrease_ratio < 1`、`increase_ratio > 1`；`Linear` 步长为水平同单位的有限正数（分别以 `InvalidDecreaseRatio`、`InvalidIncreaseRatio`、`InvalidDecreaseStep`、`InvalidIncreaseStep` 拒绝）。计数满足 `target_reversals >= 1`、`max_valid_trials >= 1`、`discard_initial_reversals >= 0`、`min_used_reversals >= 1`，且 `discard_initial_reversals + min_used_reversals <= target_reversals`。
 - `type Session` 不透明。`Session::new(config : SessionConfig) -> Session` 从 `start_level` 与 `Zero` 连对状态开始，计数清零。
   - `Session::level(Self) -> Double` 返回当前水平。
   - `Session::valid_count(Self) -> Int32`、`Session::reversal_count(Self) -> Int32`、`Session::bound_hit_count(Self) -> Int32` 与 `Session::stop_reason(Self) -> StopReason?` 提供审计状态。
   - `pub struct Transition { step : Step; level_before : Double; level_after : Double; moved : Bool; reversal : Bool }`。
-  - `Session::respond(Self, correct~ : Bool) -> (Self, Transition)` 消费一次有效回答。`Hold` 保持水平；`Decrease` 乘 `decrease_ratio`；`Increase` 乘 `increase_ratio`；结果夹到 `[min_level, max_level]`。非 `Hold` 请求的未夹取目标 `<= min_level` 或 `>= max_level` 记一次边界命中。只有实际移动才建立方向；夹取后未移动的请求不改变方向，也不产生反转。仅实际移动方向变化时计为反转，记录的水平为 `level_before`。每次有效回答后检查停止：达到 `target_reversals` 返回 `ReversalTarget`，即使同一次回答也达到 `max_valid_trials` 仍优先；否则达到 `max_valid_trials` 返回 `ValidTrialLimit`。停止后 `respond` 返回原会话和无操作 `Hold` 转移。
+  - `Session::respond(Self, correct~ : Bool) -> (Self, Transition)` 消费一次有效回答。`Hold` 保持水平；`Decrease` 在 `Geometric` 下乘 `decrease_ratio`、在 `Linear` 下减 `decrease_step`；`Increase` 乘 `increase_ratio` 或加 `increase_step`；结果夹到 `[min_level, max_level]`。非 `Hold` 请求的未夹取目标 `<= min_level` 或 `>= max_level` 记一次边界命中。只有实际移动才建立方向；夹取后未移动的请求不改变方向，也不产生反转。仅实际移动方向变化时计为反转，记录的水平为 `level_before`。每次有效回答后检查停止：达到 `target_reversals` 返回 `ReversalTarget`，即使同一次回答也达到 `max_valid_trials` 仍优先；否则达到 `max_valid_trials` 返回 `ValidTrialLimit`。停止后 `respond` 返回原会话和无操作 `Hold` 转移。
 - `pub(all) enum EstimateReason { Estimated; NoValidResponses; NotStopped; InsufficientReversals; BoundDominated; UnrepresentableThreshold }`（`#derive(Eq, @debug.Debug)`）。
 - `pub struct Estimate { reason; threshold : Double?; log10_sd : Double?; valid_count; reversal_count; used_reversal_count; bound_hit_count }`。
-- `Session::estimate(Self) -> Estimate` — 优先级：零有效回答返回 `NoValidResponses`；会话尚未停止返回 `NotStopped`；边界命中至少占有效回答半数（`bound_hit_count >= valid_count - valid_count / 2`）返回 `BoundDominated`；丢弃最早的 `discard_initial_reversals` 个反转水平后，剩余少于 `min_used_reversals` 返回 `InsufficientReversals`；还原后的几何均值不是有限正数返回 `UnrepresentableThreshold`；否则返回 `Estimated`。`threshold` 为所使用反转水平的几何均值（log10 均值经 `10^x` 还原），单位与水平相同。`log10_sd` 为这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不以 0 补缺；反转数不是置信区间。估计量不代表临床有效性，不做心理测量函数拟合或跨频率汇总；无效尝试、去重、存储与恢复由宿主负责。
+- `Session::estimate(Self) -> Estimate` — 优先级：零有效回答返回 `NoValidResponses`；会话尚未停止返回 `NotStopped`；边界命中至少占有效回答半数（`bound_hit_count >= valid_count - valid_count / 2`）返回 `BoundDominated`；丢弃最早的 `discard_initial_reversals` 个反转水平后，剩余少于 `min_used_reversals` 返回 `InsufficientReversals`；还原后的几何均值不是有限正数返回 `UnrepresentableThreshold`；否则返回 `Estimated`。`threshold` 为所使用反转水平的几何均值（log10 均值经 `10^x` 还原），单位与水平相同。`log10_sd` 为这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时为 `None`。缺失值用 `None`，绝不以 0 补缺；反转数不是置信区间。估计量不代表临床有效性，不做心理测量函数拟合或跨频率汇总；模拟观察者与独立的 Weibull 拟合见第 12、13 节。无效尝试、去重、存储与恢复由宿主负责。
 
 [可运行测试](../../staircase/rule_test.mbt) · [会话测试](../../staircase/session_test.mbt) · [可运行示例](../../examples/staircase_session/main.mbt) · `moon test staircase --deny-warn`
 
@@ -164,3 +164,33 @@
 - `pub struct Layout { reference_a : @frame.PlacedTarget; reference_b : @frame.PlacedTarget; shifted : @frame.PlacedTarget; window : @frame.Window }`。
 - `layout(display~, canvas_width_px~, canvas_height_px~, condition~) -> Layout raise MovingGaborError` 在水平位移时把两参考置于 `(0, ±gap)`、垂直位移时置于 `(∓gap, 0)`，偏移目标置于所选方向 `shift_deg` 处。每个支撑为角中心 ± 支撑半径向外取整的方形窗口，并返回并集窗口；越过画布报 `Clipped`。
 - `generate_local_frame(display~, canvas_width_px~, canvas_height_px~, condition~, background~, mode~ : @frame.Mode) -> @frame.LocalFrame raise MovingGaborError` 通过 `frame.generate_local_layout` 渲染 `[reference_a, reference_b, shifted]`；帧布局、采样与合成错误包在 `Layout` 中。
+
+## 12. 模拟观察者与会话模拟 — `pu-007/gaborsight-science/observer`
+
+接口：[`observer/pkg.generated.mbti`](../../observer/pkg.generated.mbti) · 包说明：[`observer/README.md`](../../observer/README.md) · 示例：[`examples/psychometric/main.mbt`](../../examples/psychometric/main.mbt) · 独立核对：[`validation/psychometric.py`](../../validation/psychometric.py)
+
+- `pub let algorithm_version : String` 为 `observer-weibull-minstd-v1`。
+- `pub(all) suberror ObserverError { InvalidThreshold; InvalidSlope; InvalidGuessRate; InvalidLapseRate; InvalidRates; InvalidLevel; InvalidAccuracy; InvalidSeed; Unrepresentable }`（`#derive(Eq, @debug.Debug)`）。
+- `pub struct Curve { threshold; slope; guess_rate; lapse_rate }` 使用 Weibull 曲线 `p(x) = gamma + (1 - gamma - delta) * (1 - exp(-(x / threshold)^slope))`。
+  - `Curve::new(threshold~, slope~, guess_rate~, lapse_rate~) -> Self raise ObserverError` 要求 `threshold` 与 `slope` 有限且为正，猜测率与失误率有限且位于 `[0, 1)` 并满足 `guess_rate + lapse_rate < 1`；拒绝时分别报 `InvalidThreshold`、`InvalidSlope`、`InvalidGuessRate`、`InvalidLapseRate`、`InvalidRates`。
+  - `Curve::probability(level~) -> Double raise ObserverError` 接收与阈值同单位的有限非负水平（`InvalidLevel`），结果离开 `[0, 1]` 时报 `Unrepresentable`。
+  - `Curve::level_for_accuracy(accuracy~) -> Double raise ObserverError` 对严格位于 `(guess_rate, 1 - lapse_rate)` 内的有限目标正确率反解曲线，使用 `-ln(1 - fraction)`，返回有限正水平；目标不可达报 `InvalidAccuracy`，结果非有限或非正报 `Unrepresentable`。
+- `pub struct Observer { curve; state }` 是确定性伯努利观察者，由 `Observer::new(curve~, seed~) -> Self raise ObserverError` 构造；种子须满足 `1 <= seed <= 2147483646`（`InvalidSeed`）。`Observer::state() -> Int64` 与 `Observer::curve() -> Curve` 暴露状态与曲线。
+- `Observer::respond(level~) -> (Observer, Response) raise ObserverError` 计算 `probability(level)`，并始终以 `(48271 * state_before) mod 2147483647` 在 `Int64` 中推进一次状态；`uniform = (state_after - 1) / 2147483646`，`correct = uniform < probability`。`Response` 记录 `level`、`correct`、`probability`、`uniform`、`state_before` 和 `state_after`。不读取宿主时钟或全局随机源；后继状态越域时报 `Unrepresentable`。
+- `pub struct SimulatedTrial { index; level_before; probability; uniform; correct; step : @staircase.Step; level_after; moved; reversal; state_before; state_after }` 与 `pub struct Simulation { curve; config; seed; trials : Array[SimulatedTrial]; estimate : @staircase.Estimate; stop_reason : @staircase.StopReason?; final_level }`。
+- `simulate_session(curve~, config~, seed~) -> Simulation raise ObserverError` 从 `config` 启动 `@staircase.Session`，在当前水平抽取一次观察者回答并提交一次有效回答，直到 `Session::stop_reason()` 非 `None`。每条记录保留水平、概率、均匀变量、转移标志与状态链以供独立重放；`estimate` 与 `stop_reason` 为停止会话的值。
+
+[可运行示例](../../examples/psychometric/main.mbt) · [测试](../../observer/observer_test.mbt) · `moon test observer --deny-warn`
+
+## 13. Weibull 似然拟合 — `pu-007/gaborsight-science/fit`
+
+接口：[`fit/pkg.generated.mbti`](../../fit/pkg.generated.mbti) · 包说明：[`fit/README.md`](../../fit/README.md) · 示例：[`examples/psychometric/main.mbt`](../../examples/psychometric/main.mbt) · 独立核对：[`validation/psychometric.py`](../../validation/psychometric.py)
+
+- `pub let algorithm_version : String` 为 `weibull-fit-grid-v1`。
+- `pub(all) suberror FitError { InvalidGuessRate; InvalidLapseRate; InvalidRates; InvalidThresholdBounds; InvalidSlopeBounds; InvalidLevel; NoObservations; NonFiniteLikelihood; UnrepresentableCurve }`（`#derive(Eq, @debug.Debug)`）。
+- `pub struct FitConfig { guess_rate; lapse_rate; threshold_min; threshold_max; slope_min; slope_max }` 由 `FitConfig::new(guess_rate~, lapse_rate~, threshold_min~, threshold_max~, slope_min~, slope_max~) -> Self raise FitError` 构造。固定比率遵循与 `Curve` 相同的 `[0, 1)` 与和小于 1 的规则；阈值与斜率界须有限、为正且严格 `min < max`（`InvalidThresholdBounds`、`InvalidSlopeBounds`）。
+- `pub struct Observation { level; correct }` 由 `Observation::new(level~, correct~) -> Self raise FitError` 构造；`level` 须有限且非负（`InvalidLevel`）。
+- `pub struct Fit { curve : @observer.Curve; log_likelihood : Double; evaluations : Int32; at_boundary : Bool }`。
+- `fit_weibull(observations : ReadOnlyArray[Observation], config~) -> Fit raise FitError` 在固定猜测率与失误率下最大化伯努利对数似然：先在配置界内用 33 个 log10 阈值 × 17 个 log10 斜率的确定性网格粗搜，再以 8 邻域模式搜索精修；每轮无改进才把两轴 log10 步长减半，两轴步长均不超过 `1e-10` 或满 256 轮时停止。每项似然因子 `q` 在取 `ln` 前夹到 `[1e-15, 1 - 1e-15]`；`evaluations` 统计每次似然评估；拟合的 log10 阈值或斜率距任一边界不超过 `1e-9` 时 `at_boundary` 为真。空观测报 `NoObservations`，非有限和报 `NonFiniteLikelihood`，最终曲线无法通过 `Curve::new` 报 `UnrepresentableCurve`。拟合是确定性点估计，不提供置信区间，也不作临床声明。
+
+[可运行示例](../../examples/psychometric/main.mbt) · [测试](../../fit/fit_test.mbt) · `moon test fit --deny-warn`

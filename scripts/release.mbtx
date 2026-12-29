@@ -497,6 +497,13 @@ async fn check_package(version : String, scratch : String) -> String {
   check_reference_example(
     "examples/moving", "validation/moving_gabor.py", "moving", scratch,
   )
+  check_reference_example(
+    "examples/staircase_session", "validation/staircase_session.py", "staircase_session",
+    scratch,
+  )
+  check_reference_example(
+    "examples/psychometric", "validation/psychometric.py", "psychometric", scratch,
+  )
 
   ignore(
     moon("Build candidate archive", [
@@ -513,7 +520,9 @@ async fn check_package(version : String, scratch : String) -> String {
       "README.md", "README.zh-CN.md", "README.en.md", "LICENSE", "moon.mod", "moon.pkg",
       "pkg.generated.mbti", "spacing.mbt", "examples/spacing/main.mbt", "examples/spacing/moon.pkg",
       "docs/quickstart.md", "frame/index.mbtp", "staircase/model.mbtp", "validation/spacing.py",
-      "crowding/README.md", "moving_gabor/README.md", "validation/crowding.py", "validation/moving_gabor.py",
+      "crowding/README.md", "moving_gabor/README.md", "observer/README.md", "fit/README.md",
+      "validation/crowding.py", "validation/moving_gabor.py", "validation/staircase_session.py",
+      "validation/psychometric.py",
     ] {
     guard entries.contains(file) else {
       raise ReleaseError("Candidate ZIP is missing \{file}.")

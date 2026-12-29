@@ -1,9 +1,12 @@
 ///|
-/// Step domain for level updates. Only positive geometric scaling is
-/// implemented: `Decrease` and `Increase` multiply by the configured ratios.
+/// Step domain for level updates. `Geometric` multiplies the positive level by
+/// dimensionless ratios (`0 < decrease_ratio < 1`, `increase_ratio > 1`).
+/// `Linear` adds and subtracts positive level increments in the same unit as
+/// the levels; the result is clamped to the configured closed bounds.
 #derive(Eq, Debug)
 pub(all) enum StepDomain {
-  Geometric
+  Geometric(decrease_ratio~ : Double, increase_ratio~ : Double)
+  Linear(decrease_step~ : Double, increase_step~ : Double)
 }
 
 ///|
@@ -27,6 +30,8 @@ pub(all) suberror StaircaseError {
   StartOutsideBounds
   InvalidDecreaseRatio
   InvalidIncreaseRatio
+  InvalidDecreaseStep
+  InvalidIncreaseStep
   InvalidTargetReversals
   InvalidMaxValidTrial
   InvalidDiscardReversals
@@ -36,17 +41,15 @@ pub(all) suberror StaircaseError {
 
 ///|
 /// Checked configuration for a deterministic 3-down/1-up session.
-/// Levels are positive stimulus strengths in one caller-chosen unit; ratios
-/// are dimensionless multipliers. `decrease_ratio` must be in (0, 1) and
-/// `increase_ratio` greater than 1. The discard plus minimum used reversal
+/// Levels are positive stimulus strengths in one caller-chosen unit. The
+/// explicit `step_domain` carries either dimensionless geometric ratios or
+/// additive steps in the level unit. The discard plus minimum used reversal
 /// counts must not exceed `target_reversals`.
 pub struct SessionConfig {
   start_level : Double
   min_level : Double
   max_level : Double
   step_domain : StepDomain
-  decrease_ratio : Double
-  increase_ratio : Double
   target_reversals : Int32
   max_valid_trials : Int32
   discard_initial_reversals : Int32
@@ -54,17 +57,16 @@ pub struct SessionConfig {
 }
 
 ///|
-/// Construct and validate a geometric staircase configuration. Reject
-/// non-finite or non-positive levels and ratios, min >= max, a start outside
-/// the closed bounds, ratios that do not move in their named direction, and
-/// invalid or incompatible counts.
+/// Construct and validate a staircase configuration. Reject non-finite or
+/// non-positive levels, min >= max, a start outside the closed bounds,
+/// invalid geometric ratios (`0 < decrease_ratio < 1`, `increase_ratio > 1`)
+/// or invalid linear steps (both finite and positive), and invalid or
+/// incompatible counts.
 pub fn SessionConfig::new(
   start_level~ : Double,
   min_level~ : Double,
   max_level~ : Double,
   step_domain~ : StepDomain,
-  decrease_ratio~ : Double,
-  increase_ratio~ : Double,
   target_reversals~ : Int32,
   max_valid_trials~ : Int32,
   discard_initial_reversals~ : Int32,
@@ -79,11 +81,25 @@ pub fn SessionConfig::new(
   guard start_level >= min_level && start_level <= max_level else {
     raise StartOutsideBounds
   }
-  guard decrease_ratio.is_finite() && decrease_ratio > 0 && decrease_ratio < 1 else {
-    raise InvalidDecreaseRatio
-  }
-  guard increase_ratio.is_finite() && increase_ratio > 1 else {
-    raise InvalidIncreaseRatio
+  match step_domain {
+    Geometric(decrease_ratio~, increase_ratio~) => {
+      guard decrease_ratio.is_finite() &&
+        decrease_ratio > 0 &&
+        decrease_ratio < 1 else {
+        raise InvalidDecreaseRatio
+      }
+      guard increase_ratio.is_finite() && increase_ratio > 1 else {
+        raise InvalidIncreaseRatio
+      }
+    }
+    Linear(decrease_step~, increase_step~) => {
+      guard decrease_step.is_finite() && decrease_step > 0 else {
+        raise InvalidDecreaseStep
+      }
+      guard increase_step.is_finite() && increase_step > 0 else {
+        raise InvalidIncreaseStep
+      }
+    }
   }
   guard target_reversals >= 1 else { raise InvalidTargetReversals }
   guard max_valid_trials >= 1 else { raise InvalidMaxValidTrial }
@@ -98,8 +114,6 @@ pub fn SessionConfig::new(
     min_level,
     max_level,
     step_domain,
-    decrease_ratio,
-    increase_ratio,
     target_reversals,
     max_valid_trials,
     discard_initial_reversals,
@@ -187,17 +201,17 @@ pub fn Session::stop_reason(self : Session) -> StopReason? {
 ///|
 /// Consume one valid response. A valid miss immediately requests `Increase`;
 /// three consecutive valid hits request `Hold`, `Hold`, `Decrease` via
-/// `Streak::respond`. Levels are multiplied by the checked ratio and clamped
-/// to the closed bounds. A non-Hold request whose unclamped target is `<=`
-/// the minimum or `>=` the maximum counts as a bound hit. Direction is recorded
-/// only by actual movement: a clipped request with no movement changes no
-/// direction and creates no reversal. A reversal is counted when actual
-/// movement changes direction, and its level is the level before that movement.
-/// Stop checks run after each valid response: reaching `target_reversals`
-/// yields `ReversalTarget` even if `max_valid_trials` is also reached on that
-/// response; otherwise reaching `max_valid_trials` yields `ValidTrialLimit`.
-/// Once stopped, further calls are no-ops that return the same session and a
-/// `Hold` transition with no movement or reversal.
+/// `Streak::respond`. Non-Hold levels are updated by the configured step
+/// domain and clamped to the closed bounds. A non-Hold request whose unclamped
+/// target is `<=` the minimum or `>=` the maximum counts as a bound hit.
+/// Direction is recorded only by actual movement: a clipped request with no
+/// movement changes no direction and creates no reversal. A reversal is counted
+/// when actual movement changes direction, and its level is the level before
+/// that movement. Stop checks run after each valid response: reaching
+/// `target_reversals` yields `ReversalTarget` even if `max_valid_trials` is
+/// also reached on that response; otherwise reaching `max_valid_trials` yields
+/// `ValidTrialLimit`. Once stopped, further calls are no-ops that return the
+/// same session and a `Hold` transition with no movement or reversal.
 pub fn Session::respond(
   self : Session,
   correct~ : Bool,
@@ -227,12 +241,19 @@ pub fn Session::respond(
       let mut reversal_log_mean = self.reversal_log_mean
       let mut reversal_log_m2 = self.reversal_log_m2
       if step != Hold {
-        let ratio = match step {
-          Decrease => self.config.decrease_ratio
-          Increase => self.config.increase_ratio
-          Hold => 1.0
+        let raw = match step {
+          Decrease =>
+            match self.config.step_domain {
+              Geometric(decrease_ratio~, ..) => level_before * decrease_ratio
+              Linear(decrease_step~, ..) => level_before - decrease_step
+            }
+          Increase =>
+            match self.config.step_domain {
+              Geometric(increase_ratio~, ..) => level_before * increase_ratio
+              Linear(increase_step~, ..) => level_before + increase_step
+            }
+          Hold => level_before
         }
-        let raw = level_before * ratio
         let hits_bound = raw <= self.config.min_level ||
           raw >= self.config.max_level
         level_after = if raw <= self.config.min_level {

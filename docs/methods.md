@@ -65,12 +65,18 @@ C 是名义载波 Michelson 对比度，范围 [0,1]。有限包络、相位和�
 
 在固定答对概率 p、独立应答、等步长且无边界的理想模型下，每组在首次错误或第三次正确结束，下调概率 p³，上调概率 1−p³，零漂移名义点为 2^(−1/3) ≈ 0.7937。实际强度会随答题改变。有限步长、上下界、猜测、失误和停止规则均会影响估计。不能承诺某个短会话达到该正确率。
 
-`SessionConfig` 与 `Session` 在 `Streak::respond` 之上实现可重放的 3-down/1-up 会话。构造时显式声明 `StepDomain::Geometric`、起点、闭区间上下界、上下乘数比、目标反转数、有效试次上限、丢弃的初始反转数和最少可用反转数。检查拒绝非有限或非正的水平和比值、`min_level >= max_level`、起点越界、上下比值不朝对应方向移动，以及非法或互相矛盾的计数。水平单位由调用方选定（例如线性对比度），乘数比无量纲，同一数字不能兼作两种量。
+`SessionConfig` 与 `Session` 在 `Streak::respond` 之上实现可重放的 3-down/1-up 会话。构造时显式声明步长域（`StepDomain::Geometric(decrease_ratio~, increase_ratio~)` 提供无量纲乘数比，`StepDomain::Linear(decrease_step~, increase_step~)` 提供与水平同单位的加性步长）、起点、闭区间上下界、目标反转数、有效试次上限、丢弃的初始反转数和最少可用反转数。检查拒绝非有限或非正的水平、`min_level >= max_level`、起点越界、非法比值（`0 < decrease_ratio < 1`、`increase_ratio > 1`）或非法线性步长（两者有限且为正），以及非法或互相矛盾的计数。水平单位由调用方选定（例如线性对比度或角度），乘数比无量纲，加性步长与水平同单位，同一数字不能兼作两种量。
 
-有效回答由宿主筛选，每个有效回答只提交一次 `Session::respond(correct~)`。方向规则沿用 `Streak::respond`：三次连续正确请求 `Hold`、`Hold`、`Decrease`，一次错误请求 `Increase`。`Decrease` 将水平乘 `decrease_ratio`（0 < r < 1），`Increase` 乘 `increase_ratio`（> 1），再夹到闭区间边界。非 `Hold` 请求的未夹取目标 `<= min_level` 或 `>= max_level` 时记一次边界命中；若夹取后水平未变则不产生移动，也不建立方向。只有实际移动才更新方向；实际移动方向与上次不同才计为反转，反转水平记录改变方向前的水平。上下界、步长和反转均不读取时钟或宿主随机数。
+有效回答由宿主筛选，每个有效回答只提交一次 `Session::respond(correct~)`。方向规则沿用 `Streak::respond`：三次连续正确请求 `Hold`、`Hold`、`Decrease`，一次错误请求 `Increase`。`Geometric` 下 `Decrease` 将水平乘 `decrease_ratio`（0 < r < 1）、`Increase` 乘 `increase_ratio`（> 1）；`Linear` 下 `Decrease` 减 `decrease_step`、`Increase` 加 `increase_step`；结果再夹到闭区间边界。非 `Hold` 请求的未夹取目标 `<= min_level` 或 `>= max_level` 时记一次边界命中；若夹取后水平未变则不产生移动，也不建立方向。只有实际移动才更新方向；实际移动方向与上次不同才计为反转，反转水平记录改变方向前的水平。上下界、步长和反转均不读取时钟或宿主随机数。
 
 每次有效回答后先检查停止：反转数达到 `target_reversals` 时停止原因为 `ReversalTarget`，即使同一次回答也达到 `max_valid_trials` 仍优先返回该项；否则有效试次数达到 `max_valid_trials` 时停止为 `ValidTrialLimit`。停止后的 `respond` 不再改变状态，返回原会话和无移动、无反转的 `Hold` 转移。会话公开当前水平、有效数、反转数、边界命中数和显式停止原因。
 
 `Session::estimate` 仅在会话停止后返回数值阈值。原因优先级为：无有效回答 `NoValidResponses`、尚未停止 `NotStopped`、边界主导 `BoundDominated`、可用反转不足 `InsufficientReversals`、几何均值还原后不是有限正数 `UnrepresentableThreshold`、已估计 `Estimated`。边界主导的精确规则是边界命中数至少为有效回答数的一半（`bound_hit_count >= valid_count - valid_count / 2`）。估计前丢弃最早的 `discard_initial_reversals` 个反转水平；若剩余反转数少于 `min_used_reversals` 则返回 `InsufficientReversals`。`threshold` 为所使用反转水平的几何均值，即先在 log10 域取均值再以 10 的幂还原，单位与会话水平相同；`log10_sd` 为这些 log10 值的样本标准差（分母 n−1），少于两个可用反转时缺失。缺失阈值和离散度用 `None`，不用 0 补缺，反转数也不是置信区间。实现常量 `algorithm_version = "staircase-session-v1"` 应随会话记录保存。该估计量只描述给定有效回答序列的反转水平，不拟合心理测量函数，不提供置信区间、跨频率汇总或临床解释；无效尝试、去重、持久化和恢复由宿主负责。
 
 [示例](../examples/staircase_session/main.mbt)与[独立复算](../validation/staircase_session.py)核对 3-down/1-up 步进、反转、首次反转丢弃和估计值；黑盒测试另覆盖六次连对、边界夹取、全部配置错误与估计失败原因（包括无法表示的阈值）。
+
+### 模拟观察者与心理测量拟合
+
+`observer` 用 Weibull 曲线 `p(x) = γ + (1 − γ − δ)(1 − exp(−(x/T)^β))`，其中 `T > 0` 为阈值、`β > 0` 为斜率、猜测率 `γ` 与失误率 `δ` 有限且位于 `[0, 1)`、`γ + δ < 1`。`Curve::probability` 对有限非负水平求值；`Curve::level_for_accuracy` 对严格位于 `(γ, 1 − δ)` 的正确率反解 `T·(−ln(1 − (a − γ)/(1 − γ − δ)))^(1/β)`。`Observer` 以 `1..=2147483646` 的显式种子初始化，每次 `respond` 都用 `(48271 × state) mod 2147483647` 在 Int64 中推进一次，`uniform = (state_after − 1) / 2147483646`，`uniform < p` 判为正确；不读取时钟或宿主随机源。`simulate_session` 在当前水平抽取一次并提交一次有效回答，直到会话停止，保留逐试次水平、概率、均匀变量、转移和状态链。
+
+`fit` 在固定猜测率与失误率下最大化伯努利对数似然：先在 log10 域以 33 × 17 的确定性网格粗搜阈值与斜率，再以 8 邻域模式搜索精修；每轮无改进才将两轴 log10 步长减半，两轴步长均不超过 `1e-10` 或满 256 轮时停止。每项似然因子 `q` 在取自然对数前夹到 `[1e-15, 1 − 1e-15]`；拟合曲线沿用配置的固定比率；`evaluations` 为似然评估次数，`at_boundary` 标记拟合点落在任一 log10 边界 `1e-9` 范围内。该拟合是确定性点估计，不提供置信区间或临床解释，也不替代独立样本验证。固定种子的合成示例与独立 Python 参考见 [`examples/psychometric`](../examples/psychometric/main.mbt) 与 [`validation/psychometric.py`](../validation/psychometric.py)。

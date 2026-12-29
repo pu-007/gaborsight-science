@@ -39,6 +39,13 @@ jobs:
             moon run examples/crowding_array --target "$target" | python validation/crowding.py
           done
         shell: bash
+      - name: Compare staircase session and psychometric examples with independent references
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/staircase_session --target "$target" | python validation/staircase_session.py
+            moon run examples/psychometric --target "$target" | python validation/psychometric.py
+          done
+        shell: bash
       - name: Compare moving-Gabor frames with the independent pixel reference
         run: |
           for target in native js wasm wasm-gc; do

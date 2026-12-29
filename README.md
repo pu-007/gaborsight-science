@@ -8,8 +8,8 @@ A stripe pattern can have exactly the same pixel values on two screens and still
 
 **One implementation serves the lab bench and the web.** Run reference checks in a native program, then compile the same MoonBit packages to JavaScript or WebAssembly. The calculations need no display, browser, or database. An existing experiment runner can keep its own timing and input system and import only the geometry, rendering, or trial-planning code it needs.
 
-- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.4.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
-- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Current Lab builds resolve released Science packages; version 0.3.0 supplies multi-target layout, `ContrastPair`, and the staircase session/estimator, version 0.4.0 adds crowding arrays and moving-Gabor protocols, while the [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) remains a pinned-source record.
+- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.5.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
+- **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Current Lab builds resolve released Science packages; version 0.3.0 supplies multi-target layout, `ContrastPair`, and the staircase session/estimator, version 0.4.0 adds crowding arrays and moving-Gabor protocols, version 0.5.0 adds linear staircase steps, simulated observers and a deterministic Weibull fit, while the [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) remains a pinned-source record.
 - **Trace the evidence.** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records failed cases, independent checks, and changes prompted by Lab.
 
 ## First Frame from Source
@@ -59,7 +59,8 @@ MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.proc
 | Crowding arrays | [Crowding](crowding/) | Validate letter size, spacing and gap ratio; render absent/present nearest-quantized arrays for a centered window. |
 | Moving-Gabor directions | [Moving Gabor](moving_gabor/) | Derive direction schedules, target intervals, carrier axis, outward-rounded support layout and one composite local frame. |
 | Reproducible trials | [Two-interval plan](two_interval/) | Record the target interval and generator states before and after a draw. |
-| Adaptive contrast | [Staircase](staircase/) | The three-down, one-up rule returns a streak and direction; a checked geometric session adds bounds, reversal counting, stop reasons and a geometric-mean threshold estimate. [Rule test](staircase/rule_test.mbt) · [Session test](staircase/session_test.mbt) · [Example](examples/staircase_session/main.mbt) · [Original case](docs/provenance.md) |
+| Adaptive contrast | [Staircase](staircase/) | The three-down, one-up rule returns a streak and direction; a checked geometric or linear session adds bounds, reversal counting, stop reasons and a geometric-mean threshold estimate. [Rule test](staircase/rule_test.mbt) · [Session test](staircase/session_test.mbt) · [Example](examples/staircase_session/main.mbt) · [Original case](docs/provenance.md) |
+| Simulated observer & fitting | [Observer](observer/) · [Fit](fit/) | Evaluate and invert a Weibull curve, draw deterministic observer responses, replay a staircase simulation, and fit threshold and slope by a deterministic likelihood grid and pattern search. [Observer guide](observer/README.md) · [Fit guide](fit/README.md) · [Example](examples/psychometric/main.mbt) |
 
 ## MoonBit Design and Cross-Platform Use
 
@@ -98,7 +99,7 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 ## Validation and Limits
 
 - **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
-- **Behavior:** The recorded suite passed 116 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Behavior:** The recorded suite passed 134 tests on each of native, JavaScript, Wasm, and Wasm GC. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
 - **Contracts:** With the default model, `moon prove` and Z3 discharged 18 goals for frame indexing, two for the staircase, and two for interval planning. These cover the stated preconditions and transitions, not floating-point accuracy or the scientific validity of a protocol.
 - **Review:** [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks, and visual inspection. MoonBit Skills, generated `.mbti` interfaces, and executable counterexamples let lower-cost agents repeat focused checks without reconstructing the whole application.
 
@@ -116,7 +117,7 @@ Focused concept tutorials: [Why a 0° Gabor Has Vertical Stripes](docs/tutorials
 
 ## Scope & License
 
-The current source includes [multi-Gabor layout and three-target rendering](docs/triplet.md) and the [staircase session and estimate](staircase/estimate.mbt) with explicit stop and failure reasons. Simulated observers, psychometric-function fitting, confidence intervals and host session storage remain planned. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
+The current source includes [multi-Gabor layout and three-target rendering](docs/triplet.md), the [staircase session and estimate](staircase/estimate.mbt) with geometric or linear steps and explicit stop and failure reasons, a [deterministic simulated observer and staircase simulation](observer/README.md), and a [deterministic Weibull likelihood fit](fit/README.md). Confidence intervals and host session storage remain planned. The host records attempts and owns history and export. All examples use synthetic inputs. Physical luminance, optical latency, and clinical outcomes require separate evidence.
 
 The archived application's original code is MIT-licensed. Science reimplements the calculations and does not redistribute the old UI or third-party tutorials.
 
