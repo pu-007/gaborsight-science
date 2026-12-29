@@ -24,7 +24,22 @@ test "从采样极值计算对比度" {
 }
 ```
 
-`michelson` 计算 `(maximum−minimum)/(maximum+minimum)`，极值反序和全黑分别抛出 `ReversedExtrema` 和 `ZeroDenominator`。正码值解码或正调制结果下溢为零会抛出 `Underflow`。调制超过 1 抛出 `OutOfRange`，包括 `L0=0.75, C=g=1`。若浮点乘积 `L0·C·g` 接近剩余空间 `1−L0`，用二进制有效数和指数精确比较，避免舍入掩盖越界。以 `L0=0.75, g=1` 为例，`C=0.33333333333333337` 的精确结果超过 1 达 `2⁻⁵⁵`，直接用双精度计算却会得到 1。
+`michelson` 计算 `(maximum−minimum)/(maximum+minimum)`，极值反序和全黑分别抛出 `ReversedExtrema` 和 `ZeroDenominator`。检测对比度阈值 `C` 在 `(0,1]` 内时，`contrast_sensitivity(threshold~ C)` 返回无量纲倒数对比度 `1/C`；非有限、非正或大于 1 的阈值抛出 `InvalidContrast`，极小阈值导致倒数溢出时抛出 `OutOfRange`。它只换算检测阈值，不把辨别任务的相对增量 Δ 直接当作对比度阈值。
+
+```mbt check
+///|
+test "从检测阈值计算对比敏感度" {
+  assert_eq(@photometry.contrast_sensitivity(threshold=0.5), 2.0)
+  try @photometry.contrast_sensitivity(threshold=0.0) catch {
+    InvalidContrast => ()
+    _ => fail("wrong error")
+  } noraise {
+    _ => fail("accepted zero threshold")
+  }
+}
+```
+
+正码值解码或正调制结果下溢为零会抛出 `Underflow`。调制超过 1 抛出 `OutOfRange`，包括 `L0=0.75, C=g=1`。若浮点乘积 `L0·C·g` 接近剩余空间 `1−L0`，用二进制有效数和指数精确比较，避免舍入掩盖越界。以 `L0=0.75, g=1` 为例，`C=0.33333333333333337` 的精确结果超过 1 达 `2⁻⁵⁵`，直接用双精度计算却会得到 1。
 
 ## 调制下溢边界
 

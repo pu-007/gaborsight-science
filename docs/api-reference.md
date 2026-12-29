@@ -48,6 +48,7 @@ Interface: [`photometry/pkg.generated.mbti`](../photometry/pkg.generated.mbti) �
 - `pub fn Srgb::new(Double) -> Self raise PhotometryError` — finite value in `[0, 1]`.
 - `pub fn Srgb::decode(Self) -> LinearLight raise PhotometryError` — W3C single-channel sRGB → linear transfer function.
 - `pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError` — computes `(maximum − minimum) / (maximum + minimum)`; raises `ReversedExtrema` if `minimum > maximum` or `ZeroDenominator` if both are `0`.
+- `pub fn contrast_sensitivity(threshold~ : Double) -> Double raise PhotometryError` — returns `1 / threshold` for a detection contrast threshold in `(0, 1]` (dimensionless reciprocal contrast); raises `InvalidContrast` for non-finite, zero, negative or `> 1` thresholds and `OutOfRange` when the reciprocal overflows. It does not convert a discrimination relative increment without a reference contrast.
 - `pub fn ContrastPair::new(reference~ : Double, relative_increment~ : Double) -> Self raise ContrastPairError` computes a nominal pair with the reference at its geometric center. The result exposes read-only `low` and `high` fields of type `Double`. [Inputs, failures and runnable example](contrast-pair.md)
 
 ## 4. 8-Bit Quantization — `pu-007/gaborsight-science/quantization`

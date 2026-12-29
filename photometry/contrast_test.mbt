@@ -120,6 +120,34 @@ test "half-step ties round to even zero unless the level is exactly black" {
 }
 
 ///|
+test "contrast sensitivity is the reciprocal of a valid detection threshold" {
+  assert_eq(@photometry.contrast_sensitivity(threshold=1.0), 1.0)
+  assert_eq(@photometry.contrast_sensitivity(threshold=0.5), 2.0)
+  assert_eq(@photometry.contrast_sensitivity(threshold=0.125), 8.0)
+  assert_true(
+    (@photometry.contrast_sensitivity(threshold=0.1) - 10.0).abs() <= 1.0e-15,
+  )
+  let tiny = 1L.reinterpret_as_double()
+  for
+    x in [
+      0.0, -0.1, 1.0000000000000002, @double.not_a_number, @double.infinity, @double.neg_infinity,
+    ] {
+    try @photometry.contrast_sensitivity(threshold=x) catch {
+      InvalidContrast => ()
+      _ => fail("wrong contrast threshold error")
+    } noraise {
+      _ => fail("invalid contrast threshold accepted: \{x}")
+    }
+  }
+  try @photometry.contrast_sensitivity(threshold=tiny) catch {
+    OutOfRange => ()
+    _ => fail("expected reciprocal overflow")
+  } noraise {
+    _ => fail("infinite sensitivity accepted")
+  }
+}
+
+///|
 test "zero denominator and reversed linear extrema have distinct errors" {
   let black = @photometry.LinearLight::new(0.0)
   let white = @photometry.LinearLight::new(1.0)

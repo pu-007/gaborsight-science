@@ -11,7 +11,7 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 - Python 3.10+ standard library (for independent numerical cross-checks)
 - Optional: Z3 `4.15.4` (`z3-solver==4.15.4.0`) on Linux for formal proofs, and `numpy`, `matplotlib`, `Pillow` only if you want to regenerate raster PNG diagnostics
 
-Use Git and Bash for the steps below. The source version in `moon.mod` is `0.5.0`.
+Use Git and Bash for the steps below. The source version in `moon.mod` is `0.6.0` (development candidate on `main`; the latest published package is still `0.5.0`).
 
 ## 2. Clone and Verify the Toolchain
 
@@ -26,6 +26,10 @@ moon test --target all --deny-warn
 ```
 
 All four backends (`native`, `js`, `wasm`, `wasm-gc`) share the same black-box tests and executable `.mbt.md` checks.
+
+### Windows native builds
+
+On Windows, the `native` backend requires an MSVC toolchain (Visual Studio Build Tools with `cl.exe`, `link.exe` and a Windows SDK). MinGW `gcc` or LLVM `clang` alone is not sufficient: `moon run --target native` reports `Currently only MSVC is supported on Windows` until the MSVC environment is available. Verify with `where cl` from a Developer Command Prompt and run `moon test --target native --deny-warn` there; JavaScript, Wasm and Wasm GC targets do not require MSVC (`moon test --target js --deny-warn`). On 2026-12-29 the Windows workspace had MinGW `gcc` and LLVM `clang` but no MSVC `vswhere`, `cl.exe` or `link.exe`, so Windows native verification remained unrun rather than passed.
 
 ## 3. Generate and Verify Your First Frame
 

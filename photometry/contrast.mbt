@@ -100,3 +100,28 @@ pub fn michelson(
   guard hi > 0 else { raise ZeroDenominator }
   (hi - lo) / (hi + lo)
 }
+
+///|
+/// Contrast sensitivity `S = 1 / C` for a Michelson contrast threshold `C`
+/// in the closed interval `(0, 1]`. The result is dimensionless reciprocal
+/// contrast. Reject non-finite, zero, negative and greater-than-one
+/// thresholds with `InvalidContrast`; reject a reciprocal that overflows to
+/// infinity with `OutOfRange`. This converts a detection threshold only; a
+/// relative increment from a discrimination task must be combined with its
+/// reference contrast before it can be reported as sensitivity.
+///
+/// ```mbt check
+/// test {
+///   assert_eq(@photometry.contrast_sensitivity(threshold=0.5), 2.0)
+/// }
+/// ```
+pub fn contrast_sensitivity(
+  threshold~ : Double,
+) -> Double raise PhotometryError {
+  guard threshold.is_finite() && threshold > 0 && threshold <= 1 else {
+    raise InvalidContrast
+  }
+  let sensitivity = 1.0 / threshold
+  guard sensitivity.is_finite() else { raise OutOfRange }
+  sensitivity
+}

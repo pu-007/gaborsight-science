@@ -2,6 +2,8 @@
 package "pu-007/gaborsight-science/photometry"
 
 // Values
+pub fn contrast_sensitivity(threshold~ : Double) -> Double raise PhotometryError
+
 pub fn michelson(minimum~ : LinearLight, maximum~ : LinearLight) -> Double raise PhotometryError
 
 // Errors

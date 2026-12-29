@@ -8,7 +8,7 @@ A stripe pattern can have exactly the same pixel values on two screens and still
 
 **One implementation serves the lab bench and the web.** Run reference checks in a native program, then compile the same MoonBit packages to JavaScript or WebAssembly. The calculations need no display, browser, or database. An existing experiment runner can keep its own timing and input system and import only the geometry, rendering, or trial-planning code it needs.
 
-- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.5.0`. [First release and installation check](docs/maintenance.md#first-release-evidence)
+- **Install** in a consumer module with `moon add pu-007/gaborsight-science@0.5.0` (latest published release). The `main` branch also carries unreleased `0.6.0` candidate changes such as `photometry.contrast_sensitivity`; publishing requires maintainer authorization. [First release and installation check](docs/maintenance.md#first-release-evidence)
 - **Try the application.** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) handles calibration, drawing, input, and recovery in MoonBit and Rabbita. Current Lab builds resolve released Science packages; version 0.3.0 supplies multi-target layout, `ContrastPair`, and the staircase session/estimator, version 0.4.0 adds crowding arrays and moving-Gabor protocols, version 0.5.0 adds linear staircase steps, simulated observers and a deterministic Weibull fit, while the [single-patch demo](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示) remains a pinned-source record.
 - **Trace the evidence.** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) records failed cases, independent checks, and changes prompted by Lab.
 
@@ -53,7 +53,7 @@ MoonBit already has [image filters](https://mooncakes.io/docs/walkzzz/image.proc
 |---|---|---|
 | Stimulus spacing | [Root package](spacing.mbt) | Convert degrees, wavelengths, or Gaussian standard deviations to degrees. |
 | Display calibration | [Geometry](geometry/) | Convert angles, sizes, and offsets using a measured reference and viewing distance. Check local sampling on both axes. |
-| Contrast and encoding | [Photometry](photometry/) · [Quantization](quantization/) | Compute Michelson contrast, convert between linear light and sRGB, and compare nearest rounding with ordered dithering. |
+| Contrast and encoding | [Photometry](photometry/) · [Quantization](quantization/) | Compute Michelson contrast and reciprocal contrast sensitivity, convert between linear light and sRGB, and compare nearest rounding with ordered dithering. |
 | Stimulus generation | [Gabor](gabor/) · [Frame](frame/) | Set frequency, orientation, phase, envelope widths, background, and contrast. Inspect one sample, a full frame, or a window. |
 | Optotypes | [Tumbling E](tumbling_e/) | Generate a mask with the opening facing up, down, left, or right. |
 | Crowding arrays | [Crowding](crowding/) | Validate letter size, spacing and gap ratio; render absent/present nearest-quantized arrays for a centered window. |
