@@ -290,6 +290,7 @@ async fn check_reference_example(
     "python3",
     [validator],
     stdin=FromFile(capture),
+    extra_env={ "PYTHONDONTWRITEBYTECODE": "1" },
   )
   println(reference.stdout_text().trim().to_owned())
 }
@@ -313,6 +314,7 @@ async fn check_spacing(
     "python3",
     ["validation/spacing.py"],
     stdin=FromFile(capture),
+    extra_env={ "PYTHONDONTWRITEBYTECODE": "1" },
   )
   // Both commands have succeeded and the reference validated every printed row.
   println(response.stdout_text().trim().to_owned())
@@ -486,6 +488,7 @@ async fn check_package(version : String, scratch : String) -> String {
       "python3",
       ["validation/frame.py"],
       stdin=FromFile(capture),
+      extra_env={ "PYTHONDONTWRITEBYTECODE": "1" },
     ),
   )
   check_reference_example(
