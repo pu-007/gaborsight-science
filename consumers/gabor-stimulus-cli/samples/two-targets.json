@@ -1,0 +1,36 @@
+{
+  "width_px": 256,
+  "height_px": 256,
+  "background": 0.5,
+  "mode": "bayer4",
+  "format": "pgm",
+  "display": {
+    "reference_mm": 600,
+    "reference_px": 5100,
+    "distance_mm": 600
+  },
+  "targets": [
+    {
+      "frequency_cpd": 2,
+      "direction_deg": 0,
+      "phase_deg": 0,
+      "contrast": 0.5,
+      "sigma_u_deg": 0.25,
+      "sigma_v_deg": 0.25,
+      "x_deg": -0.75,
+      "y_deg": 0.5
+    },
+    {
+      "frequency_cpd": 4,
+      "direction_deg": 90,
+      "phase_deg": 90,
+      "contrast": 0.35,
+      "sigma_u_deg": 0.2,
+      "sigma_v_deg": 0.4,
+      "x_deg": 0.75,
+      "y_deg": -0.5
+    }
+  ],
+  "output": "samples/two-targets.pgm",
+  "manifest": "samples/two-targets.manifest.json"
+}

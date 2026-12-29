@@ -1,0 +1,67 @@
+{
+  "schema": "gabor-stimulus-manifest-v1",
+  "consumer": "gabor-stimulus-cli",
+  "consumer_version": "0.1.0",
+  "science_module": "pu-007/gaborsight-science",
+  "science_version_tested": "0.5.0",
+  "image": {
+    "width_px": 256,
+    "height_px": 256,
+    "background_linear": 0.5,
+    "mode": "bayer4",
+    "format": "pgm",
+    "display": {
+      "reference_mm": 600,
+      "reference_px": 5100,
+      "distance_mm": 600,
+      "px_per_mm": 8.5,
+      "scale_px": 5100
+    }
+  },
+  "entries": [
+    {
+      "index": 0,
+      "file": "samples/two-targets.pgm",
+      "format": "pgm",
+      "bytes": 65551,
+      "targets": [
+        {
+          "frequency_cpd": 2,
+          "sigma_u_deg": 0.25,
+          "sigma_v_deg": 0.25,
+          "direction_deg": 0,
+          "phase_deg": 0,
+          "contrast": 0.5,
+          "requested_x_deg": -0.75,
+          "requested_y_deg": 0.5,
+          "center_x_deg": -0.7526659620254122,
+          "center_y_deg": 0.505537876480969,
+          "window_px": {
+            "left_px": 0,
+            "top_px": 0,
+            "width_px": 122,
+            "height_px": 166
+          }
+        },
+        {
+          "frequency_cpd": 4,
+          "sigma_u_deg": 0.2,
+          "sigma_v_deg": 0.4,
+          "direction_deg": 90,
+          "phase_deg": 90,
+          "contrast": 0.35,
+          "requested_x_deg": 0.75,
+          "requested_y_deg": -0.5,
+          "center_x_deg": 0.7526659620254122,
+          "center_y_deg": -0.505537876480969,
+          "window_px": {
+            "left_px": 134,
+            "top_px": 90,
+            "width_px": 122,
+            "height_px": 166
+          }
+        }
+      ]
+    }
+  ]
+}

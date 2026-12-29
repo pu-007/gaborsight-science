@@ -20,6 +20,8 @@ Documentation is organized by reader task. Code, public `.mbti` interfaces, and 
 - **Tumbling E optotype mask**: [Reading the Tumbling E Mask](tutorials/tumbling-e-mask.md) ([简体中文](zh-CN/tutorials/tumbling-e-mask.md))
 - **Three-Gabor lateral masking limits**: [What the protocols measure](lateral-masking.md) ([简体中文](zh-CN/lateral-masking.md))
 - **Contrast sensitivity**: [From a detection threshold](tutorials/contrast-sensitivity.md) ([简体中文](zh-CN/tutorials/contrast-sensitivity.md))
+- **Independent consumers**: [Standalone MoonBit tools and ecosystem survey](independent-consumers.md) ([简体中文](zh-CN/independent-consumers.md))
+
 The following technical notes are in Chinese. The [figure guide](gallery.md) includes both languages.
 
 - **Composable package boundaries**: [docs/composition.md](composition.md)
