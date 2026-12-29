@@ -1,6 +1,6 @@
 # Render a Three-Gabor Detection Trial
 
-[简体中文](zh-CN/triplet.md) · [User Guide](user-guide.md) · [API Reference](api-reference.md#multi-gabor-layout) · [Examples](examples.md)
+[简体中文](zh-CN/triplet.md) · [User Guide](user-guide.md) · [API Reference](api-reference.md#multi-gabor-layout) · [Examples](examples.md) · [Lateral masking limits](lateral-masking.md)
 
 In a two-interval detection trial, show two flankers in both intervals. Add a center target in exactly one interval. The participant chooses the interval with the center. Use the same two prepared layouts in either order, chosen by `Plan::target_flags()`. Retrying a trial uses the saved plan and stimulus parameters. [Workspace protocol](https://github.com/pu-007/gaborsight-workspace/blob/1ddb040650ab76488f2f9b6fac11097d0ed35d24/docs/project/training.md#三图的两个协议) · [Lab handoff](https://github.com/pu-007/gaborsight-lab/blob/dc345dfda32f26063424a73ea7831f2a76aafedf/docs/three-target.md)
 

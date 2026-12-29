@@ -18,6 +18,8 @@
 
 - **Gabor 方向与频谱**：[为什么 0° 的 Gabor 光栅是竖纹](tutorials/gabor-orientation.md)（[English](../tutorials/gabor-orientation.md)）
 - **Tumbling E 视标掩码**：[怎样读 Tumbling E 视标掩码](tutorials/tumbling-e-mask.md)（[English](../tutorials/tumbling-e-mask.md)）
+- **三图侧向掩蔽的界限**：[各协议实际测量什么](lateral-masking.md)（[English](../lateral-masking.md)）
+- **对比敏感度**：[由检测阈值计算](tutorials/contrast-sensitivity.md)（[English](../tutorials/contrast-sensitivity.md)）
 - **组合式边界**：[docs/composition.md](../composition.md)
 - **图版重建步骤**：[docs/gallery.md](../gallery.md)
 - **显示几何与浮点边界**：[docs/geometry.md](../geometry.md)

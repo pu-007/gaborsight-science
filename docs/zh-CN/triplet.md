@@ -1,6 +1,6 @@
 # 三图检测的两时段帧
 
-[English](../triplet.md) · [用户指南](user-guide.md) · [API 参考](api-reference.md#多-gabor-布局) · [示例](examples.md)
+[English](../triplet.md) · [用户指南](user-guide.md) · [API 参考](api-reference.md#多-gabor-布局) · [示例](examples.md) · [侧向掩蔽界限](lateral-masking.md)
 
 两个时段都呈现相同的左右侧翼，仅一段加入中心目标。使用已有的 `Plan::target_flags()` 安排两帧顺序，重试复用原计划与刺激参数。用 `Spacing::degrees` 换算由中心到单个侧翼的间距。横向布局、6 cpd、排列轴 σ 为 0.2° 时，`Sigmas(3)` 是 0.6°，`Wavelengths(3)` 是 0.5°，对应双翼跨度 1.2° 和 1.0°。[Workspace 协议](https://github.com/pu-007/gaborsight-workspace/blob/1ddb040650ab76488f2f9b6fac11097d0ed35d24/docs/project/training.md#三图的两个协议) · [Lab 接口需求](https://github.com/pu-007/gaborsight-lab/blob/dc345dfda32f26063424a73ea7831f2a76aafedf/docs/three-target.md)
 

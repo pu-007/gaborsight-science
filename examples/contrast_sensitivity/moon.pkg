@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/double",
+  "pu-007/gaborsight-science/photometry",
+}
+
+pkgtype(kind: "executable")

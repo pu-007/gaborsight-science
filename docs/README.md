@@ -18,6 +18,8 @@ Documentation is organized by reader task. Code, public `.mbti` interfaces, and 
 
 - **Gabor orientation & spectrum**: [Why a 0° Gabor Has Vertical Stripes](tutorials/gabor-orientation.md) ([简体中文](zh-CN/tutorials/gabor-orientation.md))
 - **Tumbling E optotype mask**: [Reading the Tumbling E Mask](tutorials/tumbling-e-mask.md) ([简体中文](zh-CN/tutorials/tumbling-e-mask.md))
+- **Three-Gabor lateral masking limits**: [What the protocols measure](lateral-masking.md) ([简体中文](zh-CN/lateral-masking.md))
+- **Contrast sensitivity**: [From a detection threshold](tutorials/contrast-sensitivity.md) ([简体中文](zh-CN/tutorials/contrast-sensitivity.md))
 The following technical notes are in Chinese. The [figure guide](gallery.md) includes both languages.
 
 - **Composable package boundaries**: [docs/composition.md](composition.md)

@@ -9,6 +9,7 @@
 | 计数 | 连对六次下降两次，0、1、2 连对后答错都上调并清零 | [已有测试](../staircase/rule_test.mbt) |
 | 阶梯会话与阈值 | 检查几何与线性步长、六次连对、边界夹取与无移动不产生方向、实际移动后的反转、首次反转丢弃、停止优先级、全部估计原因和非法配置。使用时反转水平 0.5 与 0.25 的几何均值 `0.3535533905932738` 和样本 log10 标准差 `0.2128603512745581`，由独立 Python 脚本复算；空值用 `None`，不以 0 补缺，反转数不当作置信区间 | [黑盒测试](../staircase/session_test.mbt) · [可运行示例](../examples/staircase_session/main.mbt) · [独立参考](../validation/staircase_session.py) |
 | 光度 | 用高精度十进制数检查 sRGB，用有理数检查调制与 Michelson 对比度。绝对容差分别为 `1e-15` 和 `3e-16`，越界和下溢分类须完全一致 | [参考与反例](../photometry/README.mbt.md) |
+| 对比敏感度 | 检测阈值 `C ∈ (0,1]` 取 `1/C`；非正、非有限、`>1` 抛出 `InvalidContrast`，`1e-309` 与最小次正规数因倒数溢出抛出 `OutOfRange`；独立 Python 重算 15 个用例，最大相对误差 0 | [边界示例](../examples/contrast_sensitivity/main.mbt) · [独立参考](../validation/contrast_sensitivity.py) · [教程](tutorials/contrast-sensitivity.md) |
 | 8 位灰度量化 | 按实际 sRGB 输入的精确分数核对 `Nearest` 和 `Bayer4`，整数输出须逐点匹配。相对 `255s` 的绝对误差上限分别为 1/2 和 31/32 码级，仅恒定输入的完整 4×4 抖动块适用均值误差上限 1/32 码级 | [独立参考](../validation/quantization.py) · [复算与错位反例](../quantization/README.mbt.md) |
 | Gabor | 在 4 个 129×129 网格上用复指数独立复算。线性光绝对误差上限 `1e-13`，零对比度须精确返回背景。另查中心、四分之一周期和极端输入 | [黑盒测试](../gabor/gabor_test.mbt) · [逐点对照](../validation/gabor.py) |
 | Tumbling E | 四份独立格表逐格核对，每向 17 格前景，共 100 格，误差容限为 0。另查整数缩放、旋转和越界 | [黑盒测试](../tumbling_e/mask_test.mbt) · [格表对照](../validation/tumbling_e.py) |
@@ -20,6 +21,9 @@
 | 完整会话 | 注入丢帧、失焦、全无效、重复事件和意外版本，核对持久化、恢复、记录及导出汇总 | Science 无完整会话接口。[Lab 隔离源码复验](#lab-隔离源码复验)覆盖有限的单图恢复与导出场景 |
 | 模拟观察者与拟合 | 曲线值与反解、PRNG 推进、线性阶梯模拟和 192 条合成观测的网格/模式搜索拟合由独立 Python 复算。固定种子 12345 得 7 次模拟试次、阈值 `0.447213595499958`；拟合阈值 `0.476011108662`、斜率 `2.26612441613`、`evaluations=929`，曲线/模拟最大误差 `2.78e-17`，集合逐项容差 `1e-9`，拟合容差 `1e-7` | [观察者测试](../observer/observer_test.mbt) · [拟合测试](../fit/fit_test.mbt) · [示例](../examples/psychometric/main.mbt) · [独立参考](../validation/psychometric.py) |
 | 阈值模拟 | 固定种子，用有已知心理测量函数的观察者跨多次模拟，分开报告目标点、偏差、离散程度、边界命中率和有效试次数，比较起点、步长和停止条件 | [示例](../examples/psychometric/main.mbt)对 4 组配置（线性基础、线性细步长、低起点三反转、几何）各用种子 1..=200 模拟，报告目标点、平均阈值与偏差、阈值样本标准差、平均 `log10_sd`、边界命中率、平均有效试次数与两类停止数；[独立参考](../validation/psychometric.py)逐项复算 |
+| 阶梯稳健性与配置比较 | 8 个 Weibull 观察者 × 4 个配置（短线性/短几何/30/60 试次）× 200 种子；报告估计率、缺失原因计数、偏差、方差、RMSE、平均试次、反转数、边界命中与 114 行基线轨迹。79.37% 目标由三下一上规则计算；极阈值 0.95 超出 0.1–0.9 界时显示大偏差与不可估计率 | [示例](../examples/staircase_robustness/main.mbt) · [独立 Python 重放](../validation/staircase_robustness.py) · [阶梯说明](../staircase/README.md) · [图](images/staircase-robustness.svg) |
+| 外部 SciPy 对照 | 读取 `examples/psychometric` 的 192 条观测，用 SciPy 1.18.1 L-BFGS-B 在同一 Weibull 似然目标上优化。MoonBit 确定性拟合约阈值 `0.476011108661556`、斜率 `2.266124416131`、logL `-89.121829010256`；SciPy 为 `0.476011012460032`、`2.266122815435`、`-89.121829010259`，差 `-9.62e-8`、`-1.6e-6`、`-2.94e-12`。属于公式/目标同口径外部库对照，不是 PsychoPy 或显示时序对照 | [可选脚本](../validation/external_scipy_fit.py)（需 scipy；未加入默认 CI） |
+| 三图侧向掩蔽重叠 | `2–8λ` 名义表显示 2–4λ 支持重叠明显、0.5λ 步长翻转中心载波相位（2λ 同相 +0.0997，2.5λ 反相 -0.0457）；固定 3σ = 3.6λ 尾部约 -0.0036。仅物理/几何推导，不证明人类阈值 | [脚本](../validation/lateral_masking.py) · [侧向掩蔽说明](lateral-masking.md) |
 | 后端 | native、JS、Wasm 和 Wasm GC 共用测试用例。Gabor 每端 66,564 点最大绝对误差 `2.220446e-16`，E 每端 100 格全部匹配 | [采样结果与复现命令](../gabor/README.mbt.md) · [四向掩码](../tumbling_e/README.md) |
 | 设备 | 记录浏览器、系统、刷新率、缩放与帧间隔。物理亮度需光度计，实际显示延迟需光电传感器等外部测量 | 未验证 |
 

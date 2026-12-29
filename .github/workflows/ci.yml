@@ -28,6 +28,12 @@ jobs:
         shell: bash
       - run: moon run examples/spacing --target js | python validation/spacing.py
         shell: bash
+      - name: Compare contrast sensitivity boundary cases with independent Python
+        run: |
+          for target in native js wasm wasm-gc; do
+            moon run examples/contrast_sensitivity --target "$target" | python validation/contrast_sensitivity.py
+          done
+        shell: bash
       - name: Compare three-Gabor layouts with the independent pixel reference
         run: |
           for target in native js wasm wasm-gc; do
@@ -40,11 +46,12 @@ jobs:
             moon run examples/crowding_array --target "$target" | python validation/crowding.py
           done
         shell: bash
-      - name: Compare staircase session and psychometric examples with independent references
+      - name: Compare staircase, psychometric and robustness examples with independent references
         run: |
           for target in native js wasm wasm-gc; do
             moon run examples/staircase_session --target "$target" | python validation/staircase_session.py
             moon run examples/psychometric --target "$target" | python validation/psychometric.py
+            moon run examples/staircase_robustness --target "$target" | python validation/staircase_robustness.py
           done
         shell: bash
       - name: Compare moving-Gabor frames with the independent pixel reference
