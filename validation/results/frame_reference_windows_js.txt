@@ -1,0 +1,16 @@
+center n=25 linear max_abs=0 at (row,column)=(0, 0)
+center n=25 srgb max_abs=1.1102230246251565e-16 at (row,column)=(0, 1)
+flat n=25 linear max_abs=0 at (row,column)=(0, 0)
+flat n=25 srgb max_abs=0 at (row,column)=(0, 0)
+dither n=25 linear max_abs=0 at (row,column)=(0, 0)
+dither n=25 srgb max_abs=0 at (row,column)=(0, 0)
+near_half n=25 linear max_abs=0 at (row,column)=(0, 0)
+near_half n=25 srgb max_abs=0 at (row,column)=(0, 0)
+rank_tie n=25 linear max_abs=0 at (row,column)=(0, 0)
+rank_tie n=25 srgb max_abs=0 at (row,column)=(0, 0)
+Injected negative controls, mismatching pixels: {'corner': 48, 'down': 48, 'transpose': 48, 'central': 48, 'reset': 10}
+small n=96 linear max_abs=1.1102230246251565e-16 at (row,column)=(1, 4)
+small n=96 srgb max_abs=2.2204460492503131e-16 at (row,column)=(1, 4)
+oblique n=42240 linear max_abs=8.8817841970012523e-16 at (row,column)=(75, 125)
+oblique n=42240 srgb max_abs=7.7715611723760958e-16 at (row,column)=(57, 161)
+Exact gray8 matches: 42461

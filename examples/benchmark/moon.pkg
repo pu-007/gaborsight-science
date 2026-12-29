@@ -2,6 +2,7 @@ import {
   "moonbitlang/core/bench",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
+  "moonbitlang/core/string",
   "pu-007/gaborsight-science/frame",
   "pu-007/gaborsight-science/geometry",
   "pu-007/gaborsight-science/photometry",

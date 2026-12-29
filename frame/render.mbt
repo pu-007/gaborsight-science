@@ -147,6 +147,79 @@ fn encode_byte(
 }
 
 ///|
+// Same signed_gap call and canvas coordinate as angular_offsets, evaluated
+// once per distinct column/row and reused. Values are bit-identical.
+fn precompute_x_angles(
+  display : @geometry.Display,
+  prepared : PreparedWindow,
+  start_column : Int32,
+  count : Int32,
+) -> ReadOnlyArray[Double] raise FrameError {
+  ReadOnlyArray::makei(count, index => {
+    let column = start_column + index
+    signed_gap(
+      display,
+      column.to_double() + 0.5 - prepared.half_width,
+      prepared.center_x,
+    ) catch {
+      err => raise Geometry(err)
+    }
+  })
+}
+
+///|
+fn precompute_y_angles(
+  display : @geometry.Display,
+  prepared : PreparedWindow,
+  start_row : Int32,
+  count : Int32,
+) -> ReadOnlyArray[Double] raise FrameError {
+  ReadOnlyArray::makei(count, index => {
+    let row = start_row + index
+    signed_gap(
+      display,
+      prepared.half_height - row.to_double() - 0.5,
+      prepared.center_y,
+    ) catch {
+      err => raise Geometry(err)
+    }
+  })
+}
+
+///|
+// Only precompute when the area is large relative to the two axes, keeping
+// the extra axis buffers bounded. If either axis raises, return None so the
+// original per-pixel path reproduces the exact failure order and cause.
+fn precompute_axes(
+  display : @geometry.Display,
+  prepared : PreparedWindow,
+  start_column : Int32,
+  start_row : Int32,
+  width : Int32,
+  height : Int32,
+) -> (ReadOnlyArray[Double], ReadOnlyArray[Double])? {
+  let area = width.to_int64() * height.to_int64()
+  let axis_count = (width + height).to_int64()
+  if area <= axis_count * 4L {
+    return None
+  }
+  let xs : ReadOnlyArray[Double]? = Some(
+    precompute_x_angles(display, prepared, start_column, width),
+  ) catch {
+    _ => None
+  }
+  let ys : ReadOnlyArray[Double]? = Some(
+    precompute_y_angles(display, prepared, start_row, height),
+  ) catch {
+    _ => None
+  }
+  match (xs, ys) {
+    (Some(xs), Some(ys)) => Some((xs, ys))
+    _ => None
+  }
+}
+
+///|
 /// Render a single pixel-aligned window. Reject invalid size, bounds, carrier,
 /// local sampling or light before exposing any output. No external state.
 pub fn generate_stimulus(
@@ -162,18 +235,55 @@ pub fn generate_stimulus(
   let prepared = prepare_window(
     display, width_px, height_px, window, target, background,
   )
-  let samples : ReadOnlyArray[Sample] = ReadOnlyArray::makei(count, index => {
-    let (row, column) = pixel_at(index, width_px)
-    let light = if column >= window.left_px &&
-      column < window.left_px + window.width_px &&
-      row >= window.top_px &&
-      row < window.top_px + window.height_px {
-      sample_at(display, prepared, row, column)
-    } else {
-      background
-    }
-    encode_sample(light)
-  })
+  let axes = precompute_axes(
+    display,
+    prepared,
+    window.left_px,
+    window.top_px,
+    window.width_px,
+    window.height_px,
+  )
+  let background_srgb = background.encode() catch { err => raise Encoding(err) }
+  let background_sample : Sample = {
+    linear: background,
+    srgb: background_srgb,
+  }
+  let samples : ReadOnlyArray[Sample] = match axes {
+    Some((xs, ys)) =>
+      ReadOnlyArray::makei(count, index => {
+        let (row, column) = pixel_at(index, width_px)
+        if column >= window.left_px &&
+          column < window.left_px + window.width_px &&
+          row >= window.top_px &&
+          row < window.top_px + window.height_px {
+          let x_deg = xs[column - window.left_px]
+          let y_deg = ys[row - window.top_px]
+          let light = prepared.carrier.sample(x_deg~, y_deg~) catch {
+            err => raise Carrier(err)
+          }
+          encode_sample(light)
+        } else {
+          background_sample
+        }
+      })
+    None =>
+      ReadOnlyArray::makei(count, index => {
+        let (row, column) = pixel_at(index, width_px)
+        let light = if column >= window.left_px &&
+          column < window.left_px + window.width_px &&
+          row >= window.top_px &&
+          row < window.top_px + window.height_px {
+          sample_at(display, prepared, row, column)
+        } else {
+          background
+        }
+        if light.value == background.value {
+          background_sample
+        } else {
+          encode_sample(light)
+        }
+      })
+  }
   let gray8 = Bytes::makei(count, index => {
     let (row, column) = pixel_at(index, width_px)
     encode_byte(samples[index].srgb, mode, row, column)

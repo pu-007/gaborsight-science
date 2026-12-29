@@ -6,6 +6,8 @@ import unittest
 
 from benchmark import (
     EXPECTED,
+    EXPECTED_EXTENDED,
+    EXTENDED_RENDERS_PER_CALL,
     RUNS,
     ValidationError,
     parse_rows,
@@ -64,18 +66,23 @@ def make_summary(name, values, batch_size=1):
     }
 
 
-def make_rows(backend='js'):
+def make_rows(backend='js', expected=None, renders=None, runs=RUNS):
+    if expected is None:
+        expected = EXPECTED
     rows = []
-    for index, name in enumerate(EXPECTED):
+    for index, name in enumerate(expected):
         base = 100.0 + index * 25.0
-        values = [base + step * 7.0 for step in range(RUNS)]
-        rows.append({
+        values = [base + step * 7.0 for step in range(runs)]
+        row = {
             'name': name,
             'backend': backend,
-            'count': RUNS,
-            'probe': EXPECTED[name],
+            'count': runs,
+            'probe': expected[name],
             'summary': make_summary(name, values, batch_size=1 + index % 2),
-        })
+        }
+        if renders is not None:
+            row['renders_per_call'] = renders[name]
+        rows.append(row)
     return rows
 
 
@@ -226,6 +233,70 @@ class ValidatorTest(unittest.TestCase):
         text = '\n'.join(json.dumps(row) for row in rows) + '\n'
         parsed = parse_rows(text)
         validate_rows(parsed, 'wasm')
+
+    def test_extended_suite_valid_and_runs_override(self):
+        rows = make_rows(
+            'native',
+            expected=EXPECTED_EXTENDED,
+            renders=EXTENDED_RENDERS_PER_CALL,
+            runs=3,
+        )
+        validate_rows(rows, 'native', suite='extended', runs=3)
+        self.assertEqual(len(rows), len(EXPECTED_EXTENDED))
+
+    def test_extended_suite_requires_matching_renders_per_call(self):
+        rows = make_rows(
+            'js',
+            expected=EXPECTED_EXTENDED,
+            renders=EXTENDED_RENDERS_PER_CALL,
+            runs=3,
+        )
+        del rows[0]['renders_per_call']
+        with self.assertRaises(ValidationError):
+            validate_rows(rows, 'js', suite='extended', runs=3)
+        rows = make_rows(
+            'js',
+            expected=EXPECTED_EXTENDED,
+            renders=EXTENDED_RENDERS_PER_CALL,
+            runs=3,
+        )
+        batch = next(
+            row for row in rows
+            if row['name'] == 'local_512_1080p_batch4'
+        )
+        batch['renders_per_call'] = 1
+        with self.assertRaises(ValidationError):
+            validate_rows(rows, 'js', suite='extended', runs=3)
+
+    def test_extended_suite_rejects_missing_scenario_and_wrong_runs(self):
+        rows = make_rows(
+            'native',
+            expected=EXPECTED_EXTENDED,
+            renders=EXTENDED_RENDERS_PER_CALL,
+            runs=3,
+        )
+        rows.pop()
+        with self.assertRaises(ValidationError):
+            validate_rows(rows, 'native', suite='extended', runs=3)
+        rows = make_rows(
+            'native',
+            expected=EXPECTED_EXTENDED,
+            renders=EXTENDED_RENDERS_PER_CALL,
+            runs=3,
+        )
+        rows[0]['count'] = 4
+        with self.assertRaises(ValidationError):
+            validate_rows(rows, 'native', suite='extended', runs=3)
+
+    def test_core_suite_rejects_extended_scenarios(self):
+        rows = make_rows(
+            'native',
+            expected=EXPECTED_EXTENDED,
+            renders=EXTENDED_RENDERS_PER_CALL,
+            runs=3,
+        )
+        with self.assertRaises(ValidationError):
+            validate_rows(rows, 'native', runs=3)
 
 
 if __name__ == '__main__':

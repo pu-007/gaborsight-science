@@ -1,0 +1,255 @@
+{
+  "kind": "external_numpy_gabor",
+  "reference_kind": "Independent NumPy vectorized analytic implementation of the documented stimulus equations (validation/numpy_gabor.py). Formula-level / NumPy-array-level comparison only; not PsychoPy or Psychtoolbox software-level comparison.",
+  "tolerance": 1e-12,
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+    "python": "3.14.5",
+    "numpy": "2.5.5"
+  },
+  "moon_version": "moon 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moon.exe\nmoonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~/.moon/bin/moonc.exe\nmoonrun 0.1.20261218 (6ec65ea 2026-12-18) ~/.moon/bin/moonrun.exe",
+  "tool_availability": {
+    "numpy": {
+      "installed": true,
+      "version": "2.5.5"
+    },
+    "psychopy": {
+      "installed": false
+    },
+    "psychtoolbox": {
+      "installed": false,
+      "note": "MATLAB toolbox not installed/run in this environment"
+    }
+  },
+  "method": {
+    "reference_kind": "Independent NumPy vectorized analytic implementation of the documented stimulus equations (validation/numpy_gabor.py). Formula-level / NumPy-array-level comparison only; not PsychoPy or Psychtoolbox software-level comparison.",
+    "coordinate_system": "Flat display, square buffer pixels; image centre origin, +x right, +y up. Angular coordinate is atan(offset_px/scale) in degrees, scale = (reference_px/reference_mm)*distance_mm. Display: reference_mm=85.6, reference_px=802, distance_mm=500.",
+    "sampling_positions": "Pixel centres (column+0.5, row+0.5); single-target centre is the window centre in canvas coordinates; multi-target placement centre is offset_px(position_deg(x_deg/y_deg)) and must lie in its window.",
+    "spatial_frequency": "Cycles per degree along the carrier direction u = x*cos(theta) + y*sin(theta); v = y*cos(theta) - x*sin(theta); phase uses u.",
+    "phase": "Additive cosine phase in degrees mod 360: cos(2*pi*frequency_cpd*u + radians(phase_deg)).",
+    "contrast": "Linear modulation background*(1 + contrast*envelope*cos(...)), background linear light 0.5, no clipping. Multiple placed targets sum contrast*carrier terms in placement order for covered pixels.",
+    "envelope": "exp(-0.5*((u/sigma_u_deg)**2 + (v/sigma_v_deg)**2)).",
+    "photometry": "Linear light encoded with piecewise sRGB transfer: 12.92*L for L <= 0.0031308, otherwise 1.055*L**(1/2.4) - 0.055; white preserved.",
+    "quantization": "Nearest round half up or 4x4 Bayer threshold (rank+0.5)/16 using absolute canvas pixel coordinates: floor(255*sRGB + 1 - threshold).",
+    "boundaries": "Single-target window mask returns background outside; local windows use canvas coordinates; layout cover masks are clipped to output; window-edge and 4K absolute-index cases are checked.",
+    "timing_included": "NumPy worker time is the median of repeated build_reference_arrays calls in a warm process: includes float64 array allocation, analytic evaluation, sRGB encoding, quantization and temporary arrays; excludes process startup and file/reference I/O. MoonBit times are @bench per-render summaries (exclude process startup and file I/O). Different runtimes, implementations and work packaging; not a controlled cross-language speed comparison.",
+    "memory_included": "NumPy worker process peak/RSS is measured by validation/memory_monitor.py over a fresh worker process including Python+NumPy import and arrays. MoonBit memory is process working set over the render probe, plus theoretical sample/gray8 payload formulas; JS V8 heap statistics and Wasm host-process metrics are kept separate and not equated.",
+    "not_run": "PsychoPy and Psychtoolbox are not installed and were not run. No software-level comparison with those packages is claimed, and no superiority claim is made."
+  },
+  "results": {
+    "full_1080p_nearest": {
+      "passed": true,
+      "failures": [],
+      "numpy_worker": {
+        "kind": "numpy_reference_worker",
+        "case": "full_1080p_nearest",
+        "repeats": 5,
+        "timings_s": [
+          0.10441200000059325,
+          0.10580900000059046,
+          0.10106400000222493,
+          0.10633580000285292,
+          0.10430820000328822
+        ],
+        "median_s": 0.10441200000059325,
+        "min_s": 0.10106400000222493,
+        "max_s": 0.10633580000285292,
+        "width": 1920,
+        "height": 1080,
+        "pixels": 2073600,
+        "linear_array_bytes": 16588800,
+        "srgb_array_bytes": 16588800,
+        "gray8_bytes": 2073600,
+        "payload_bytes": 35251200,
+        "min_quantizer_boundary_distance": 1.1466811713489733e-06,
+        "numpy_version": "2.5.5",
+        "python_version": "3.14.5"
+      },
+      "numpy_process": {
+        "os_peak_bytes": 188297216,
+        "os_peak_source": "peak_wset (psutil/Windows)",
+        "rss_max_sampled_bytes": 187252736,
+        "wall_s": 0.7767142999946373,
+        "scope": "fresh Python process including NumPy import and reference array construction"
+      },
+      "moonbit_frame_audit": {
+        "kind": "frame_audit",
+        "case": "full_1080p_nearest",
+        "pixels": 2073600,
+        "max_linear_error": 1.1102230246251565e-16,
+        "max_linear_row": 495,
+        "max_linear_col": 943,
+        "max_srgb_error": 2.220446049250313e-16,
+        "max_srgb_row": 404,
+        "max_srgb_col": 952,
+        "gray8_mismatches": 0,
+        "first_mismatch_row": -1,
+        "first_mismatch_col": -1,
+        "first_mismatch_actual": -1,
+        "first_mismatch_expected": -1,
+        "local_pixels": 0,
+        "local_max_linear_error": 0,
+        "local_max_srgb_error": 0,
+        "local_gray8_mismatches": 0,
+        "local_first_mismatch_row": -1,
+        "local_first_mismatch_col": -1,
+        "crop_sample_mismatches": 0,
+        "crop_gray8_mismatches": 0,
+        "crop_first_row": -1,
+        "crop_first_col": -1
+      },
+      "reference": {
+        "reference_shape": [
+          1920,
+          1080
+        ],
+        "min_quantizer_boundary_distance": 1.1466811713489733e-06,
+        "reference_bytes": 35251224
+      }
+    },
+    "local_4k_edge_bayer": {
+      "passed": true,
+      "failures": [],
+      "numpy_worker": {
+        "kind": "numpy_reference_worker",
+        "case": "local_4k_edge_bayer",
+        "repeats": 5,
+        "timings_s": [
+          0.024999900000693742,
+          0.026014099996245932,
+          0.0250748000034946,
+          0.025771799999347422,
+          0.02701089999754913
+        ],
+        "median_s": 0.025771799999347422,
+        "min_s": 0.024999900000693742,
+        "max_s": 0.02701089999754913,
+        "width": 512,
+        "height": 512,
+        "pixels": 262144,
+        "linear_array_bytes": 2097152,
+        "srgb_array_bytes": 2097152,
+        "gray8_bytes": 262144,
+        "payload_bytes": 4456448,
+        "min_quantizer_boundary_distance": 7.650990028196247e-07,
+        "numpy_version": "2.5.5",
+        "python_version": "3.14.5"
+      },
+      "numpy_process": {
+        "os_peak_bytes": 56504320,
+        "os_peak_source": "peak_wset (psutil/Windows)",
+        "rss_max_sampled_bytes": 51412992,
+        "wall_s": 0.2676167000026908,
+        "scope": "fresh Python process including NumPy import and reference array construction"
+      },
+      "moonbit_frame_audit": {
+        "kind": "frame_audit",
+        "case": "local_4k_edge_bayer",
+        "pixels": 262144,
+        "max_linear_error": 4.2743586448068527e-14,
+        "max_linear_row": 1904,
+        "max_linear_col": 3577,
+        "max_srgb_error": 2.853273173286652e-14,
+        "max_srgb_row": 1907,
+        "max_srgb_col": 3577,
+        "gray8_mismatches": 0,
+        "first_mismatch_row": -1,
+        "first_mismatch_col": -1,
+        "first_mismatch_actual": -1,
+        "first_mismatch_expected": -1,
+        "local_pixels": 0,
+        "local_max_linear_error": 0,
+        "local_max_srgb_error": 0,
+        "local_gray8_mismatches": 0,
+        "local_first_mismatch_row": -1,
+        "local_first_mismatch_col": -1,
+        "crop_sample_mismatches": 0,
+        "crop_gray8_mismatches": 0,
+        "crop_first_row": -1,
+        "crop_first_col": -1
+      },
+      "reference": {
+        "reference_shape": [
+          512,
+          512
+        ],
+        "min_quantizer_boundary_distance": 7.650990028196247e-07,
+        "reference_bytes": 4456472
+      }
+    },
+    "layout_full_local_640x480_bayer": {
+      "passed": true,
+      "failures": [],
+      "numpy_worker": {
+        "kind": "numpy_reference_worker",
+        "case": "layout_full_local_640x480_bayer",
+        "repeats": 5,
+        "timings_s": [
+          0.02168330000131391,
+          0.019576899998355657,
+          0.019940199999837205,
+          0.019851499993819743,
+          0.020733700002892874
+        ],
+        "median_s": 0.019940199999837205,
+        "min_s": 0.019576899998355657,
+        "max_s": 0.02168330000131391,
+        "width": 640,
+        "height": 480,
+        "pixels": 307200,
+        "linear_array_bytes": 2457600,
+        "srgb_array_bytes": 2457600,
+        "gray8_bytes": 307200,
+        "payload_bytes": 5222400,
+        "min_quantizer_boundary_distance": 1.1697655111220229e-06,
+        "numpy_version": "2.5.5",
+        "python_version": "3.14.5"
+      },
+      "numpy_process": {
+        "os_peak_bytes": 60575744,
+        "os_peak_source": "peak_wset (psutil/Windows)",
+        "rss_max_sampled_bytes": 46698496,
+        "wall_s": 0.24759350000385894,
+        "scope": "fresh Python process including NumPy import and reference array construction"
+      },
+      "moonbit_frame_audit": {
+        "kind": "frame_audit",
+        "case": "layout_full_local_640x480_bayer",
+        "pixels": 307200,
+        "max_linear_error": 5.551115123125783e-16,
+        "max_linear_row": 219,
+        "max_linear_col": 239,
+        "max_srgb_error": 5.551115123125783e-16,
+        "max_srgb_row": 219,
+        "max_srgb_col": 239,
+        "gray8_mismatches": 0,
+        "first_mismatch_row": -1,
+        "first_mismatch_col": -1,
+        "first_mismatch_actual": -1,
+        "first_mismatch_expected": -1,
+        "local_pixels": 86400,
+        "local_max_linear_error": 5.551115123125783e-16,
+        "local_max_srgb_error": 5.551115123125783e-16,
+        "local_gray8_mismatches": 0,
+        "local_first_mismatch_row": -1,
+        "local_first_mismatch_col": -1,
+        "crop_sample_mismatches": 0,
+        "crop_gray8_mismatches": 0,
+        "crop_first_row": -1,
+        "crop_first_col": -1
+      },
+      "reference": {
+        "reference_shape": [
+          640,
+          480
+        ],
+        "min_quantizer_boundary_distance": 1.1697655111220229e-06,
+        "reference_bytes": 5222424
+      }
+    }
+  },
+  "all_passed": true
+}

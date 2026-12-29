@@ -1,0 +1,73 @@
+{
+  "kind": "memory_monitor",
+  "label": "native full_1080p",
+  "backend": "native",
+  "scenario": "full_1080p",
+  "command": [
+    "<repo>/_build/native/debug/build/examples/memory_probe/memory_probe.exe",
+    "--scenario",
+    "full_1080p",
+    "--backend",
+    "native",
+    "--iterations",
+    "10"
+  ],
+  "cwd": null,
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "machine": "AMD64",
+    "python": "3.14.5"
+  },
+  "psutil_version": "7.2.2",
+  "interval_s": 0.02,
+  "node_hook": false,
+  "child_exit_code": 0,
+  "wall_s": 3.013563599997724,
+  "sample_count": 148,
+  "rss_bytes": {
+    "metric": "process RSS / Windows working set (psutil rss)",
+    "first": 2080768,
+    "min": 2080768,
+    "median": 48431104,
+    "max_sampled": 53997568,
+    "last": 35450880,
+    "first_half_mean": 42982815.13513514,
+    "second_half_mean": 45278124.972972974,
+    "slope_bytes_per_s": 1557786.529438166
+  },
+  "os_peak_bytes": 53997568,
+  "os_peak_source": "peak_wset (psutil/Windows)",
+  "private_peak_bytes": 48861184,
+  "pagefile_peak_bytes": 48861184,
+  "child_records": [
+    {
+      "kind": "memory_probe",
+      "backend": "native",
+      "scenario": "full_1080p",
+      "iterations": 10,
+      "retain": 0,
+      "canvas_width_px": 1920,
+      "canvas_height_px": 1080,
+      "window_left_px": 704,
+      "window_top_px": 284,
+      "window_width_px": 512,
+      "window_height_px": 512,
+      "targets": 1,
+      "output_pixels": 2073600,
+      "samples_payload_bytes": 33177600,
+      "gray8_bytes": 2073600,
+      "buffer_payload_bytes": 35251200,
+      "warmup": 1,
+      "elapsed_ms": 2712,
+      "per_iteration_us": 271200,
+      "probe_first": 217,
+      "probe_last": 217,
+      "probe_sum": 2170,
+      "stable_probe": true
+    }
+  ],
+  "child_non_json_lines": 0,
+  "node_runtime": null,
+  "stderr_other_tail": ""
+}

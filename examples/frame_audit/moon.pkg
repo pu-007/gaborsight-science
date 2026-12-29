@@ -1,0 +1,11 @@
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/env",
+  "pu-007/gaborsight-science/frame",
+  "pu-007/gaborsight-science/geometry",
+  "pu-007/gaborsight-science/photometry",
+}
+
+supported_targets = "native+wasm"
+
+pkgtype(kind: "executable")

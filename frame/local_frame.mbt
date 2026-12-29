@@ -42,12 +42,33 @@ fn render_local_pixels(
 ) -> Frame raise FrameError {
   let width_px = window.width_px
   let height_px = window.height_px
-  let samples : ReadOnlyArray[Sample] = ReadOnlyArray::makei(count, index => {
-    let (row, column) = pixel_at(index, width_px)
-    let canvas_row = window.top_px + row
-    let canvas_column = window.left_px + column
-    encode_sample(sample_at(display, prepared, canvas_row, canvas_column))
-  })
+  let axes = precompute_axes(
+    display,
+    prepared,
+    window.left_px,
+    window.top_px,
+    width_px,
+    height_px,
+  )
+  let samples : ReadOnlyArray[Sample] = match axes {
+    Some((xs, ys)) =>
+      ReadOnlyArray::makei(count, index => {
+        let (row, column) = pixel_at(index, width_px)
+        let x_deg = xs[column]
+        let y_deg = ys[row]
+        let light = prepared.carrier.sample(x_deg~, y_deg~) catch {
+          err => raise Carrier(err)
+        }
+        encode_sample(light)
+      })
+    None =>
+      ReadOnlyArray::makei(count, index => {
+        let (row, column) = pixel_at(index, width_px)
+        let canvas_row = window.top_px + row
+        let canvas_column = window.left_px + column
+        encode_sample(sample_at(display, prepared, canvas_row, canvas_column))
+      })
+  }
   let gray8 = Bytes::makei(count, index => {
     let (row, column) = pixel_at(index, width_px)
     encode_byte(
