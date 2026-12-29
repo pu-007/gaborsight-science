@@ -8,8 +8,8 @@
 
 **科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
-- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.3.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
-- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
+- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.4.0`，从 Mooncakes 安装。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
+- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，0.4.0 新增拥挤阵列与移图 Gabor 协议，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
 - **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
 ## 从源码生成第一帧
