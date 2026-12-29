@@ -27,5 +27,6 @@ The following technical notes are in Chinese. The [figure guide](gallery.md) inc
 - **Validation matrix & literature**: [docs/validation.md](validation.md)
 - **Formal verification (Z3 proofs)**: [docs/proof.md](proof.md)
 - **Performance and benchmarks**: [docs/benchmarks.md](benchmarks.md)
+- **Topic coverage map**: [docs/topics.md](topics.md)
 - **Experiment engine design (planned)**: [docs/design.md](design.md)
 - **Provenance & migration differences**: [docs/provenance.md](provenance.md)
