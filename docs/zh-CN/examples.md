@@ -27,6 +27,12 @@
 | **Tumbling E 四向掩码** | [`examples/tumbling_e/main.mbt`](../../examples/tumbling_e/main.mbt) | `moon run examples/tumbling_e \| python3 validation/tumbling_e.py` | 5×5 `Right`、`Down`、`Left`、`Up`，100/100 格精确匹配（每向 17 格前景） |
 | **sRGB 与 Michelson 光度** | [`examples/photometry/main.mbt`](../../examples/photometry/main.mbt) | `moon run examples/photometry \| python3 validation/photometry.py` | `L=0.5 → s≈0.735357`，786 项核对通过（解码 260、编码 260、调制 86、对比度 152、错误 28） |
 | **8 位灰度量化** | [`examples/quantization/main.mbt`](../../examples/quantization/main.mbt) | `moon run examples/quantization --target native \| python3 validation/quantization.py` | `L=0.5 → nearest=188`，`Nearest` 与 `Bayer4` 均报 `integer mismatches=0` |
+| **Weibull 曲线参数** | [`examples/weibull_curves/main.mbt`](../../examples/weibull_curves/main.mbt) | `moon run examples/weibull_curves --target js \| python3 validation/weibull_curves.py` | 5 条曲线 × 101 水平 + 20 反解；基线 75% 水平 `0.3430934088504159`；`lapsehigh` 0.9/0.95 报 `InvalidAccuracy`；最大误差 `1.11e-16` |
+| **恒定刺激法与拟合** | [`examples/constant_stimuli/main.mbt`](../../examples/constant_stimuli/main.mbt) | `moon run examples/constant_stimuli --target js \| python3 validation/constant_stimuli.py` | 160 条固定水平试次；拟合 `T=0.39316`、`β=1.87333`、`evaluations=977`；75% 水平误差 `0.00935` |
+| **似然诊断** | [`examples/likelihood_diagnostics/main.mbt`](../../examples/likelihood_diagnostics/main.mbt) | `moon run examples/likelihood_diagnostics --target js \| python3 validation/likelihood_diagnostics.py` | 拟合 `0.33216`/`1.23615`；剖面 95% 阈值 `[0.245,0.460]`；GoF 偏差 `6.199`（`df=6`）；自助 24/24；最大误差 `2.97e-8` |
+| **三条件交错** | [`examples/interleaved_conditions/main.mbt`](../../examples/interleaved_conditions/main.mbt) | `moon run examples/interleaved_conditions --target js \| python3 validation/interleaved_conditions.py` | 3 条件、44 全局试次；阈值 `0.297/0.483/0.563`；最大误差 `6.94e-18` |
+| **采样极限与边界** | [`examples/sampling_limits/main.mbt`](../../examples/sampling_limits/main.mbt) | `moon run examples/sampling_limits --target js \| python3 validation/sampling_limits.py` | 居中 Nyquist `21.8166 cpd`；24 cpd 居中被拒绝、离轴通过；等号被拒绝；最大误差 `7.11e-15` |
+| **多频率合成 CSF** | [`examples/multi_frequency/main.mbt`](../../examples/multi_frequency/main.mbt) | `moon run examples/multi_frequency --target js \| python3 validation/multi_frequency.py` | 6 个合成行；`1/C` 敏感度；24 cpd `sampling_ok=false`；最大绝对误差 `0` |
 | **帧生成基准** | [`examples/benchmark/main.mbt`](../../examples/benchmark/main.mbt) | `moon run examples/benchmark --target js --backend js \| python3 validation/benchmark.py --backend js` | 6 个场景，确定性探针字节 217/203，校验统计摘要；耗时与限制见[性能与基准](../benchmarks.md) |
 
 在 Bash 中从仓库根目录执行管道前请先 `set -o pipefail`。表中列出示例输出及验证器结果。去掉管道和 Python 命令可查看原始输出。用 `moon test --target all --deny-warn` 运行四端测试。
@@ -45,6 +51,15 @@
 | **两时段计划与重放** | SVG（合成示例的实际输出） | [重放图 SVG 文件](../images/two-interval-replay.svg) | `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` |
 | **3-down/1-up 阶梯轨迹与阈值** | 矢量 SVG（合成示意图） | [`docs/images/staircase-trajectory.svg`](../images/staircase-trajectory.svg) | `python3 validation/figures.py` · [会话示例](user-guide.md#确定性会话与阈值估计staircase) |
 | **侧翼间距与 Tumbling E 掩码** | 矢量 SVG + 无损 WebP（1792×448） | [`docs/images/flanker-spacing.svg`](../images/flanker-spacing.svg) · [`docs/images/tumbling-e.webp`](../images/tumbling-e.webp) | `python3 validation/figures.py` · [专题教程](tutorials/tumbling-e-mask.md) |
+| **Weibull 曲线与 75% 水平** | 矢量 SVG | [`docs/images/weibull-curves.svg`](../images/weibull-curves.svg) | `moon run examples/weibull_curves --target js \| python3 validation/weibull_curves_figure.py > docs/images/weibull-curves.svg` |
+| **恒定刺激法与拟合** | 矢量 SVG | [`docs/images/constant-stimuli.svg`](../images/constant-stimuli.svg) | `moon run examples/constant_stimuli --target js \| python3 validation/constant_stimuli_figure.py > docs/images/constant-stimuli.svg` |
+| **似然诊断** | 矢量 SVG | [`docs/images/likelihood-diagnostics.svg`](../images/likelihood-diagnostics.svg) | `moon run examples/likelihood_diagnostics --target js \| python3 validation/likelihood_diagnostics_figure.py > docs/images/likelihood-diagnostics.svg` |
+| **多条件交错** | 矢量 SVG | [`docs/images/interleaved-design.svg`](../images/interleaved-design.svg) | `moon run examples/interleaved_conditions --target js \| python3 validation/interleaved_conditions_figure.py > docs/images/interleaved-design.svg` |
+| **采样极限与混叠** | 矢量 SVG | [`docs/images/sampling-aliasing.svg`](../images/sampling-aliasing.svg) | `moon run examples/sampling_limits --target js \| python3 validation/sampling_figure.py > docs/images/sampling-aliasing.svg` |
+| **合成对比敏感度函数** | 矢量 SVG | [`docs/images/csf-synthetic.svg`](../images/csf-synthetic.svg) | `moon run examples/multi_frequency --target js \| python3 validation/csf_figure.py > docs/images/csf-synthetic.svg` |
+| **阶梯配置矩阵** | 矢量 SVG | [`docs/images/staircase-config-matrix.svg`](../images/staircase-config-matrix.svg) | `moon run examples/staircase_robustness --target js \| python3 validation/staircase_matrix_figure.py > docs/images/staircase-config-matrix.svg` |
+| **拥挤阵列帧** | 无损 WebP | [`docs/images/crowding-array.webp`](../images/crowding-array.webp) | `moon run examples/crowding_array --target js \| python3 validation/crowding_figure.py --output docs/images/crowding-array.webp` |
+| **形式化证明范围** | 矢量 SVG（示意） | [`docs/images/proof-scope.svg`](../images/proof-scope.svg) | `python3 validation/proof_scope_figure.py docs/images/proof-scope.svg` |
 
 ## 相关设计
 

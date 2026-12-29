@@ -1,0 +1,28 @@
+# English page	Chinese page
+# Each listed pair must exist and link to its counterpart.
+README.md	README.zh-CN.md
+docs/README.md	docs/zh-CN/README.md
+docs/quickstart.md	docs/zh-CN/quickstart.md
+docs/user-guide.md	docs/zh-CN/user-guide.md
+docs/api-reference.md	docs/zh-CN/api-reference.md
+docs/examples.md	docs/zh-CN/examples.md
+docs/methods-and-validation.md	docs/zh-CN/methods-and-validation.md
+docs/lateral-masking.md	docs/zh-CN/lateral-masking.md
+docs/triplet.md	docs/zh-CN/triplet.md
+docs/contrast-pair.md	docs/zh-CN/contrast-pair.md
+docs/maintenance.md	docs/zh-CN/maintenance.md
+docs/topics.md	docs/zh-CN/topics.md
+docs/tutorials/gabor-orientation.md	docs/zh-CN/tutorials/gabor-orientation.md
+docs/tutorials/tumbling-e-mask.md	docs/zh-CN/tutorials/tumbling-e-mask.md
+docs/tutorials/contrast-sensitivity.md	docs/zh-CN/tutorials/contrast-sensitivity.md
+docs/tutorials/weibull-psychometric.md	docs/zh-CN/tutorials/weibull-psychometric.md
+docs/tutorials/fit-likelihood.md	docs/zh-CN/tutorials/fit-likelihood.md
+docs/tutorials/simulated-observers.md	docs/zh-CN/tutorials/simulated-observers.md
+docs/tutorials/staircase-reliability.md	docs/zh-CN/tutorials/staircase-reliability.md
+docs/tutorials/interleaved-conditions.md	docs/zh-CN/tutorials/interleaved-conditions.md
+docs/tutorials/constant-stimuli.md	docs/zh-CN/tutorials/constant-stimuli.md
+docs/tutorials/multi-spatial-frequency.md	docs/zh-CN/tutorials/multi-spatial-frequency.md
+docs/tutorials/sampling-and-aliasing.md	docs/zh-CN/tutorials/sampling-and-aliasing.md
+docs/tutorials/crowding-and-multitarget.md	docs/zh-CN/tutorials/crowding-and-multitarget.md
+docs/tutorials/replay-and-consistency.md	docs/zh-CN/tutorials/replay-and-consistency.md
+docs/tutorials/proof-scope.md	docs/zh-CN/tutorials/proof-scope.md

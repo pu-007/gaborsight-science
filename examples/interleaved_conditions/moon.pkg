@@ -1,0 +1,7 @@
+import {
+  "pu-007/gaborsight-science/observer",
+  "pu-007/gaborsight-science/staircase",
+  "pu-007/gaborsight-science/two_interval",
+}
+
+pkgtype(kind: "executable")

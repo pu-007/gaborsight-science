@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-labelledby="fig-title fig-desc">
+  <title id="fig-title">Staircase RMSE and completion across observer curves and configs</title>
+  <desc id="fig-desc">Reuses the deterministic 32 ensembles x 200 seeds from examples/staircase_robustness. Each row is one simulated Weibull observer curve; panel A plots RMSE against the 79.37% target and panel B plots the fraction of seeds yielding a threshold estimate.</desc>
+  <defs>
+    <style>
+      text { font-family: DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif; fill: #111827; }
+      .title { font-size: 17px; font-weight: 700; }
+      .subtitle { font-size: 11.5px; fill: #4B5563; }
+      .section { font-size: 13px; font-weight: 700; }
+      .label { font-size: 11px; }
+      .small { font-size: 10px; fill: #4B5563; }
+      .tick { font-size: 9.5px; fill: #4B5563; }
+      .mono { font-family: DejaVu Sans Mono, Liberation Mono, monospace; font-size: 10px; }
+    </style>
+  </defs>
+  <rect width="1120" height="560" fill="#FFFFFF"/>
+<text x="24" y="30" class="title">Staircase reliability depends on both the config and the observer curve</text>
+<text x="24" y="49" class="subtitle">Reused deterministic data: 8 Weibull observer curves × 4 configs × 200 seeds from examples/staircase_robustness · no new measurements</text>
+  <rect x="24" y="66" width="1040" height="440" rx="8" fill="#F8FAFC" stroke="#E5E7EB"/>
+<text x="238" y="92" class="section">A · RMSE vs 79.37% target</text>
+<line x1="238" y1="108" x2="238" y2="468" stroke="#111827"/>
+<line x1="238.0" y1="108" x2="238.0" y2="468" stroke="#E5E7EB"/>
+<text x="238.0" y="482" text-anchor="middle" class="tick">0.0</text>
+<line x1="318.0" y1="108" x2="318.0" y2="468" stroke="#E5E7EB"/>
+<text x="318.0" y="482" text-anchor="middle" class="tick">0.1</text>
+<line x1="398.0" y1="108" x2="398.0" y2="468" stroke="#E5E7EB"/>
+<text x="398.0" y="482" text-anchor="middle" class="tick">0.2</text>
+<line x1="478.0" y1="108" x2="478.0" y2="468" stroke="#E5E7EB"/>
+<text x="478.0" y="482" text-anchor="middle" class="tick">0.3</text>
+<line x1="558.0" y1="108" x2="558.0" y2="468" stroke="#E5E7EB"/>
+<text x="558.0" y="482" text-anchor="middle" class="tick">0.4</text>
+<text x="700" y="92" class="section">B · Estimate rate (%)</text>
+<line x1="700" y1="108" x2="700" y2="468" stroke="#111827"/>
+<line x1="700.0" y1="108" x2="700.0" y2="468" stroke="#E5E7EB"/>
+<text x="700.0" y="482" text-anchor="middle" class="tick">0%</text>
+<line x1="780.0" y1="108" x2="780.0" y2="468" stroke="#E5E7EB"/>
+<text x="780.0" y="482" text-anchor="middle" class="tick">25%</text>
+<line x1="860.0" y1="108" x2="860.0" y2="468" stroke="#E5E7EB"/>
+<text x="860.0" y="482" text-anchor="middle" class="tick">50%</text>
+<line x1="940.0" y1="108" x2="940.0" y2="468" stroke="#E5E7EB"/>
+<text x="940.0" y="482" text-anchor="middle" class="tick">75%</text>
+<line x1="1020.0" y1="108" x2="1020.0" y2="468" stroke="#E5E7EB"/>
+<text x="1020.0" y="482" text-anchor="middle" class="tick">100%</text>
+<line x1="34" y1="126.0" x2="1048" y2="126.0" stroke="#E5E7EB"/>
+<text x="228" y="129.0" text-anchor="end" class="small">baseline T=0.40 β=2 γ=.50 δ=.02</text>
+<line x1="34" y1="171.0" x2="1048" y2="171.0" stroke="#E5E7EB"/>
+<text x="228" y="174.0" text-anchor="end" class="small">low T=0.25</text>
+<line x1="34" y1="216.0" x2="1048" y2="216.0" stroke="#E5E7EB"/>
+<text x="228" y="219.0" text-anchor="end" class="small">high T=0.65</text>
+<line x1="34" y1="261.0" x2="1048" y2="261.0" stroke="#E5E7EB"/>
+<text x="228" y="264.0" text-anchor="end" class="small">extreme T=0.95 (outside bounds)</text>
+<line x1="34" y1="306.0" x2="1048" y2="306.0" stroke="#E5E7EB"/>
+<text x="228" y="309.0" text-anchor="end" class="small">4AFC guess=0.25</text>
+<line x1="34" y1="351.0" x2="1048" y2="351.0" stroke="#E5E7EB"/>
+<text x="228" y="354.0" text-anchor="end" class="small">high lapse δ=0.10</text>
+<line x1="34" y1="396.0" x2="1048" y2="396.0" stroke="#E5E7EB"/>
+<text x="228" y="399.0" text-anchor="end" class="small">shallow β=1.2</text>
+<line x1="34" y1="441.0" x2="1048" y2="441.0" stroke="#E5E7EB"/>
+<text x="228" y="444.0" text-anchor="end" class="small">steep β=4.0</text>
+<circle cx="291.3" cy="126.0" r="4.2" fill="#0072B2"/>
+<circle cx="952.8" cy="126.0" r="4.2" fill="#0072B2"/>
+<rect x="285.3" y="118.0" width="12" height="16" fill="none"/>
+<circle cx="314.7" cy="171.0" r="4.2" fill="#0072B2"/>
+<circle cx="904.8" cy="171.0" r="4.2" fill="#0072B2"/>
+<rect x="308.7" y="163.0" width="12" height="16" fill="none"/>
+<circle cx="400.5" cy="216.0" r="4.2" fill="#0072B2"/>
+<circle cx="941.6" cy="216.0" r="4.2" fill="#0072B2"/>
+<rect x="394.5" y="208.0" width="12" height="16" fill="none"/>
+<circle cx="577.2" cy="261.0" r="4.2" fill="#0072B2"/>
+<circle cx="908.0" cy="261.0" r="4.2" fill="#0072B2"/>
+<rect x="571.2" y="253.0" width="12" height="16" fill="none"/>
+<circle cx="307.1" cy="306.0" r="4.2" fill="#0072B2"/>
+<circle cx="973.6" cy="306.0" r="4.2" fill="#0072B2"/>
+<rect x="301.1" y="298.0" width="12" height="16" fill="none"/>
+<circle cx="314.2" cy="351.0" r="4.2" fill="#0072B2"/>
+<circle cx="940.0" cy="351.0" r="4.2" fill="#0072B2"/>
+<rect x="308.2" y="343.0" width="12" height="16" fill="none"/>
+<circle cx="298.8" cy="396.0" r="4.2" fill="#0072B2"/>
+<circle cx="935.2" cy="396.0" r="4.2" fill="#0072B2"/>
+<rect x="292.8" y="388.0" width="12" height="16" fill="none"/>
+<circle cx="279.0" cy="441.0" r="4.2" fill="#0072B2"/>
+<circle cx="975.2" cy="441.0" r="4.2" fill="#0072B2"/>
+<rect x="273.0" y="433.0" width="12" height="16" fill="none"/>
+<rect x="323.2" y="122.0" width="8" height="8" fill="#D55E00"/>
+<rect x="979.2" y="122.0" width="8" height="8" fill="#D55E00"/>
+<rect x="321.2" y="118.0" width="12" height="16" fill="none"/>
+<rect x="316.1" y="167.0" width="8" height="8" fill="#D55E00"/>
+<rect x="964.8" y="167.0" width="8" height="8" fill="#D55E00"/>
+<rect x="314.1" y="163.0" width="12" height="16" fill="none"/>
+<rect x="393.9" y="212.0" width="8" height="8" fill="#D55E00"/>
+<rect x="993.6" y="212.0" width="8" height="8" fill="#D55E00"/>
+<rect x="391.9" y="208.0" width="12" height="16" fill="none"/>
+<rect x="573.0" y="257.0" width="8" height="8" fill="#D55E00"/>
+<rect x="952.0" y="257.0" width="8" height="8" fill="#D55E00"/>
+<rect x="571.0" y="253.0" width="12" height="16" fill="none"/>
+<rect x="321.7" y="302.0" width="8" height="8" fill="#D55E00"/>
+<rect x="1008.0" y="302.0" width="8" height="8" fill="#D55E00"/>
+<rect x="319.7" y="298.0" width="12" height="16" fill="none"/>
+<rect x="336.1" y="347.0" width="8" height="8" fill="#D55E00"/>
+<rect x="976.0" y="347.0" width="8" height="8" fill="#D55E00"/>
+<rect x="334.1" y="343.0" width="12" height="16" fill="none"/>
+<rect x="328.3" y="392.0" width="8" height="8" fill="#D55E00"/>
+<rect x="972.8" y="392.0" width="8" height="8" fill="#D55E00"/>
+<rect x="326.3" y="388.0" width="12" height="16" fill="none"/>
+<rect x="318.5" y="437.0" width="8" height="8" fill="#D55E00"/>
+<rect x="992.0" y="437.0" width="8" height="8" fill="#D55E00"/>
+<rect x="316.5" y="433.0" width="12" height="16" fill="none"/>
+<path d="M 287.8 121.0 L 282.8 130.0 L 292.8 130.0 z" fill="#009E73"/>
+<path d="M 1005.6 121.0 L 1000.6 130.0 L 1010.6 130.0 z" fill="#009E73"/>
+<rect x="281.8" y="118.0" width="12" height="16" fill="none"/>
+<path d="M 300.6 166.0 L 295.6 175.0 L 305.6 175.0 z" fill="#009E73"/>
+<path d="M 991.2 166.0 L 986.2 175.0 L 996.2 175.0 z" fill="#009E73"/>
+<rect x="294.6" y="163.0" width="12" height="16" fill="none"/>
+<path d="M 369.7 211.0 L 364.7 220.0 L 374.7 220.0 z" fill="#009E73"/>
+<path d="M 996.0 211.0 L 991.0 220.0 L 1001.0 220.0 z" fill="#009E73"/>
+<rect x="363.7" y="208.0" width="12" height="16" fill="none"/>
+<path d="M 539.5 256.0 L 534.5 265.0 L 544.5 265.0 z" fill="#009E73"/>
+<path d="M 978.4 256.0 L 973.4 265.0 L 983.4 265.0 z" fill="#009E73"/>
+<rect x="533.5" y="253.0" width="12" height="16" fill="none"/>
+<path d="M 290.8 301.0 L 285.8 310.0 L 295.8 310.0 z" fill="#009E73"/>
+<path d="M 1013.6 301.0 L 1008.6 310.0 L 1018.6 310.0 z" fill="#009E73"/>
+<rect x="284.8" y="298.0" width="12" height="16" fill="none"/>
+<path d="M 300.1 346.0 L 295.1 355.0 L 305.1 355.0 z" fill="#009E73"/>
+<path d="M 1007.2 346.0 L 1002.2 355.0 L 1012.2 355.0 z" fill="#009E73"/>
+<rect x="294.1" y="343.0" width="12" height="16" fill="none"/>
+<path d="M 295.4 391.0 L 290.4 400.0 L 300.4 400.0 z" fill="#009E73"/>
+<path d="M 1002.4 391.0 L 997.4 400.0 L 1007.4 400.0 z" fill="#009E73"/>
+<rect x="289.4" y="388.0" width="12" height="16" fill="none"/>
+<path d="M 272.5 436.0 L 267.5 445.0 L 277.5 445.0 z" fill="#009E73"/>
+<path d="M 1013.6 436.0 L 1008.6 445.0 L 1018.6 445.0 z" fill="#009E73"/>
+<rect x="266.5" y="433.0" width="12" height="16" fill="none"/>
+<path d="M 271.6 121.0 L 276.6 126.0 L 271.6 131.0 L 266.6 126.0 z" fill="#CC79A7"/>
+<path d="M 1018.4 121.0 L 1023.4 126.0 L 1018.4 131.0 L 1013.4 126.0 z" fill="#CC79A7"/>
+<rect x="265.6" y="118.0" width="12" height="16" fill="none"/>
+<path d="M 297.3 166.0 L 302.3 171.0 L 297.3 176.0 L 292.3 171.0 z" fill="#CC79A7"/>
+<path d="M 1015.2 166.0 L 1020.2 171.0 L 1015.2 176.0 L 1010.2 171.0 z" fill="#CC79A7"/>
+<rect x="291.3" y="163.0" width="12" height="16" fill="none"/>
+<path d="M 371.3 211.0 L 376.3 216.0 L 371.3 221.0 L 366.3 216.0 z" fill="#CC79A7"/>
+<path d="M 1020.0 211.0 L 1025.0 216.0 L 1020.0 221.0 L 1015.0 216.0 z" fill="#CC79A7"/>
+<rect x="365.3" y="208.0" width="12" height="16" fill="none"/>
+<path d="M 549.8 256.0 L 554.8 261.0 L 549.8 266.0 L 544.8 261.0 z" fill="#CC79A7"/>
+<path d="M 1020.0 256.0 L 1025.0 261.0 L 1020.0 266.0 L 1015.0 261.0 z" fill="#CC79A7"/>
+<rect x="543.8" y="253.0" width="12" height="16" fill="none"/>
+<path d="M 279.9 301.0 L 284.9 306.0 L 279.9 311.0 L 274.9 306.0 z" fill="#CC79A7"/>
+<path d="M 1020.0 301.0 L 1025.0 306.0 L 1020.0 311.0 L 1015.0 306.0 z" fill="#CC79A7"/>
+<rect x="273.9" y="298.0" width="12" height="16" fill="none"/>
+<path d="M 289.0 346.0 L 294.0 351.0 L 289.0 356.0 L 284.0 351.0 z" fill="#CC79A7"/>
+<path d="M 1018.4 346.0 L 1023.4 351.0 L 1018.4 356.0 L 1013.4 351.0 z" fill="#CC79A7"/>
+<rect x="283.0" y="343.0" width="12" height="16" fill="none"/>
+<path d="M 276.3 391.0 L 281.3 396.0 L 276.3 401.0 L 271.3 396.0 z" fill="#CC79A7"/>
+<path d="M 1016.8 391.0 L 1021.8 396.0 L 1016.8 401.0 L 1011.8 396.0 z" fill="#CC79A7"/>
+<rect x="270.3" y="388.0" width="12" height="16" fill="none"/>
+<path d="M 264.0 436.0 L 269.0 441.0 L 264.0 446.0 L 259.0 441.0 z" fill="#CC79A7"/>
+<path d="M 1020.0 436.0 L 1025.0 441.0 L 1020.0 446.0 L 1015.0 441.0 z" fill="#CC79A7"/>
+<rect x="258.0" y="433.0" width="12" height="16" fill="none"/>
+<circle cx="40.0" cy="492.0" r="4.2" fill="#0072B2"/>
+<text x="50" y="495" class="small">short linear (12 trials, 2 rev)</text>
+<rect x="286.0" y="488.0" width="8" height="8" fill="#D55E00"/>
+<text x="300" y="495" class="small">short geometric (12 trials, 2 rev)</text>
+<path d="M 40.0 505.0 L 35.0 514.0 L 45.0 514.0 z" fill="#009E73"/>
+<text x="50" y="513" class="small">research linear 30</text>
+<path d="M 290.0 505.0 L 295.0 510.0 L 290.0 515.0 L 285.0 510.0 z" fill="#CC79A7"/>
+<text x="300" y="513" class="small">research linear 60</text>
+<text x="620" y="510" class="small">RMSE points are clipped at 0.45; T=0.95 is outside the 0.1–0.9 bounds.</text>
+<text x="24" y="548" class="small">All values come from examples/staircase_robustness and are independently replayed by validation/staircase_robustness.py. Synthetic observers only; not human reliability evidence.</text>
+</svg>

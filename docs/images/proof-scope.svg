@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="1000" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">What formal proofs cover and do not cover in GaborSight Science</title>
+  <desc id="desc">Schematic comparing verified integer contracts (frame pixel indexing, staircase streak transitions, one two-interval plan) with unverified floating-point rendering, statistical estimation, host scheduling and physical or clinical claims. Counts refer to docs/proof.md at baseline ddcf32b.</desc>
+  <defs>
+    <style>
+      text { font-family: DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif; fill: #111827; }
+      .title { font-size: 18px; font-weight: 700; }
+      .subtitle { font-size: 12px; fill: #4B5563; }
+      .sec { font-size: 13.5px; font-weight: 700; }
+      .lbl { font-size: 11.5px; }
+      .small { font-size: 10.5px; fill: #4B5563; }
+      .mono { font-family: DejaVu Sans Mono, Liberation Mono, monospace; font-size: 11px; }
+      .tick { font-size: 10.5px; fill: #4B5563; }
+    </style>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#111827"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0072B2"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D55E00"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#009E73"/>
+    </marker>
+    <pattern id="hatch-orange" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#D55E00" stroke-width="1.5" opacity="0.45"/>
+    </pattern>
+    <pattern id="hatch-blue" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#0072B2" stroke-width="1.5" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1000" height="500" fill="#FFFFFF"/>
+
+<text x="28" y="34" class="title">Formal verification covers small integer contracts, not the whole measurement claim</text>
+<text x="28" y="54" class="subtitle">Schematic based on docs/proof.md · default mathematical-integer model at baseline ddcf32b: 22 goals passed (not re-run on Windows)</text>
+<rect x="24" y="72" width="440" height="380" rx="10" fill="#F0FDF4" stroke="#009E73" stroke-width="2"/>
+<text x="42" y="98" class="sec" fill="#009E73">Checked by moon prove (Z3) · 22 goals</text>
+<rect x="44" y="116" width="396" height="106" rx="8" fill="#EFF6FF" stroke="#0072B2" stroke-width="2"/>
+<text x="58" y="142" class="sec" fill="#0072B2">frame · 18 goals</text>
+<text x="58" y="164" class="small">pixel_at splits an in-range linear index into row/column</text>
+<text x="58" y="181" class="small">row × width + column reconstructs the original index</text>
+<text x="58" y="198" class="small">pixel_in_buffer bounds: rectangle area ≤ 4,194,304 pixels</text>
+<text x="58" y="215" class="small">does not include allocation or outer render call chain</text>
+<rect x="44" y="228" width="396" height="106" rx="8" fill="#EFF6FF" stroke="#0072B2" stroke-width="2"/>
+<text x="58" y="254" class="sec" fill="#0072B2">staircase · 2 goals</text>
+<text x="58" y="276" class="small">Streak transition table matches response_post</text>
+<text x="58" y="293" class="small">six-hit trace always yields Hold, Hold, Decrease ×2</text>
+<text x="58" y="310" class="small">does not prove bias, stopping reliability or human accuracy</text>
+<rect x="44" y="340" width="396" height="106" rx="8" fill="#EFF6FF" stroke="#0072B2" stroke-width="2"/>
+<text x="58" y="366" class="sec" fill="#0072B2">two_interval · 2 goals</text>
+<text x="58" y="388" class="small">one valid state transition keeps state in domain</text>
+<text x="58" y="405" class="small">exactly one of the two target flags is true</text>
+<text x="58" y="422" class="small">does not prove randomness quality or host execution</text>
+<rect x="492" y="72" width="484" height="380" rx="10" fill="#FFF7ED" stroke="#D55E00" stroke-width="2"/>
+<text x="510" y="98" class="sec" fill="#D55E00">Outside current proof contracts</text>
+<rect x="512" y="114" width="448" height="74" rx="8" fill="#FFFBEB" stroke="#D55E00" stroke-width="2"/>
+<text x="526" y="140" class="sec" fill="#D55E00">Floating-point &amp; rendering</text>
+<text x="526" y="162" class="small">sRGB transfer, rounding, Bayer phase and composite linear light</text>
+<text x="526" y="179" class="small">checked by independent Python references, not Z3</text>
+<rect x="512" y="196" width="448" height="74" rx="8" fill="#FFFBEB" stroke="#D55E00" stroke-width="2"/>
+<text x="526" y="222" class="sec" fill="#D55E00">Statistics &amp; estimation</text>
+<text x="526" y="244" class="small">Weibull likelihood, confidence intervals, staircase RMSE/bias</text>
+<text x="526" y="261" class="small">reversal-level estimate has no coverage proof</text>
+<rect x="512" y="278" width="448" height="74" rx="8" fill="#FFFBEB" stroke="#D55E00" stroke-width="2"/>
+<text x="526" y="304" class="sec" fill="#D55E00">Host &amp; software environment</text>
+<text x="526" y="326" class="small">trial validation, deduplication, persistence and export</text>
+<text x="526" y="343" class="small">browser timing, compositor scaling, ICC profiles</text>
+<rect x="512" y="360" width="448" height="74" rx="8" fill="#FFFBEB" stroke="#D55E00" stroke-width="2"/>
+<text x="526" y="386" class="sec" fill="#D55E00">Physical &amp; clinical claims</text>
+<text x="526" y="408" class="small">display luminance needs a photometer</text>
+<text x="526" y="425" class="small">optical onset latency needs a photodiode</text>
+<text x="526" y="442" class="small">code correctness is not clinical efficacy</text>
+<text x="28" y="476" class="small">Machine-integer model at baseline: frame 19 and two_interval 9 goals pass; 5 timeouts in docs/proof.md belong to historical baseline 1f2ce7c. Reproduce on Linux/WSL with moonx validation/prove.mbtx.</text>
+</svg>

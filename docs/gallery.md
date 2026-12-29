@@ -106,6 +106,35 @@ python3 validation/figures.py
 | Staircase Trajectory | [`images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | `Streak::respond` trace + `Session`/`Session::estimate` audit fields and explicit failure reasons (schematic) |
 | Flanker Spacing & E Mask | [`images/flanker-spacing.svg`](images/flanker-spacing.svg) | `Wavelengths(3) = 0.5°` vs. `Sigmas(3) = 2.1°` at `6 cpd, σ = 0.7°` + 5×5 `Opening::Right` |
 
+## Tutorial figures
+
+Every tutorial figure below is produced from deterministic synthetic data or
+exact example output. No AI-drawn plot replaces scientific data. Commands
+assume the repository root of the `0.6.0` source candidate and Bash with
+`set -o pipefail`; `python3` on Linux/macOS can be replaced by `python` on
+Windows. The independent validators listed with each source check the
+numbers; the figure scripts only draw them.
+
+| Figure / file | Source data | Key parameters | Rebuild command |
+|---|---|---|---|
+| Weibull curves [`images/weibull-curves.svg`](images/weibull-curves.svg) | [`examples/weibull_curves`](../examples/weibull_curves/main.mbt) | 5 curves, `T=0.4`; `β` 1.2/2/4, `γ` 0.25/0.5, `δ` 0.02/0.1; 101 levels | `moon run examples/weibull_curves --target js \| python3 validation/weibull_curves_figure.py > docs/images/weibull-curves.svg` |
+| Constant stimuli [`images/constant-stimuli.svg`](images/constant-stimuli.svg) | [`examples/constant_stimuli`](../examples/constant_stimuli/main.mbt) | 8 levels × 20 trials, seed 2025, truth `T=0.4, β=2`, fixed `γ=0.5, δ=0.02`; Wilson 95% intervals computed by the figure script | `moon run examples/constant_stimuli --target js \| python3 validation/constant_stimuli_figure.py > docs/images/constant-stimuli.svg` |
+| Likelihood diagnostics [`images/likelihood-diagnostics.svg`](images/likelihood-diagnostics.svg) | [`examples/likelihood_diagnostics`](../examples/likelihood_diagnostics/main.mbt) | 8 levels × 20 trials, seed 4242; 24 bootstrap refits seeded 5001–5024; profile grid 0.15–0.65 step 0.005 | `moon run examples/likelihood_diagnostics --target js \| python3 validation/likelihood_diagnostics_figure.py > docs/images/likelihood-diagnostics.svg` |
+| Interleaved conditions [`images/interleaved-design.svg`](images/interleaved-design.svg) | [`examples/interleaved_conditions`](../examples/interleaved_conditions/main.mbt) | 3 conditions `A/B/C` targets 0.25/0.40/0.65, seeds 1001/2002/3003 and 101/202/303; 44 global trials | `moon run examples/interleaved_conditions --target js \| python3 validation/interleaved_conditions_figure.py > docs/images/interleaved-design.svg` |
+| Sampling & aliasing [`images/sampling-aliasing.svg`](images/sampling-aliasing.svg) | [`examples/sampling_limits`](../examples/sampling_limits/main.mbt) + analytic panel B in `validation/sampling_figure.py` | display 85.60 mm / 428 px / 500 mm (`S=2500 px`); 9 point probes; centered/off-axis windows ±256 and 1000–1256 px; alias illustration 0.8 cycles/sample sampled at 1/px | `moon run examples/sampling_limits --target js \| python3 validation/sampling_figure.py > docs/images/sampling-aliasing.svg` |
+| Synthetic CSF [`images/csf-synthetic.svg`](images/csf-synthetic.svg) | [`examples/multi_frequency`](../examples/multi_frequency/main.mbt) | synthetic teaching thresholds `[0.018,0.008,0.005,0.009,0.022,0.06]` at 1/2/4/8/16/24 cpd; centered Nyquist 21.8166 cpd | `moon run examples/multi_frequency --target js \| python3 validation/csf_figure.py > docs/images/csf-synthetic.svg` |
+| Staircase config matrix [`images/staircase-config-matrix.svg`](images/staircase-config-matrix.svg) | existing [`examples/staircase_robustness`](../examples/staircase_robustness/main.mbt) output (reused; no new measurements) | 8 curves × 4 configs × 200 seeds; baseline target 0.3891 at 79.37% | `moon run examples/staircase_robustness --target js \| python3 validation/staircase_matrix_figure.py > docs/images/staircase-config-matrix.svg` |
+| Crowding array [`images/crowding-array.webp`](images/crowding-array.webp) | [`examples/crowding_array`](../examples/crowding_array/main.mbt) | case `right_05`: 5×5 E array, right opening, contrast 0.5, letter 0.75°, gap_ratio 1.7; exact 257×257 gray8 buffers | `moon run examples/crowding_array --target js \| python3 validation/crowding_figure.py --output docs/images/crowding-array.webp` |
+| Proof scope schematic [`images/proof-scope.svg`](images/proof-scope.svg) | [docs/proof.md](proof.md) scope at baseline `ddcf32b` | default model counts frame 18, staircase 2, two_interval 2 (recorded, not re-run on Windows) | `python3 validation/proof_scope_figure.py docs/images/proof-scope.svg` |
+
+The SVG figures declare `<title>` and `<desc>` for assistive text; the
+markdown image lines carry matching alternative text. The crowding WebP
+is a lossless render of actual example buffers (Pillow + Matplotlib needed
+for `crowding_figure.py`); all others use Python standard-library SVG
+generation. Independent data checks are in `validation/*_curves.py`,
+`constant_stimuli.py`, `likelihood_diagnostics.py`,
+`interleaved_conditions.py`, `sampling_limits.py` and `multi_frequency.py`.
+
 ## Two-interval replay output · 两时段重放输出
 
 The SVG renders the three rows printed by the seed-1 example. They show the pending plan's before and after states for the draw and retry, followed by the next trial. The host's committed cursor is checked separately by the in-memory example. [Replay SVG file](images/two-interval-replay.svg) · [Example source](../examples/two_interval/main.mbt) · [In-memory commit](../two_interval/commit.mbt.md)
