@@ -24,6 +24,7 @@ jobs:
       - name: Check documentation links, anchors, tables and bilingual pairs
         run: moonx scripts/docs.mbtx
       - run: python validation/benchmark_test.py
+      - run: python validation/staircase_robustness_figure_test.py
       - run: python -m pip install z3-solver==4.15.4.0 numpy==2.5.5
       - run: moonx validation/prove.mbtx
       - name: Verify the deterministic first frame on all four targets

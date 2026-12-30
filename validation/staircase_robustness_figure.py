@@ -29,6 +29,23 @@ def fields(line):
     return kind, dict(token.split('=', 1) for token in tokens)
 
 
+def trial_x(trial, bx0, bw, max_trial):
+    if max_trial <= 1:
+        return bx0
+    if trial < 1 or trial > max_trial:
+        raise ValueError(f'trial {trial} outside 1..{max_trial}')
+    return bx0 + bw * (trial - 1) / (max_trial - 1)
+
+
+def trial_ticks(max_trial):
+    if max_trial < 1:
+        raise ValueError('max_trial must be positive')
+    stride = max(1, max_trial // 6)
+    ticks = {1, max_trial}
+    ticks.update(range(stride, max_trial + 1, stride))
+    return sorted(ticks)
+
+
 def main():
     lines = read_lines()
     ensembles = []
@@ -143,7 +160,7 @@ def main():
         for row in rows:
             trial = int(row['trial'])
             error = float(row['mean_abs_log10_error'])
-            x = bx0 + bw * (trial - 1) / max(1, max_trial - 1)
+            x = trial_x(trial, bx0, bw, max_trial)
             y = by0 + bh * (1 - error / max_error)
             points.append(f'{x:.1f},{y:.1f}')
         if len(points) > 1:
@@ -153,9 +170,8 @@ def main():
         else:
             x, y = points[0].split(',')
             out.append(f'<circle cx="{x}" cy="{y}" r="3" fill="{color}"/>')
-    for tick in range(0, max_trial + 1, max(1, max_trial // 6)):
-        x = bx0 + bw * tick / max(1, max_trial - 1) if max_trial > 1 else bx0
-        x = min(max(x, bx0), bx0 + bw)
+    for tick in trial_ticks(max_trial):
+        x = trial_x(tick, bx0, bw, max_trial)
         out.append(
             f'<text x="{x:.1f}" y="{by0 + bh + 16:.1f}" '
             f'text-anchor="middle" font-size="10" fill="#374151">{tick}</text>')
@@ -183,10 +199,10 @@ def main():
     out.append('</svg>')
     svg = '\n'.join(out) + '\n'
     if len(sys.argv) >= 3:
-        with open(sys.argv[2], 'w', encoding='utf-8') as handle:
+        with open(sys.argv[2], 'w', encoding='utf-8', newline='\n') as handle:
             handle.write(svg)
     else:
-        sys.stdout.write(svg)
+        sys.stdout.buffer.write(svg.encode('utf-8'))
 
 
 if __name__ == '__main__':
