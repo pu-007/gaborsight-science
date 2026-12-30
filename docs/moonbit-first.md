@@ -101,14 +101,26 @@ generated `.mbti`, manifests, tests, examples, consumers, checked docs and
 proof models; it is a different denominator from GitHub's language-detection
 total and is not substituted for it.
 
-`git check-attr -a` returned no attributes for representative `.py`, `.mbtx`,
-`.mbt.md` and `.mbti` paths; no `.gitattributes` exists in the repository,
-`.git/info/attributes`, or user/global attribute locations. GitHub already
-reports MoonBit, and there is no local evidence that a real MoonBit script file
-is misclassified as another language. Therefore **no `.gitattributes` or
-`linguist-language` override was added**. Revisit a narrow path rule only if a
-future file-level GitHub/Linguist comparison proves a real omitted `.mbtx` or
-other MoonBit file, with a before/after file list.
+**Integration audit (P62-20261230-01, 2026-12-30).** The MoonBit API figure is
+also an exact subset, not only a different denominator. Local `*.mbt` 457,467 +
+`moon.mod` 943 + `moon.pkg` 6,413 = 464,823 bytes. Linguist
+`documentation.yml` excludes `^[Ee]xamples/`; this repository's `examples/`
+holds `.mbt` 108,680 + `.pkg` 3,610 = 112,290 bytes. 464,823 − 112,290 =
+352,533, exactly the API value (generated `pkg.generated.mbti`, 28,324 bytes,
+is excluded by generated-file detection). The remaining real MoonBit scripts
+are 4 `.mbtx` files, 43,129 bytes: `scripts/docs.mbtx`, `scripts/release.mbtx`,
+`validation/prove.mbtx`, `validation/two_interval_figure.mbtx`. Upstream
+Linguist `languages.yml` defines MoonBit only for `.mbt` plus the `moon.mod`,
+`moon.pkg` and `pkg.generated.mbti` filenames and has no `.mbtx` entry, so
+GitHub omits these scripts. This is documented omission (not classification as
+another language). A narrow root `.gitattributes` rule was therefore added in
+the integration commit: `*.mbtx linguist-language=MoonBit` (the same rule as
+Lab). `git check-attr linguist-language -- scripts/docs.mbtx README.md` reports
+`MoonBit` for `.mbtx` and `unspecified` for other paths. Expected after push at
+`ca0bfa3`: MoonBit 352,533 + 43,129 = 395,662; Python 368,946; JavaScript
+1,797. The commit was not pushed, so the remote effect is unverified until a
+push; no local `github-linguist` run was possible here (no Ruby/gem, Docker
+daemon absent).
 
 ## Dispositions and candidates
 
@@ -225,8 +237,11 @@ moonx validation/prove.mbtx
 样本和保留处置见 [`docs/moonbit-first-inventory.tsv`](moonbit-first-inventory.tsv)。
 
 阶梯图改用 1 起始的统一映射，1/10/60 刻度与对应数据点对齐，10 与 11 明确
-分开，数值与 200 种子样本口径不变；SVG 已重建并通过坐标回归测试。GitHub
-已识别 MoonBit，本地无证据表明需要 `.gitattributes` 语言覆盖，故未加规则。
+分开，数值与 200 种子样本口径不变；SVG 已重建并通过坐标回归测试。
+（2026-12-30 集成补记：API 数 352,533 = 本地 `.mbt`/`moon.pkg`/`moon.mod`
+464,823 − Linguist 文档排除的 `examples/` 112,290，所以 4 个 `.mbtx` 43,129
+字节确被 GitHub 漏计；已在集成提交新增根 `.gitattributes`
+`*.mbtx linguist-language=MoonBit`，与 Lab 对齐；未推送前效果未远端复核。）
 所有 Python 与 MoonBit 文件均为保留；只列出图 I/O 去重和发布后原生试点
 候选，未删除文件、未合并独立数值参考、未推送或发布。四端测试 139/139、
 文档检查 0 错误、独立帧/模拟对照与负例、WSL 证明 22 目标通过；未运行远端
