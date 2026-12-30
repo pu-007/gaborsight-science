@@ -33,6 +33,7 @@
 - **重放与数值一致性**：[状态链、容差与后端](tutorials/replay-and-consistency.md)（[English](../tutorials/replay-and-consistency.md)）
 - **形式化证明范围**：[证明能解决和不能解决什么](tutorials/proof-scope.md)（[English](../tutorials/proof-scope.md)）
 - **主题覆盖矩阵**：[主题覆盖与差距清单](topics.md)（[English](../topics.md)）
+- **Python/MoonBit 实现分账**：[实现分账与可复现检查](../moonbit-first.md)
 - **组合式边界**：[docs/composition.md](../composition.md)
 - **图版重建步骤**：[docs/gallery.md](../gallery.md)
 - **显示几何与浮点边界**：[docs/geometry.md](../geometry.md)

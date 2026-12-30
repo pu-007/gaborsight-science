@@ -35,6 +35,7 @@ Documentation is organized by reader task. Code, public `.mbti` interfaces, and 
 
 The following technical notes are in Chinese. The [figure guide](gallery.md) includes both languages.
 
+- **Python/MoonBit implementation ledger**: [Implementation ledger and reproducible checks](moonbit-first.md)
 - **Composable package boundaries**: [docs/composition.md](composition.md)
 - **Figure plates & reproduction**: [docs/gallery.md](gallery.md)
 - **Display geometry & floating-point bounds**: [docs/geometry.md](geometry.md)
