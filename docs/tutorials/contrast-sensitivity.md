@@ -17,12 +17,11 @@ observer's visual acuity, or a clinical outcome.
 
 ## Version note
 
-`@photometry.contrast_sensitivity(threshold~ C)` is available from the
-`0.6.0` candidate on `main`. The latest Mooncakes release `0.5.0` does not
+`@photometry.contrast_sensitivity(threshold~ C)` is available in the
+published `0.6.0` release (2026-12-30). The earlier `0.5.0` release does not
 export it; calling it after installing `0.5.0` fails with `E4021`. Run the
-example from this source checkout, or from a later release that includes the
-function. See the [API reference](../api-reference.md) and
-[Quickstart](../quickstart.md).
+example from this source checkout or from the installed `0.6.0` package. See
+the [API reference](../api-reference.md) and [Quickstart](../quickstart.md).
 
 ## Input domain and errors
 
@@ -123,8 +122,8 @@ matched-control **contrast detection** threshold that is finite and in
 relative increments from the clear-image task, wavelengths from the triplet
 spacing task, degrees from the moving-Gabor task, or opening thresholds.
 The UI label should say "contrast sensitivity (`1/C`)" and keep the original
-threshold visible. Lab currently records thresholds; the display conversion
-is an optional presentation layer and does not change exported records.
+threshold visible. Lab records thresholds; a display conversion is an optional
+presentation layer and must not change raw records.
 
 ## Limits
 

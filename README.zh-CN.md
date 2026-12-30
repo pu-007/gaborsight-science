@@ -8,7 +8,7 @@
 
 **科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
-- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.5.0`，从 Mooncakes 安装。`main` 上另有未发布的 `0.6.0` 候选改动，例如 `photometry.contrast_sensitivity`；该函数**不在**已发布的 `0.5.0` 包中（安装 `0.5.0` 后调用会得到 `E4021`），请从源码检出或包含它的后续版本运行示例。[首发与安装记录](docs/zh-CN/maintenance.md#首发证据)
+- **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.6.0`，从 Mooncakes 安装（最新已发布版本，2026-12-30）。本版新增 `photometry.contrast_sensitivity`；更早的 `0.5.0` 包尚未导出该函数（安装 `0.5.0` 后调用会得到 `E4021`）。[发布证据与安装记录](docs/zh-CN/maintenance.md#060-发布证据)
 - **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，0.4.0 新增拥挤阵列与移图 Gabor 协议，0.5.0 新增线性阶梯步长、模拟观察者与确定性 Weibull 拟合，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
 - **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
@@ -102,7 +102,7 @@ moon test staircase --deny-warn
 - **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 139 项测试；benchmark 校验器 23 项正负例通过。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
 - **性能与内存。** 可重复帧生成基准覆盖 17 个场景（核心 6 个，另有窗口尺寸、Bayer、参数变化、批量、裁剪和多目标），四端各运行 5 次。进程工作集、JS 堆/分配和理论字节点载荷分开记录，不能互换。[方法、平台与限制](docs/benchmarks.md)。
 - **独立参考。** NumPy 文件级审计在 native/wasm 逐像素核对 11 个场景并含负例；另有 NumPy 公式/数组参考覆盖 3 个代表场景。这些是公式级对照，不等同于 PsychoPy/Psychtoolbox 或显示时序对照。JS/Wasm GC 受 `async/fs` 限制未跑文件级审计，由四端 139 项测试和四端 42,461 字节生成器复算覆盖。[性能专题](docs/benchmarks.md)。
-- **独立消费者。** `consumers/` 下两个独立 MoonBit 模块（`gabor-stimulus-cli`、`psychophysics-sim`）使用已发布 0.5.0 包，并从库发布包中排除；它们是项目提供的示例，不是第三方采用。[独立消费者](docs/zh-CN/independent-consumers.md)。
+- **独立消费者。** `consumers/` 下两个独立 MoonBit 模块（`gabor-stimulus-cli`、`psychophysics-sim`）使用已发布 0.6.0 包，并从库发布包中排除；它们是项目提供的示例，不是第三方采用。[独立消费者](docs/zh-CN/independent-consumers.md)。
 - **契约。** 默认模型下，`moon prove` 和 Z3 验证了帧索引 18 个、阶梯 2 个、两时段计划 2 个证明目标。结论只覆盖指定前提和程序行为，不证明浮点精度或实验假设。
 - **复核。** [Workspace 的分工](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开。MoonBit 官方 Skills、自动生成的 `.mbti` 接口和可执行反例，让低成本模型也能重复核对一条规则，无须重新理解整个应用。
 

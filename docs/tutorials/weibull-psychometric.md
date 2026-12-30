@@ -73,7 +73,7 @@ staircase's actual level statistic behaves.
 
 ## Run the example and read the output
 
-From the repository root of the `0.6.0` source candidate:
+From the repository root of the `0.6.0` source checkout:
 
 ```bash
 set -o pipefail
@@ -152,9 +152,9 @@ non-Weibull behavior, criterion changes, adaptation and lapses that are not
 constant. This tutorial does not establish human accuracy or reliability.
 
 The `observer` package and its `Curve` API are present in the published
-`0.5.0` release. The command above runs the repository example from the
-`0.6.0` candidate source checkout; the same public calls can be used in a
-consumer module installed with `moon add pu-007/gaborsight-science@0.5.0`.
+`0.6.0` release (and earlier `0.5.0`). The command above runs the repository
+example from the `0.6.0` source checkout; the same public calls can be used in
+a consumer module installed with `moon add pu-007/gaborsight-science@0.6.0`.
 The independent check here also uses the source checkout's Python validator.
 
 ## Rebuild and references

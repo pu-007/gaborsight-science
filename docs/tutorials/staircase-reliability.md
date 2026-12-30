@@ -68,7 +68,7 @@ measure between-session bias.
 
 ## Run the session example
 
-From the repository root of the `0.6.0` source candidate:
+From the repository root of the `0.6.0` source checkout:
 
 ```bash
 set -o pipefail
@@ -177,7 +177,8 @@ The session is clock-free and storage-free: validity, deduplication,
 persistence, recovery and export are host responsibilities. The estimator
 does not fit a psychometric function and does not aggregate frequencies or
 provide clinical interpretation. The package APIs used here are present in
-Mooncakes `0.5.0`; commands run from the `0.6.0` candidate source checkout.
+Mooncakes `0.6.0` (and earlier `0.5.0`); commands run from the `0.6.0` source
+checkout.
 Rebuild the figures:
 
 ```bash

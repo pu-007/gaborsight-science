@@ -12,7 +12,7 @@ Science source.
 | | |
 |---|---|
 | Module | `gaborsight-consumers/psychophysics-sim` (standalone, not published separately) |
-| Science requirement | `pu-007/gaborsight-science@0.5.0` (published registry API) |
+| Science requirement | `pu-007/gaborsight-science@0.6.0` (published registry API) |
 | Verified toolchain | `moon 0.1.20261218`, `moonc v1.0.0-rc3+59b6157b9` |
 | Verified target | `native` on Windows (MSVC) |
 | Tests | `moon test --deny-warn` (6 unit tests) |
@@ -165,7 +165,7 @@ absolute paths. Example shape:
 ```json
 {
   "schema": "psychophysics-sim-summary-v1",
-  "science_version_tested": "0.5.0",
+  "science_version_tested": "0.6.0",
   "observer": { "threshold": 0.4, "slope": 2, "guess_rate": 0.5,
                 "lapse_rate": 0.02, "staircase_target_accuracy": 0.7937005259840998,
                 "target_level": 0.3891386692923016 },
@@ -245,31 +245,23 @@ of crashing.
 ## Science API and version boundary
 
 This module imports only public packages `observer`, `staircase`, and `fit`
-from `pu-007/gaborsight-science@0.5.0`. It uses `Curve::new`,
+from `pu-007/gaborsight-science@0.6.0`. It uses `Curve::new`,
 `Curve::level_for_accuracy`, `simulate_session`, `SessionConfig::new`,
 `EstimateReason`, `Observer::new`, `Observer::respond`, `FitConfig::new`,
 `Observation::new`, and `fit_weibull`; it does not duplicate the staircase
 simulation or fitting algorithm.
 
-- Verified against the **published Mooncakes 0.5.0** package in a clean copied
-  directory with `MOON_WORK=off` (`source.kind = "registry"`, tests 6/6).
-- Also compiled and tested against the **0.6.0 candidate source** through a
-  temporary `moon.work` workspace (`source.kind = "local"`, version 0.6.0,
-  tests passed). No candidate-only symbol is called, so after 0.6.0 is
-  published the switch is just:
-
-  ```bash
-  moon add pu-007/gaborsight-science@0.6.0
-  moon test --deny-warn
-  ```
-
-- The 0.6.0 candidate `photometry.contrast_sensitivity` API was verified
-  separately with an isolated source workspace probe; it returns `2` for
-  `threshold=0.5`. The same probe with `MOON_WORK=off` fails resolution
-  because 0.6.0 is not in the registry, and the same probe pinned to 0.5.0
-  fails with `E4021` because `contrast_sensitivity` is not exported there.
-  This is documented as a **0.6.0 candidate-only** check, not a registry
-  install. A temporary probe is not part of this committed module.
+- Verified against the **published Mooncakes 0.6.0** package in a clean copied
+  directory with `MOON_WORK=off` (`source.kind = "registry"`, tests 6/6,
+  2026-12-30). JSON and CSV summaries match the committed samples apart from
+  `science_version_tested`; the fit check and trajectory remain deterministic.
+- The earlier **0.5.0** release remains the compatibility record: clean-copy
+  verification on 2026-12-29 with `MOON_WORK=off` also passed 6/6. The committed
+  dependency was switched to `@0.6.0` and re-verified after the release.
+- `photometry.contrast_sensitivity` is available in `0.6.0` (`threshold=0.5`
+  returns `2`); the earlier `0.5.0` package does not export it and fails with
+  `E4021`. This consumer does not call that function, so it works on both
+  releases.
 
 See [docs/independent-consumers.md](../../docs/independent-consumers.md)
 for the version matrix, isolation commands and ecosystem survey.

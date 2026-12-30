@@ -110,7 +110,7 @@ python3 validation/figures.py
 
 Every tutorial figure below is produced from deterministic synthetic data or
 exact example output. No AI-drawn plot replaces scientific data. Commands
-assume the repository root of the `0.6.0` source candidate and Bash with
+assume the repository root of the `0.6.0` source checkout and Bash with
 `set -o pipefail`; `python3` on Linux/macOS can be replaced by `python` on
 Windows. The independent validators listed with each source check the
 numbers; the figure scripts only draw them.

@@ -50,7 +50,7 @@ display MTF are not modelled.
 
 ## Run the sampling example and read the boundary
 
-From the repository root of the `0.6.0` source candidate:
+From the repository root of the `0.6.0` source checkout:
 
 ```bash
 set -o pipefail
@@ -140,7 +140,7 @@ The model is geometric and axial; it does not replace photometry,
 physical luminance measurement, display profile measurements or browser
 timing tests. The example uses a synthetic 85.60 mm / 428 px / 500 mm
 calibration. All geometry APIs used here are present in Mooncakes `0.5.0`;
-the example command runs from the `0.6.0` candidate source checkout. The
+the example command runs from the `0.6.0` source checkout. The
 details of floating-point rounding and exact boundary handling are in
 [the geometry technical note](../geometry.md).
 

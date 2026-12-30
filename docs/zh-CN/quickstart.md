@@ -11,7 +11,7 @@
 - Python 3.10+ 标准库（用于独立数值复核）
 - 可选：Linux 下的 Z3 `4.15.4`（`z3-solver==4.15.4.0`）用于形式化证明；仅在需要重新导出栅格诊断 PNG 时才需要 `numpy`、`matplotlib` 与 `Pillow`
 
-源码版本为 `0.6.0`（`main` 上的开发候选；最新已发布仍为 `0.5.0`）。具体地，[API 参考](api-reference.md)与[方法](../methods.md)中的 `photometry.contrast_sensitivity` 示例属于 `0.6.0` 候选接口：安装已发布的 `0.5.0` 后直接调用会得到 `E4021`（该版本尚未导出函数）。请在当前源码检出中运行这些示例，或等包含该接口的后续版本发布。请用 Git 和 Bash 按下列步骤复现。
+源码版本为 `0.6.0`，与最新已发布包一致（`moon add pu-007/gaborsight-science@0.6.0`）。[API 参考](api-reference.md)与[方法](../methods.md)中的 `photometry.contrast_sensitivity` 示例在已发布的 `0.6.0` 包中可用；更早的 `0.5.0` 包未导出该函数（调用会得到 `E4021`）。可以在当前源码检出中运行，或从已安装的 `0.6.0` 发布包运行。请用 Git 和 Bash 按下列步骤复现。
 
 ## 2. 克隆并在仓库根目录检查
 

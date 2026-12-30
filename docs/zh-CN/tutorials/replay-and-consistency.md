@@ -84,7 +84,7 @@ Exact gray8 matches: 42461
 
 每次试次/会话保存：
 
-- `algorithm_version` 字符串（`minstd-rand-2ifc-v1`、`staircase-session-v1`、`observer-weibull-minstd-v1`、`weibull-fit-grid-v1`，以及适用的渲染器/协议标识）和包版本（已发布 `0.5.0` 对 `0.6.0` 源码候选）；
+- `algorithm_version` 字符串（`minstd-rand-2ifc-v1`、`staircase-session-v1`、`observer-weibull-minstd-v1`、`weibull-fit-grid-v1`，以及适用的渲染器/协议标识）和包版本（已发布 `0.6.0`；旧 `0.5.0` 记录仍有效）；
 - 条件/协议 ID、单位、校准（`reference_mm`、`reference_px`、`distance_mm` 或观察者 `Display` 输入）、量化模式与背景；
 - 每次随机抽取的种子与完整 `state_before`/`state_after`、待用计划身份、尝试 ID 与有效性；
 - 回答、阶梯转移（`level_before`、`level_after`、`moved`、`reversal`、停止原因）、缺失估计原因，以及 null/`None`；
@@ -101,7 +101,7 @@ Exact gray8 matches: 42461
 
 ## 边界与版本说明
 
-Science 提供确定性纯转移与独立数值检查；不提供完整会话存储、数据库、导出校验器或浏览器时序记录器。四端测试共用固定合成场景，不证明任意浮点输入或物理显示交付。本仓示例从 `0.6.0` 源码候选运行；本页使用的 `two_interval`、`staircase`、`observer`、`fit` 接口均包含在已发布 `0.5.0` 包中。本教程不新增 API。
+Science 提供确定性纯转移与独立数值检查；不提供完整会话存储、数据库、导出校验器或浏览器时序记录器。四端测试共用固定合成场景，不证明任意浮点输入或物理显示交付。本仓示例从 `0.6.0` 源码运行；本页使用的 `two_interval`、`staircase`、`observer`、`fit` 接口均包含在已发布 `0.6.0` 包中（更早的 `0.5.0` 也已包含）。本教程不新增 API。
 
 ## 重建与参考资料
 

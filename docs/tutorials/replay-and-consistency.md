@@ -143,8 +143,8 @@ For each trial/session keep:
 
 - `algorithm_version` strings (`minstd-rand-2ifc-v1`, `staircase-session-v1`,
   `observer-weibull-minstd-v1`, `weibull-fit-grid-v1`, and renderer/protocol
-  identifiers where applicable) and package version (published `0.5.0` vs
-  `0.6.0` source candidate);
+  identifiers where applicable) and package version (published `0.6.0`; earlier
+  `0.5.0` records remain valid);
 - condition/protocol ID, units, calibration (`reference_mm`, `reference_px`,
   `distance_mm` or viewer `Display` inputs), quantization mode and background;
 - seed and full `state_before`/`state_after` for every random draw, pending
@@ -182,8 +182,9 @@ checks; it does not provide a complete session store, database, export
 validator or browser timing recorder. Native, JS, Wasm and Wasm GC tests
 share fixed synthetic cases; they do not prove arbitrary floating-point
 inputs or physical display delivery. The examples in this repository run
-from the `0.6.0` source candidate; `two_interval`, `staircase`, `observer`
-and `fit` APIs used here are present in the published `0.5.0` package.
+from the `0.6.0` source checkout; `two_interval`, `staircase`, `observer`
+and `fit` APIs used here are present in the published `0.6.0` package (and
+were already present in `0.5.0`).
 No new API is introduced by this tutorial.
 
 ## Rebuild and references

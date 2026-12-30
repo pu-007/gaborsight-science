@@ -58,7 +58,7 @@ are not library APIs; they belong to the host or are future work in the
 
 ## Run the example and read the output
 
-From the repository root of the `0.6.0` source candidate:
+From the repository root of the `0.6.0` source checkout:
 
 ```bash
 set -o pipefail
@@ -155,9 +155,9 @@ observers and the same short-session reliability limits as a single
 staircase; it does not establish human performance.
 
 All library packages used here (`staircase`, `observer`, `two_interval`)
-are present in Mooncakes `0.5.0`. The example command runs from the
-`0.6.0` candidate source checkout; install `0.5.0` in a consumer module to
-use the same public calls from the registry.
+are present in Mooncakes `0.6.0` (and earlier `0.5.0`). The example command
+runs from the `0.6.0` source checkout; install `0.6.0` in a consumer module
+to use the same public calls from the registry.
 
 ## Rebuild and references
 

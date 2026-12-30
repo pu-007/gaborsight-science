@@ -47,8 +47,8 @@ Linux/WSL checks remain Linux-side. macOS is not currently verified.
 
 Use [the issue template](.github/ISSUE_TEMPLATE.md) or provide: repository
 commit, toolchain, target, command, smallest synthetic input, expected result,
-actual result, and whether the issue affects published `0.5.0` or the `0.6.0`
-candidate source. See [docs/provenance.md](docs/provenance.md) for source and
+actual result, and which published version (`0.6.0`, `0.5.0`, ...) or `main`
+source commit the issue affects. See [docs/provenance.md](docs/provenance.md) for source and
 third-party material rules.
 
 ## Release and compatibility

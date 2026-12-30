@@ -10,7 +10,7 @@ Rabbita, a browser runtime, or any private Science source.
 | | |
 |---|---|
 | Module | `gaborsight-consumers/gabor-stimulus-cli` (standalone, not published separately) |
-| Science requirement | `pu-007/gaborsight-science@0.5.0` (published registry API) |
+| Science requirement | `pu-007/gaborsight-science@0.6.0` (published registry API) |
 | Verified toolchain | `moon 0.1.20261218`, `moonc v1.0.0-rc3+59b6157b9` |
 | Verified target | `native` on Windows (MSVC; see the Science Quickstart for the MSVC shell) |
 | Tests | `moon test --deny-warn` (7 unit tests) |
@@ -35,7 +35,7 @@ tool needs linear samples rather than encoded bytes.
 ## Quickstart (under 5 minutes)
 
 From this directory (it is a normal MoonBit module, so `moon` resolves
-`pu-007/gaborsight-science@0.5.0` from Mooncakes into `.mooncakes/`):
+`pu-007/gaborsight-science@0.6.0` from Mooncakes into `.mooncakes/`):
 
 ```bash
 moon run cmd -- --help
@@ -181,7 +181,7 @@ file is identical apart from its `file` path):
   "consumer": "gabor-stimulus-cli",
   "consumer_version": "0.1.0",
   "science_module": "pu-007/gaborsight-science",
-  "science_version_tested": "0.5.0",
+  "science_version_tested": "0.6.0",
   "image": {
     "width_px": 256, "height_px": 256, "background_linear": 0.5,
     "mode": "nearest", "format": "pgm",
@@ -269,29 +269,21 @@ is checked by reading the generated plate.
 ## Science API and version boundary
 
 This module imports only `@geometry`, `@photometry`, `@frame`, and `@gabor`
-message types from `pu-007/gaborsight-science@0.5.0`. It uses the public
+message types from `pu-007/gaborsight-science@0.6.0`. It uses the public
 `Display`, `LinearLight`, `generate_layout`, `PlacedTarget`, `Target`,
 `Window`, `Mode`, and `pixel_limit` API; it never reads private Science
 modules or package internals.
 
-- Verified against the **published Mooncakes 0.5.0** package in a clean copied
+- Verified against the **published Mooncakes 0.6.0** package in a clean copied
   directory with `MOON_WORK=off` (`moon tree --json` reports
-  `source.kind = "registry"`, tests 7/7).
-- Also compiled and tested against the **0.6.0 candidate source** through a
-  temporary `moon.work` workspace whose Science member was a source copy
-  (`source.kind = "local"`, version 0.6.0, tests passed). No 0.6.0-only symbol
-  is called, so after 0.6.0 is published the switch is just:
-
-  ```bash
-  moon add pu-007/gaborsight-science@0.6.0
-  moon test --deny-warn
-  ```
-
-- Until a release is published, source isolation is explicit: create a
-  temporary `moon.work` listing a local Science source copy and this module as
-  members, run there, and never commit the local path or call `moon add` with
-  a file path. A `MOON_WORK=off` run must resolve the registry version; it
-  cannot silently use the local source.
+  `source.kind = "registry"`, tests 7/7, 2026-12-30). The single, batch and
+  layout PGM bytes are identical to the committed samples; manifests differ
+  only by the `science_version_tested` value.
+- The earlier **0.5.0** release remains the compatibility record: clean-copy
+  verification on 2026-12-29 with `MOON_WORK=off` also passed 7/7. The committed
+  dependency was switched to `@0.6.0` and re-verified after the release.
+- `moon.mod` contains no local path; `MOON_WORK=off` prevents an enclosing
+  workspace from injecting a local Science source.
 
 See [docs/independent-consumers.md](../../docs/independent-consumers.md)
 for the verification log and the broader ecosystem survey.

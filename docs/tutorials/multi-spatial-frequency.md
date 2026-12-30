@@ -12,8 +12,8 @@ then reporting each frequency's threshold separately before any conversion.
 Science has no multi-frequency experiment container API. The host owns the
 frequency list, trial order and storage; `geometry`, `photometry`, `gabor`,
 `frame`, `staircase`, `observer` and `fit` supply the deterministic pieces.
-The 0.6.0 candidate also adds `photometry.contrast_sensitivity` for the
-valid reciprocal conversion. This tutorial shows how to check whether each
+The published 0.6.0 release provides `photometry.contrast_sensitivity` for
+the valid reciprocal conversion. This tutorial shows how to check whether each
 frequency is renderable on a display and how to turn per-frequency
 detection thresholds into a CSF table without mixing units.
 
@@ -57,7 +57,7 @@ is not a detection contrast and cannot be inverted this way.
 
 ## Run the multi-frequency example
 
-From the repository root of the `0.6.0` source candidate:
+From the repository root of the `0.6.0` source checkout:
 
 ```bash
 set -o pipefail
@@ -143,10 +143,10 @@ design choice; see [Interleaved conditions](interleaved-conditions.md).
 - **Converting the wrong quantity.** `1/Δ` is not contrast sensitivity for
   a discrimination pair; `1/spacing` is not sensitivity; `C > 1` or
   non-finite values raise errors. See [Contrast sensitivity](contrast-sensitivity.md).
-- **Using the 0.6.0 candidate API in a 0.5.0 consumer.** `contrast_sensitivity`
-  is not exported by Mooncakes `0.5.0`; calling it gives `E4021`. On
-  0.5.0, compute a checked reciprocal in the consumer or upgrade; the
-  geometry sampling APIs used here are present in `0.5.0`.
+- **Using the 0.6.0 API in a 0.5.0 consumer.** `contrast_sensitivity`
+  is not exported by Mooncakes `0.5.0`; calling it gives `E4021`. Upgrade to
+  `0.6.0` (or later) to use the public call; the geometry sampling APIs used
+  here are present in `0.5.0` as well.
 - **Fitting a single Weibull curve to pooled frequencies.** Different
   frequencies are different conditions; pool only with an explicit model
   that includes frequency as a factor.
@@ -157,8 +157,9 @@ This tutorial does not add a multi-frequency API, CSF fitting model or
 clinical norm. The example's thresholds are synthetic and the display
 checks cover only the axial carrier; visible CSF also depends on optical
 blur, adaptation, luminance, temporal presentation and observer state.
-`contrast_sensitivity` is a `0.6.0` candidate on `main`; published `0.5.0`
-does not export it. Run the example from the `0.6.0` source checkout.
+`contrast_sensitivity` is available in the published `0.6.0` release;
+earlier `0.5.0` does not export it. Run the example from the `0.6.0` source
+checkout or a consumer pinned to `@0.6.0`.
 
 ## Rebuild and references
 

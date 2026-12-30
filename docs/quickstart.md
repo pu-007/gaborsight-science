@@ -17,7 +17,7 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 | Windows x64 | Verified native build and 139 tests with MSVC `14.52`/Windows SDK `10.0.26100.0`; JS/Wasm/Wasm GC runs also recorded. `moon prove` is Linux/WSL-only here because the Windows harness reports a `mkdir` anomaly before goals. |
 | macOS | Not verified in this project. No pass is claimed; use the Linux/WSL commands as a starting point and report the actual result. |
 
-Use Git and Bash for the steps below. The source version in `moon.mod` is `0.6.0` (development candidate on `main`; the latest published package is still `0.5.0`). The `photometry.contrast_sensitivity` example in [API Reference](api-reference.md) and [Methods](methods.md) is a `0.6.0` candidate API: installing the published `0.5.0` package and calling it fails with `E4021` because the function is not exported there. Run it from this source checkout (or a later release that includes it).
+Use Git and Bash for the steps below. The source version in `moon.mod` is `0.6.0`, matching the latest published package (`moon add pu-007/gaborsight-science@0.6.0`). The `photometry.contrast_sensitivity` example in [API Reference](api-reference.md) and [Methods](methods.md) is available in the published `0.6.0` package; the earlier `0.5.0` package does not export it and fails with `E4021`. You can run it from this source checkout or from the installed `0.6.0` release.
 
 ## 2. Clone and Verify the Toolchain
 

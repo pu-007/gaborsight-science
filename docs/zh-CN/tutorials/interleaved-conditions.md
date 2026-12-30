@@ -26,7 +26,7 @@ Science 没有多条件调度 API。现有的确定性组件 `staircase.Session`
 
 ## 运行示例并阅读输出
 
-在 `0.6.0` 源码候选的仓库根目录运行：
+在 `0.6.0` 源码仓库根目录运行：
 
 ```bash
 set -o pipefail
@@ -88,7 +88,7 @@ sessions[cursor] = next_session
 
 调度器、条件随机化、平衡、无效试次审计、持久化与导出在 Science 中**尚未实现**，属于 [docs/design.md](../../design.md) 与[组合式设计](../../composition.md)描述的宿主/引擎规划。示例只展示用公开 API 做确定性宿主组合。它使用合成观察者，短会话可靠性限制与单阶梯相同，不证明人类表现。
 
-本页使用的库包（`staircase`、`observer`、`two_interval`）均已包含在 Mooncakes `0.5.0` 中。示例命令从 `0.6.0` 候选源码树运行；消费者模块安装 `0.5.0` 后可使用相同的公开调用。
+本页使用的库包（`staircase`、`observer`、`two_interval`）均已包含在 Mooncakes `0.6.0`（及更早的 `0.5.0`）中。示例命令从 `0.6.0` 源码树运行；消费者模块安装 `0.6.0` 后可使用相同的公开调用。
 
 ## 重建与参考资料
 

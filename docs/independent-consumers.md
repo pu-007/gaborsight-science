@@ -7,7 +7,7 @@ GaborSight Science API. They are ordinary MoonBit command-line modules in
 `consumers/`, each with its own `moon.mod`, installable dependency declaration,
 README, tests, and committed real output. The goal is to show that Science is
 usable as an independent library without Lab, Rabbita, a browser, a database,
-or this workspace: each tool resolves only `pu-007/gaborsight-science@0.5.0`
+or this workspace: each tool resolves only `pu-007/gaborsight-science@0.6.0`
 from Mooncakes and calls public packages.
 
 These consumers are **project-provided examples**, not third-party adoption.
@@ -24,8 +24,8 @@ consumers/
 
 The Science root `.moonignore` excludes `/consumers/` from `moon package` and
 `moon publish`, while keeping the library's existing ignore rules. Verified
-with `moon package --list`: no `consumers\...` entry appears in the candidate
-archive (only the documentation image filename contains the word
+with `moon package --list`: no `consumers\...` entry appears in the published
+package archive (only the documentation image filename contains the word
 "consumers"). The consumers therefore do not change the published package
 contents, public API, existing performance benchmark directory, or root
 README. Each consumer has its own module name
@@ -147,93 +147,74 @@ browser APIs, a database, or a parent workspace.
 
 ## Version boundary and clean-install verification
 
-Baseline: Science `ddcf32b159a00c14213122f7a21757ea053fb902` (main `0.6.0`
-candidate); Mooncakes latest published version `0.5.0`. Verification date:
-2026-12-29, Windows native, `moon 0.1.20261218` / `moonc
-v1.0.0-rc3+59b6157b9`. No `moon add <local path>`, no registry upload, and no
-local path appears in any committed `moon.mod`.
+Current release: Science `9687f4c82bc9e3dfa822293c0aaa899fa19de201` is the
+source of published Mooncakes `0.6.0` (2026-12-30, registry ZIP SHA-256
+`3d93a390fec88943ae62afce25046cdbdcfb6a5d40a143d06a079dd14ca64ffc`, 362
+files). Verification date: 2026-12-30, WSL Linux, `moon 0.1.20261218` /
+`moonc v1.0.0-rc3+59b6157b9`, fresh Moon home and `MOON_WORK=off`. No
+`moon add <local path>`, no registry upload for the consumers, and no local
+path appears in any committed `moon.mod`.
 
-### 1. Published Mooncakes 0.5.0 in a clean isolated copy
+### 1. Published Mooncakes 0.6.0 (current)
 
 Both consumer directories were copied to a fresh scratch directory outside
-the Science checkout, with `MOON_WORK=off` so an enclosing workspace could not
-inject local sources:
+the Science checkout with `MOON_WORK=off` and the committed `@0.6.0`
+dependency:
 
 ```bash
-# run from a clean copy of consumers/gabor-stimulus-cli or consumers/psychophysics-sim
-MOON_WORK=off moon tree --json
-MOON_WORK=off moon test --deny-warn
-MOON_WORK=off moon check --deny-warn
-MOON_WORK=off moon run cmd -- ...   # small single / simulation outputs
-```
-
-Observed `moon tree --json` dependency entries (both consumers):
-
-```json
-{"name":"pu-007/gaborsight-science","version":"0.5.0","source":{"kind":"registry"},"workspace_member":false}
-```
-
-Observed results: consumer A tests **7/7 passed**, consumer B tests **6/6
-passed**, both `moon check --deny-warn` clean, and both CLIs produced files
-(`8×8` PGM + manifest; 5-simulation JSON summary). This verifies the published
-0.5.0 package provides the API these tools need.
-
-### 2. 0.6.0 candidate source in an explicit temporary workspace
-
-A fresh scratch workspace contained a source copy of the 0.6.0 candidate
-(Science packages needed by the consumers) and copies of both consumers, with
-a temporary `moon.work`:
-
-```moonbit
-members = [
-  "./science",
-  "./gabor-stimulus-cli",
-  "./psychophysics-sim",
-]
-```
-
-Run in the consumer members:
-
-```bash
-moon tree --json    # Science entry: version 0.6.0, source.kind = "local", workspace_member = true
+moon update
+moon tree --json
+moon fmt --check
 moon check --deny-warn
 moon test --deny-warn
+moon run cmd -- ...   # sample single/batch/layout and simulation outputs
 ```
 
-Both consumers compiled and all tests passed against the 0.6.0 candidate
-source. The consumers use no 0.6.0-only symbol. The temporary `moon.work` and
-source copy are verification scaffolding, not committed files.
+Observed `moon tree --json` dependency entry (both consumers):
 
-### 3. 0.6.0 candidate-only API probe
+```json
+{"name":"pu-007/gaborsight-science","version":"0.6.0","source":{"kind":"registry"},"workspace_member":false}
+```
 
-The 0.6.0 candidate adds `photometry.contrast_sensitivity`. A tiny temporary
-probe module importing `pu-007/gaborsight-science@0.6.0` was checked three
-ways:
+Observed results (2026-12-30): consumer A tests **7/7 passed**, consumer B
+tests **6/6 passed**, both `moon check --deny-warn` clean. Single, batch and
+layout PGM bytes match the committed samples exactly; manifests match after
+version/path normalization. Simulator JSON/CSV summaries match the committed
+samples apart from `science_version_tested`. The `0.6.0` package provides the
+API these tools need.
 
-| Probe setup | Result |
-|---|---|
-| Workspace member `./science` copied from 0.6.0 source (`source.kind = "local"`) | `moon run .` prints `contrast_sensitivity(0.5) = 2` |
-| Same probe with `MOON_WORK=off` | exits with resolution error: `version 0.6.0 was not found in the registry` |
-| Same source pinned to `@0.5.0` with `MOON_WORK=off` (registry) | exits 1 with `E4021` / `Value contrast_sensitivity not found in package photometry` |
+### 2. Historical Mooncakes 0.5.0 compatibility record (2026-12-29)
 
-This explicitly marks the candidate API as 0.6.0-only and proves the local
-source run is not a disguised registry install.
+The earlier clean-copy verification used published `0.5.0` with
+`MOON_WORK=off`; `moon tree --json` reported registry `0.5.0`, tests passed
+**7/7** and **6/6**, and both sample CLIs produced files. The consumers call no
+`0.6.0`-only symbol, so this compatibility record remains valid. The temporary
+source workspace used before the release was verification scaffolding only and
+is not committed.
 
-### 4. Minimal switch after 0.6.0 is published
+### 3. 0.6.0 public API probe and 0.5.0 boundary
 
-No consumer source change is required. Once `pu-007/gaborsight-science@0.6.0`
-is published and verified, run in each consumer directory:
+A tiny temporary module installed `pu-007/gaborsight-science@0.6.0` from the
+registry (`source.kind = "registry"`, `MOON_WORK=off`) and called geometry,
+frame, photometry, staircase, observer, fit and
+`photometry.contrast_sensitivity(threshold=0.5)` (prints `2`; invalid
+thresholds `0`, `-0.1`, `1.0001` are rejected). The same call pinned to
+`0.5.0` still fails with `E4021` because `contrast_sensitivity` is not
+exported there. The 0.6.0 probe is a temporary check, not a committed
+consumer.
+
+### 4. Consumer dependency state
+
+Both consumer `moon.mod` files now pin the published registry `@0.6.0`; the
+committed samples carry `"science_version_tested": "0.6.0"`. The 0.5.0
+verification above is retained as the compatibility record. Reproduce the
+current state in each consumer directory with:
 
 ```bash
-moon add pu-007/gaborsight-science@0.6.0
+moon update
+moon tree --json
 moon test --deny-warn
 ```
-
-If a consumer later adopts `contrast_sensitivity`, update its `moon.mod`
-import to `@0.6.0`, replace the threshold-to-sensitivity calculation with the
-public call (no copied formula), and record that adoption in this page and the
-consumer README. Until then, keep consumers pinned to the registry version
-they were verified with (`0.5.0`).
 
 ## Mooncakes ecosystem survey (2026-12-29)
 
@@ -289,5 +270,6 @@ moon package --list     # confirm no consumers/ entries are packaged
   `fit` API, not a confidence interval or coverage study. Its sample fit hits
   the slope upper bound and reports `at_boundary: true`.
 - These are project-provided consumers, not external third-party adoption.
-- No consumer was published to Mooncakes; 0.6.0 remains a candidate until
-  authorized release.
+- No consumer was published to Mooncakes; `0.6.0` is the published Science
+  release and the consumers remain project-provided examples, not third-party
+  adoption.

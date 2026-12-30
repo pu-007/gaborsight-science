@@ -1,17 +1,16 @@
 # Changelog
 
 This file summarizes notable library changes. The latest published package is
-`0.5.0`; the `main` branch currently carries the unreleased `0.6.0` candidate.
-Release evidence and compatibility notes are maintained in
-[docs/maintenance.md](docs/maintenance.md).
+`0.6.0`, released on 2026-12-30. Release evidence and compatibility notes are
+maintained in [docs/maintenance.md](docs/maintenance.md).
 
-## 0.6.0 — unreleased candidate
+## 0.6.0 — 2026-12-30
 
 ### Added
 
 - `photometry.contrast_sensitivity(threshold~)` for reciprocal contrast
-  sensitivity with checked inputs and errors. This function is present in the
-  candidate source and is **not** exported by the published `0.5.0` package.
+  sensitivity with checked inputs and errors. This function is available in
+  the published `0.6.0` package; the earlier `0.5.0` release does not export it.
 - A deterministic frame-generation benchmark covering 17 scenarios, a memory
   measurement suite, an independent NumPy frame audit with negative controls,
   and an optional SciPy same-objective likelihood comparison.
@@ -21,8 +20,8 @@ Release evidence and compatibility notes are maintained in
 - A bilingual documentation gate covering links, anchors, images, tables,
   code fences, and English/Chinese pairs, plus the `20`-topic documentation map.
 - Two standalone consumer modules under `consumers/` that build against the
-  published `0.5.0` package and the candidate source workspace.
-- Heavy-workflow fixes in this candidate: the SciPy comparison now reads
+  published `0.6.0` package (`consumers/` is excluded from the library archive).
+- Heavy-workflow fixes in this release: the SciPy comparison now reads
   `examples/psychometric` output, and the memory suite selects the native
   artifact produced by current toolchains.
 
@@ -34,9 +33,9 @@ Release evidence and compatibility notes are maintained in
 - Data and CLI output formats used by the existing examples and validators are
   unchanged. The new benchmark and memory results are additive validation
   artifacts.
-- The published package remains `0.5.0` until a separately authorized release.
-  See [docs/zh-CN/quickstart.md](docs/zh-CN/quickstart.md) and
-  [docs/quickstart.md](docs/quickstart.md) for the explicit candidate boundary.
+- Install the release with `moon add pu-007/gaborsight-science@0.6.0`; see
+  [docs/zh-CN/quickstart.md](docs/zh-CN/quickstart.md) and
+  [docs/quickstart.md](docs/quickstart.md) for setup and verification.
 
 ### Known limitations
 

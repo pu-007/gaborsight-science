@@ -40,7 +40,7 @@
 
 ## 阅读真实集合输出
 
-在 `0.6.0` 源码候选的仓库根目录运行：
+在 `0.6.0` 源码仓库根目录运行：
 
 ```bash
 set -o pipefail
@@ -88,7 +88,7 @@ ensemble curve=baseline config=research-linear-60 seeds=200 estimated=199 estima
 
 ## 版本、复算与参考资料
 
-`observer` 包已包含在 Mooncakes `0.5.0` 中；命令从 `0.6.0` 源码候选树运行。复算摘要运行上面的两条命令。从保存的输出重建图：
+`observer` 包已包含在 Mooncakes `0.6.0`（及更早的 `0.5.0`）中；命令从 `0.6.0` 源码树运行。复算摘要运行上面的两条命令。从保存的输出重建图：
 
 ```bash
 moon run examples/staircase_robustness --target js > /tmp/robustness.out
