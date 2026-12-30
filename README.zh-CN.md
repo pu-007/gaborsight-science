@@ -1,6 +1,6 @@
 # GaborSight Science
 
-[English](README.md) · [快速上手](docs/zh-CN/quickstart.md) · [用户指南](docs/zh-CN/user-guide.md) · [API 参考](docs/zh-CN/api-reference.md) · [示例与图版](docs/zh-CN/examples.md) · [方法与验证](docs/zh-CN/methods-and-validation.md) · [贡献指南](CONTRIBUTING.md) · [版本变更](CHANGELOG.md)
+[English](README.md) · [在线 Demo](https://pu-007.github.io/gaborsight-lab/) · [快速上手](docs/zh-CN/quickstart.md) · [用户指南](docs/zh-CN/user-guide.md) · [API 参考](docs/zh-CN/api-reference.md) · [示例与图版](docs/zh-CN/examples.md) · [方法与验证](docs/zh-CN/methods-and-validation.md) · [贡献指南](CONTRIBUTING.md) · [版本变更](CHANGELOG.md)
 
 **GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。研究者和实验开发者可以把论文中的视角、空间频率和对比度换算成可复现的视觉刺激，用于对比度检测、侧向掩蔽和视觉拥挤研究。
 
@@ -9,7 +9,7 @@
 **科研脚本和网页共用同一套计算。** 在原生程序中逐点核对参考值后，同一组 MoonBit 包可以编译为 JavaScript 或 WebAssembly。计算不依赖显示器、浏览器或数据库。已有实验程序可以保留计时和输入系统，按需导入几何、渲染或试次计划模块。
 
 - **安装使用。** 在使用方模块运行 `moon add pu-007/gaborsight-science@0.6.0`，从 Mooncakes 安装（最新已发布版本，2026-12-30）。本版新增 `photometry.contrast_sensitivity`；更早的 `0.5.0` 包尚未导出该函数（安装 `0.5.0` 后调用会得到 `E4021`）。[发布证据与安装记录](docs/zh-CN/maintenance.md#060-发布证据)
-- **体验应用。** [GaborSight Lab](https://github.com/pu-007/gaborsight-lab) 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，0.4.0 新增拥挤阵列与移图 Gabor 协议，0.5.0 新增线性阶梯步长、模拟观察者与确定性 Weibull 拟合，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
+- **体验应用。** 直接打开 [GaborSight Lab 在线 Demo](https://pu-007.github.io/gaborsight-lab/)（GitHub Pages 静态站点，由 Lab `main` 构建并解析已发布 Science `0.6.0` 包；页脚与 `version.json` 记录实际部署提交和 Science 摘要），或查看 [Lab 源码](https://github.com/pu-007/gaborsight-lab)。Lab 用 MoonBit 和 Rabbita 处理校准、呈现、输入和恢复。当前 Lab 构建解析已发布的 Science 包；0.3.0 提供多目标布局、`ContrastPair` 与阶梯会话和估计，0.4.0 新增拥挤阵列与移图 Gabor 协议，0.5.0 新增线性阶梯步长、模拟观察者与确定性 Weibull 拟合，0.6.0 新增 `photometry.contrast_sensitivity`，[单图演示](https://github.com/pu-007/gaborsight-lab/blob/main/docs/testing.md#重建隔离单图演示)仍是固定源码记录。
 - **核对证据。** [GaborSight Workspace](https://github.com/pu-007/gaborsight-workspace) 记录失败样本、独立复算和 Lab 实际使用后推动的库改动。
 
 ## 从源码生成第一帧
