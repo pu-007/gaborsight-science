@@ -1,6 +1,6 @@
 # GaborSight Science
 
-[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [User Guide](docs/user-guide.md) · [API Reference](docs/api-reference.md) · [Examples Gallery](docs/examples.md) · [Methods & Validation](docs/methods-and-validation.md)
+[简体中文](README.zh-CN.md) · [Quickstart](docs/quickstart.md) · [User Guide](docs/user-guide.md) · [API Reference](docs/api-reference.md) · [Examples Gallery](docs/examples.md) · [Methods & Validation](docs/methods-and-validation.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 **GaborSight Science** is a MoonBit library for visual psychophysics. It helps researchers and experiment developers translate visual angles, spatial frequencies, and contrast into reproducible stimuli for contrast detection, lateral masking, and visual crowding studies.
 
@@ -99,7 +99,7 @@ Both attempts at trial 1 show `1 → 48271`. Trial 2 begins at `48271`, even tho
 ## Validation and Limits
 
 - **Numbers:** Independent calculations compare linear samples within stated tolerances and check 42,461 output bytes exactly per backend across seven synthetic scenes. The comparison reads buffers, not screenshots.
-- **Behavior:** The recorded suite passed 139 tests on each of native, JavaScript, Wasm, and Wasm GC (local 2026-12-29 Windows native with MSVC `14.52`, Windows JS/Wasm/Wasm GC runs and Linux CI). The benchmark validator passes 23 positive and negative schema/probe cases. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
+- **Behavior:** The recorded suite passed 139 tests on each of native, JavaScript, Wasm, and Wasm GC (local 2026-12-30 Windows native with MSVC `14.52`, Windows JS/Wasm/Wasm GC runs and Linux CI). The benchmark validator passes 23 positive and negative schema/probe cases. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
 - **Performance & memory:** A repeatable frame-generation benchmark covers 17 scenarios (core 6 plus window size, Bayer, parameter, batch, crop and multi-target cases) with five runs per backend across four targets. Process working set, JS heap/allocations and theoretical pixel payloads are recorded separately and are not interchangeable. [Method, platform and limits](docs/benchmarks.md).
 - **Independent references:** A file-level NumPy audit compares 11 frame scenarios pixel-by-pixel on native and wasm with negative controls, and a separate NumPy formula/array reference covers three representative scenes. These are formula-level checks, not a PsychoPy/Psychtoolbox or display-timing comparison. JS/Wasm GC file audits remain limited by `async/fs`; they are covered by 139 cross-target tests and the 42,461-byte four-target generator check. [Benchmarks](docs/benchmarks.md).
 - **Consumers:** Two standalone MoonBit modules under `consumers/` (`gabor-stimulus-cli` and `psychophysics-sim`) exercise the published 0.5.0 package and are excluded from the library archive. They are project-provided examples, not third-party adoption. [Independent consumers](docs/independent-consumers.md).

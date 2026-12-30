@@ -8,7 +8,7 @@ import math
 import sys
 
 WIDTH = 980
-HEIGHT = 420
+HEIGHT = 460
 COLORS = {
     'lab-short-linear': '#0072b2',
     'lab-short-geometric': '#d55e00',
@@ -64,7 +64,7 @@ def main():
         'labels show RMSE / mean valid trials</text>')
 
     # Panel A: estimate rate and RMSE for the baseline curve.
-    x0, y0, plot_w, plot_h = 70, 90, 400, 260
+    x0, y0, plot_w, plot_h = 70, 96, 400, 256
     out.append(
         f'<line x1="{x0}" y1="{y0 + plot_h}" x2="{x0 + plot_w}" '
         f'y2="{y0 + plot_h}" stroke="#374151"/>')
@@ -108,11 +108,11 @@ def main():
             f'text-anchor="middle" font-size="9" fill="#374151">'
             f"RMSE {float(row['rmse']):.3f}</text>")
     out.append(
-        f'<text x="24" y="{y0 + 4}" font-size="13" font-weight="700" '
+        f'<text x="24" y="{y0 - 20}" font-size="13" font-weight="700" '
         'fill="#111827">A · Estimated rate and error</text>')
 
     # Panel B: convergence trajectory on the baseline curve.
-    bx0, by0, bw, bh = 560, 90, 380, 260
+    bx0, by0, bw, bh = 560, 96, 380, 256
     max_trial = max(
         int(row['trial'])
         for rows in trajectories.values() for row in rows
@@ -164,15 +164,16 @@ def main():
         'text-anchor="middle" font-size="10" fill="#374151">'
         'valid trial (remaining sessions)</text>')
     out.append(
-        f'<text x="{bx0 - 40}" y="{by0 - 16}" font-size="10" '
+        f'<text x="{bx0 - 38}" y="{by0 + bh / 2:.1f}" text-anchor="middle" '
+        f'transform="rotate(-90 {bx0 - 38} {by0 + bh / 2:.1f})" font-size="10" '
         'fill="#374151">mean |log10(level / target)|</text>')
     out.append(
-        f'<text x="{bx0}" y="{by0 - 32}" font-size="13" font-weight="700" '
+        f'<text x="{bx0}" y="{by0 - 20}" font-size="13" font-weight="700" '
         'fill="#111827">B · Baseline convergence trajectory</text>')
     for index, label in enumerate(ordered):
         color = COLORS.get(label, '#6b7280')
         x_cursor = 24 + (index % 2) * 260
-        legend_y = 388 + (index // 2) * 16
+        legend_y = 424 + (index // 2) * 16
         out.append(
             f'<rect x="{x_cursor}" y="{legend_y - 9}" width="12" '
             f'height="12" fill="{color}"/>')

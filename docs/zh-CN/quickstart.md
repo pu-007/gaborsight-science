@@ -36,7 +36,7 @@ moon build --target native
 moon test --target native --deny-warn
 ```
 
-JavaScript、Wasm 与 Wasm GC 不需要 MSVC（`moon test --target js --deny-warn`）。2026-12-29 在 Visual Studio Build Tools 2026 `18.13.2`、MSVC `14.52.37025`（x64）与 Windows SDK `10.0.26100.0` 上验证：`moon fmt --check`、`moon check --deny-warn`、`moon build --target native`、`moon test --target native --deny-warn` 通过（137 项），全部示例的独立 Python 复核流水线通过。`moon prove` 在当前 Windows 工具链上停在 harness 异常 `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")`，尚未尝试任何目标，因此形式化证明仍在 Linux/WSL 上运行（`z3-solver==4.15.4.0`）。
+JavaScript、Wasm 与 Wasm GC 不需要 MSVC（`moon test --target js --deny-warn`）。2026-12-30 在 Visual Studio Build Tools 2026 `18.13.2`、MSVC `14.52.37025`（x64）与 Windows SDK `10.0.26100.0` 上复跑：`moon fmt --check`、`moon check --deny-warn`、`moon build --target native`、`moon test --target native --deny-warn` 通过（139 项）；`examples/generate_stimulus` 对 42,461 字节帧参考通过，`examples/spacing` 打印四个预期结果。2026-12-29 的 Windows 记录还检查了全部示例的独立 Python 复核流水线（`frame`、`geometry`、`gabor`、`photometry`、`quantization`、`spacing`、`tumbling_e`、`two_interval`、`contrast_pair`、`triplet`、`crowding`、`moving_gabor`、`staircase_session`、`psychometric`、`benchmark`）。`moon prove` 在当前 Windows 工具链上停在 harness 异常 `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")`，尚未尝试任何目标，因此形式化证明仍在 Linux/WSL 上运行（`z3-solver==4.15.4.0`）。macOS 在本项目中尚未验证，不作通过声明。
 
 ## 3. 生成并核对第一帧
 

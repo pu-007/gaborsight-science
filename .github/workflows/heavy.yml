@@ -40,7 +40,8 @@ jobs:
             --output _build/heavy/external_numpy.json
       - name: Optional SciPy same-objective fit reference
         run: |
-          python validation/external_scipy_fit.py > _build/heavy/external_scipy_fit.txt
+          set -o pipefail
+          moon run examples/psychometric | python validation/external_scipy_fit.py > _build/heavy/external_scipy_fit.txt
       - name: Process memory and stability suite
         run: |
           python validation/memory_suite.py --build \

@@ -11,6 +11,12 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 - Python 3.10+ standard library (for independent numerical cross-checks)
 - Optional: Z3 `4.15.4` (`z3-solver==4.15.4.0`) on Linux for formal proofs, and `numpy`, `matplotlib`, `Pillow` only if you want to regenerate raster PNG diagnostics
 
+| Environment | Status in this project |
+|---|---|
+| Linux / WSL | Verified with RC3: four targets, proofs, independent Python references, and CI |
+| Windows x64 | Verified native build and 139 tests with MSVC `14.52`/Windows SDK `10.0.26100.0`; JS/Wasm/Wasm GC runs also recorded. `moon prove` is Linux/WSL-only here because the Windows harness reports a `mkdir` anomaly before goals. |
+| macOS | Not verified in this project. No pass is claimed; use the Linux/WSL commands as a starting point and report the actual result. |
+
 Use Git and Bash for the steps below. The source version in `moon.mod` is `0.6.0` (development candidate on `main`; the latest published package is still `0.5.0`). The `photometry.contrast_sensitivity` example in [API Reference](api-reference.md) and [Methods](methods.md) is a `0.6.0` candidate API: installing the published `0.5.0` package and calling it fails with `E4021` because the function is not exported there. Run it from this source checkout (or a later release that includes it).
 
 ## 2. Clone and Verify the Toolchain
@@ -36,7 +42,7 @@ moon build --target native
 moon test --target native --deny-warn
 ```
 
-JavaScript, Wasm and Wasm GC targets do not require MSVC (`moon test --target js --deny-warn`). Verified on 2026-12-29 with Visual Studio Build Tools 2026 `18.13.2`, MSVC `14.52.37025` (x64) and Windows SDK `10.0.26100.0`: `moon fmt --check`, `moon check --deny-warn`, `moon build --target native` and `moon test --target native --deny-warn` passed (137 tests), and every example validation pipeline (`frame`, `geometry`, `gabor`, `photometry`, `quantization`, `spacing`, `tumbling_e`, `two_interval`, `contrast_pair`, `triplet`, `crowding`, `moving_gabor`, `staircase_session`, `psychometric`, `benchmark`) matched its Python reference. `moon prove` does not run on Windows with this toolchain: it stops with the harness anomaly `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")` before attempting a goal, so proofs stay a Linux/WSL step (`z3-solver==4.15.4.0`).
+JavaScript, Wasm and Wasm GC targets do not require MSVC (`moon test --target js --deny-warn`). Verified on 2026-12-30 with Visual Studio Build Tools 2026 `18.13.2`, MSVC `14.52.37025` (x64) and Windows SDK `10.0.26100.0`: `moon fmt --check`, `moon check --deny-warn`, `moon build --target native` and `moon test --target native --deny-warn` passed (139 tests); `examples/generate_stimulus` matched the 42,461-byte frame reference and `examples/spacing` printed the expected four bearings. The earlier 2026-12-29 Windows run also checked all example validation pipelines (`frame`, `geometry`, `gabor`, `photometry`, `quantization`, `spacing`, `tumbling_e`, `two_interval`, `contrast_pair`, `triplet`, `crowding`, `moving_gabor`, `staircase_session`, `psychometric`, `benchmark`). `moon prove` does not run on Windows with this toolchain: it stops with the harness anomaly `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")` before attempting a goal, so proofs stay a Linux/WSL step (`z3-solver==4.15.4.0`).
 
 ## 3. Generate and Verify Your First Frame
 

@@ -1,6 +1,6 @@
 # GaborSight Science
 
-[English](README.md) · [快速上手](docs/zh-CN/quickstart.md) · [用户指南](docs/zh-CN/user-guide.md) · [API 参考](docs/zh-CN/api-reference.md) · [示例与图版](docs/zh-CN/examples.md) · [方法与验证](docs/zh-CN/methods-and-validation.md)
+[English](README.md) · [快速上手](docs/zh-CN/quickstart.md) · [用户指南](docs/zh-CN/user-guide.md) · [API 参考](docs/zh-CN/api-reference.md) · [示例与图版](docs/zh-CN/examples.md) · [方法与验证](docs/zh-CN/methods-and-validation.md) · [贡献指南](CONTRIBUTING.md) · [版本变更](CHANGELOG.md)
 
 **GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。研究者和实验开发者可以把论文中的视角、空间频率和对比度换算成可复现的视觉刺激，用于对比度检测、侧向掩蔽和视觉拥挤研究。
 

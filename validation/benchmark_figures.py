@@ -322,22 +322,24 @@ def make_scaling_chart(data, output: Path, note: str):
 
 def make_memory_chart(summary_path: Path, output: Path, note: str):
     summary = json.loads(summary_path.read_text(encoding='utf-8'))
-    width, height = 1040, 600
+    width, height = 1040, 620
     parts = [
         svg_open(
             width, height,
             'GaborSight Science process and runtime memory by backend',
-            'Peak process working set/RSS from validation/memory_monitor.py for '
-            'local 512 at 1080p and full 1080p probes, with the theoretical '
-            'buffer payload line (17 bytes per output pixel) shown separately '
-            'and JS V8 heap figures kept as a separate metric, not equated with '
+            'Horizontal bars compare peak process working set/RSS by backend '
+            'for each recorded memory scenario, with the theoretical buffer '
+            'payload bar (17 bytes per output pixel) on the same MB scale; JS '
+            'V8 heap total is annotated separately and is not equated with '
             'process RSS. Values come from recorded memory monitor JSON.',
         ),
-        '<text x="24" y="32" class="title">Process memory, buffer payload and JS heap (different metric scopes)</text>',
+        '<text x="24" y="32" class="title">Process memory by backend and scenario (different metric scopes)</text>',
         f'<text x="24" y="51" class="subtitle">{escape(note)}</text>',
-        '<text x="24" y="67" class="subtitle">Bars: peak process working set/RSS. Diamonds: theoretical sample+gray8 payload (16N + N bytes). JS heap total is a V8 runtime statistic, not process RSS.</text>',
+        '<text x="24" y="67" class="subtitle">Horizontal bars: peak process working set/RSS and theoretical sample+gray8 payload (16N + N bytes). The JS bar also shows V8 heap total, a runtime statistic rather than process RSS.</text>',
     ]
-    left, right, top, bottom = 190, 40, 100, 76
+    # Left column holds the longest scenario label and detail; the right
+    # margin holds value labels including the JS heap annotation.
+    left, right, top, bottom = 300, 170, 100, 86
     plot_w, plot_h = width - left - right, height - top - bottom
     scenarios = summary['scenarios']
     max_value = max(
@@ -346,76 +348,89 @@ def make_memory_chart(summary_path: Path, output: Path, note: str):
     )
     # round up to next 100 MB
     limit = math.ceil(max_value / (100 * 1024 * 1024)) * 100 * 1024 * 1024
-    def sy(value):
-        return top + plot_h - value / limit * plot_h
+    def sx(value):
+        return left + value / limit * plot_w
     group_h = plot_h / len(scenarios)
     for tick in range(0, int(limit // (100 * 1024 * 1024)) + 1):
-        value = tick * 100 * 1024 * 1024
-        y = sy(value)
+        x = sx(tick * 100 * 1024 * 1024)
         parts.append(
-            f'<line x1="{left}" y1="{y:.1f}" x2="{left + plot_w}" y2="{y:.1f}" '
-            f'stroke="{GRID}" stroke-width="1"/>'
+            f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" '
+            f'y2="{top + plot_h:.1f}" stroke="{GRID}" stroke-width="1"/>'
         )
         parts.append(
-            f'<text x="{left - 10}" y="{y + 3:.1f}" text-anchor="end" '
-            f'class="tick">{tick * 100} MB</text>'
+            f'<text x="{x:.1f}" y="{top + plot_h + 18:.1f}" '
+            f'text-anchor="middle" class="tick">{tick * 100}</text>'
         )
+    parts.append(
+        f'<text x="{left + plot_w / 2:.1f}" y="{top + plot_h + 40:.1f}" '
+        f'text-anchor="middle" class="label">MB (linear scale)</text>'
+    )
     for index, scenario in enumerate(scenarios):
         y0 = top + index * group_h
+        if index:
+            parts.append(
+                f'<line x1="24" y1="{y0:.1f}" x2="{width - 24}" y2="{y0:.1f}" '
+                f'stroke="{GRID}" stroke-width="1"/>'
+            )
         parts.append(
-            f'<text x="{left - 14}" y="{y0 + group_h / 2 - 4:.1f}" '
-            f'text-anchor="end" class="label">{escape(scenario["label"])}</text>'
+            f'<text x="24" y="{y0 + group_h / 2 - 4:.1f}" '
+            f'class="label" font-weight="700">{escape(scenario["label"])}</text>'
         )
         parts.append(
-            f'<text x="{left - 14}" y="{y0 + group_h / 2 + 12:.1f}" '
-            f'text-anchor="end" class="small">{escape(scenario["detail"])}</text>'
+            f'<text x="24" y="{y0 + group_h / 2 + 11:.1f}" '
+            f'class="small">{escape(scenario["detail"])}</text>'
         )
-        bar_w = 34
-        gap = 12
-        group_w = len(TARGETS) * (bar_w + gap)
-        start_x = left + (plot_w - group_w) / 2
-        payload = scenario['buffer_payload_bytes']
-        parts.append(marker('diamond', left + 4, sy(payload), '#111827', 5.5))
-        parts.append(
-            f'<text x="{left + 14}" y="{sy(payload) - 7:.1f}" class="small">'
-            f'payload {payload / (1024*1024):.2f} MB</text>'
-        )
-        for target_index, target in enumerate(TARGETS):
+        rows = []
+        for target in TARGETS:
             run = next(
                 (item for item in scenario['runs'] if item['backend'] == target),
                 None,
             )
-            if run is None:
-                continue
-            style = STYLE[target]
-            x = start_x + target_index * (bar_w + gap)
-            value = run['os_peak_bytes']
-            y = sy(value)
-            bar_h = sy(0) - y
+            if run is not None:
+                rows.append((target, run['os_peak_bytes'], run))
+        rows.append(('payload', scenario['buffer_payload_bytes'], None))
+        row_h = 11
+        gap = 2
+        total_h = len(rows) * row_h + (len(rows) - 1) * gap
+        row_y = y0 + (group_h - total_h) / 2
+        for target, value, run in rows:
+            is_payload = target == 'payload'
+            style = STYLE.get(target, {'color': '#111827'})
+            bar_w = max(sx(value) - left, 1.2)
+            fill = style['color']
+            opacity = '0.35' if is_payload else '0.82'
             parts.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w}" height="{bar_h:.1f}" '
-                f'fill="{style["color"]}" opacity="0.78"/>'
+                f'<rect x="{left}" y="{row_y:.1f}" width="{bar_w:.1f}" '
+                f'height="{row_h}" fill="{fill}" opacity="{opacity}">'
+                f'<title>{escape(target)}: {value / (1024*1024):.1f} MB</title></rect>'
             )
-            parts.append(
-                f'<text x="{x + bar_w / 2:.1f}" y="{y - 5:.1f}" '
-                f'text-anchor="middle" class="small">'
-                f'{value / (1024*1024):.1f}</text>'
-            )
-            if run.get('node_heap_total_bytes'):
+            label = f'{value / (1024*1024):.1f} MB'
+            if run is not None and run.get('node_heap_total_bytes'):
                 heap = run['node_heap_total_bytes'] / (1024 * 1024)
-                parts.append(
-                    f'<text x="{x + bar_w / 2:.1f}" y="{sy(0) - 5:.1f}" '
-                    f'text-anchor="middle" class="small">heap {heap:.0f} MB</text>'
-                )
+                label += f' · V8 heap {heap:.0f} MB'
+            if is_payload:
+                label += ' payload'
+            parts.append(
+                f'<text x="{left + bar_w + 5:.1f}" y="{row_y + 8.4:.1f}" '
+                f'class="small">{escape(label)}</text>'
+            )
+            row_y += row_h + gap
     legend_x = 24
-    legend_y = height - 18
+    legend_y = height - 16
     for target in TARGETS:
         style = STYLE[target]
         parts.append(marker(style['marker'], legend_x + 8, legend_y - 4, style['color'], 5.0))
         parts.append(
             f'<text x="{legend_x + 22}" y="{legend_y}" class="label">{escape(target)} process peak</text>'
         )
-        legend_x += 200
+        legend_x += 190
+    parts.append(
+        f'<rect x="{legend_x}" y="{legend_y - 10}" width="14" height="9" '
+        f'fill="#111827" opacity="0.35"/>'
+    )
+    parts.append(
+        f'<text x="{legend_x + 21}" y="{legend_y}" class="label">theoretical payload</text>'
+    )
     parts.append('</svg>\n')
     output.write_text('\n'.join(parts), encoding='utf-8')
 

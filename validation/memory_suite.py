@@ -59,11 +59,19 @@ SCENARIOS = (
 
 
 def artifact_command(target: str) -> list[str]:
-    native_name = 'memory_probe.exe' if os.name == 'nt' else 'memory_probe'
     if target == 'native':
-        return [
-            '_build/native/debug/build/examples/memory_probe/' + native_name
-        ]
+        folder = Path('_build/native/debug/build/examples/memory_probe')
+        # Recent MoonBit Linux toolchains append `.exe` to native artifacts;
+        # older ones do not. Select the artifact `moon build --target all`
+        # actually produced instead of guessing from the host platform.
+        for name in ('memory_probe.exe', 'memory_probe'):
+            relative = folder / name
+            if (REPO_ROOT / relative).exists():
+                return [relative.as_posix()]
+        fallback = folder / (
+            'memory_probe.exe' if os.name == 'nt' else 'memory_probe'
+        )
+        return [fallback.as_posix()]
     if target == 'js':
         return [
             'node',
