@@ -2,17 +2,19 @@
 
 [Quickstart](docs/quickstart.md) · [Examples](docs/examples.md) · [简体中文](README.zh-CN.md)
 
-**GaborSight Science** is a MoonBit library for visual psychophysics. Generate Gabor stimuli and run adaptive psychophysics experiments in MoonBit. Use the same checked units, trial plans and trial rules on native, JavaScript, WebAssembly and Wasm GC targets.
+**GaborSight Science** is a MoonBit library for visual psychophysics. Generate Gabor stimuli and run adaptive psychophysics experiments in MoonBit. Use the same checked units, trial plans and trial rules on native, JavaScript, WebAssembly and Wasm GC targets. [Try GaborSight Lab](https://pu-007.github.io/gaborsight-lab/)
 
 [![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.0](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.0) · [MIT License](LICENSE)
 
 ![Four Gabor sample grids from examples/gabor: A direction 0 degrees with vertical stripes, B direction 90 degrees with horizontal stripes, C direction 30 degrees and phase 60 degrees with a diagonal shifted peak, and D contrast 0 as a uniform control.](docs/images/readme-comparison.webp)
 
-*Fixed example `examples/gabor/main.mbt` (source commit `c2c074c`): one 2 cpd carrier, σu 0.5°, σv 0.25°, background linear light 0.5, 129×129 samples at 1/64°. Only direction θ, phase φ and contrast change between panels; centre linear light is 0.7, 0.7, 0.6 and 0.5. Grey is `round(255 × linear light)` for reading this sample grid (not sRGB frame output), shown 3× nearest in lossless WebP; 66,564 samples match `validation/gabor.py`. Rebuild data with `moon run examples/gabor --target native`.*
+*A shows vertical stripes (0°), B horizontal stripes (90°) and C diagonal stripes (30°, phase 60°). D is the uniform zero-contrast control. Centre linear light is 0.7, 0.7, 0.6 and 0.5, respectively.*
+
+Reproduce the four grids with `moon run examples/gabor --target native` (source `c2c074c`). Each uses a 2 cpd carrier, σu 0.5°, σv 0.25°, background linear light 0.5 and 129×129 samples at 1/64°. All 66,564 samples match `validation/gabor.py`. The lossless WebP shows `round(255 × linear light)` at 3× nearest-neighbour magnification, before sRGB encoding.
 
 ## Install and first result
 
-Requires MoonBit (`moon 0.1.20261218`, `moonc v1.0.0-rc3`). In a new consumer module, add the published package:
+With MoonBit (`moon 0.1.20261218`, `moonc v1.0.0-rc3`), add the published package to a new consumer module. [Line 11 of the README bundled with `0.6.0`](https://github.com/pu-007/gaborsight-science/blob/9687f4c82bc9e3dfa822293c0aaa899fa19de201/README.md#L11) still recommends `0.5.0` and describes `0.6.0` as unreleased. Use `0.6.0` for `contrast_sensitivity`.
 
 ```sh
 moon add pu-007/gaborsight-science@0.6.0
@@ -37,7 +39,7 @@ fn main {
 }
 ```
 
-Run `moon run . --target native`; it prints `2` (`1 / 0.5`, reciprocal Michelson contrast threshold). A clean consumer module checked this against the published `0.6.0` package with `MOON_WORK=off`; no SciPy or browser is needed. Version changes and earlier package details are in [CHANGELOG.md](CHANGELOG.md) and [Maintenance](docs/maintenance.md#060-release-evidence).
+Run `moon run . --target native`. In a clean module with `MOON_WORK=off`, version `0.6.0` printed `2`, the reciprocal of the Michelson contrast threshold (`1 / 0.5`). The same example failed to compile with `0.5.0` (`E4021`). [Release CI and registry checksum](docs/maintenance.md#060-release-evidence) · [Changelog](CHANGELOG.md)
 
 ## Three paths
 

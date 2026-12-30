@@ -2,17 +2,19 @@
 
 [快速上手](docs/zh-CN/quickstart.md) · [示例与图版](docs/zh-CN/examples.md) · [English](README.md)
 
-**GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。用 MoonBit 生成 Gabor 刺激、设计并运行自适应心理物理实验；同一套受检的单位、试次计划和规则可以在 native、JavaScript、WebAssembly 与 Wasm GC 上运行。
+**GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。用 MoonBit 生成 Gabor 刺激、设计并运行自适应心理物理实验；同一套受检的单位、试次计划和规则可以在 native、JavaScript、WebAssembly 与 Wasm GC 上运行。 [在线体验 GaborSight Lab](https://pu-007.github.io/gaborsight-lab/)
 
-[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.0](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.0) · [MIT 许可](LICENSE)
+[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.0](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.0) · [MIT](LICENSE)
 
 ![四幅 examples/gabor 采样网格：A 方向 0° 为竖纹，B 方向 90° 为横纹，C 方向 30°、相位 60° 为斜向且亮峰偏移，D 对比度 0 为均匀对照。](docs/images/readme-comparison.webp)
 
-*固定示例 `examples/gabor/main.mbt`（源提交 `c2c074c`）：同一 2 cpd 载频，σu 0.5°、σv 0.25°、背景线性光 0.5，1/64° 间距的 129×129 采样网格。四幅只改变方向 θ、相位 φ 或对比度；中心线性光分别为 0.7、0.7、0.6、0.5。灰度按 `round(255 × 线性光)` 供读图（不是 sRGB 帧输出），以 3× 最近邻显示为无损 WebP；66,564 个采样点与 `validation/gabor.py` 一致。数据重建命令：`moon run examples/gabor --target native`。*
+*A 为竖纹（0°），B 为横纹（90°），C 为斜纹（30°，相位 60°），D 为零对比度的均匀灰对照。四格中心的线性光值依次为 0.7、0.7、0.6、0.5。*
+
+运行 `moon run examples/gabor --target native` 可重建四格数据（源提交 `c2c074c`）。每格载频 2 cpd，σu 0.5°，σv 0.25°，背景线性光值 0.5，按 1/64° 间距采样 129×129 点。全部 66,564 个样本均与 `validation/gabor.py` 一致。无损 WebP 用 sRGB 编码前的线性光值按 `round(255 × 线性光值)` 映射灰度，再以最近邻放大 3 倍。
 
 ## 安装与第一个结果
 
-需要 MoonBit（`moon 0.1.20261218`、`moonc v1.0.0-rc3`）。在新建的使用方模块中安装已发布包：
+使用 MoonBit（`moon 0.1.20261218`、`moonc v1.0.0-rc3`）在新模块中安装。[0.6.0 包内 README 第 11 行](https://github.com/pu-007/gaborsight-science/blob/9687f4c82bc9e3dfa822293c0aaa899fa19de201/README.md#L11) 仍推荐 `0.5.0`，称 `0.6.0` 尚未发布。运行下方 `contrast_sensitivity` 示例请安装 `0.6.0`。
 
 ```sh
 moon add pu-007/gaborsight-science@0.6.0
@@ -37,7 +39,7 @@ fn main {
 }
 ```
 
-运行 `moon run . --target native` 会输出 `2`（`1 / 0.5`，Michelson 对比度阈值的倒数）。已在干净使用方模块中用 `MOON_WORK=off` 对已发布 `0.6.0` 包实跑核对；不需要 SciPy 或浏览器。版本变化与早期包说明见 [CHANGELOG.md](CHANGELOG.md) 与[维护记录](docs/zh-CN/maintenance.md#060-发布证据)。
+运行 `moon run . --target native`。在独立模块中用 `MOON_WORK=off` 实测， `0.6.0` 输出 `2`，即 Michelson 对比度阈值的倒数（`1 / 0.5`）。同一示例在 `0.5.0` 上编译报错 `E4021`。[发布 CI 与注册表校验和](docs/zh-CN/maintenance.md#060-发布证据) · [变更记录](CHANGELOG.md)
 
 ## 三条路径
 

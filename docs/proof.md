@@ -24,7 +24,7 @@
 
 [渲染器](../frame/render.mbt) 在采样和 Bayer 定位时调用 `pixel_at`。这两项证明不覆盖外层调用链，包括面积检查、数组分配和回调传入的索引。浮点运算和最终灰度码另用[逐点数值对照](../frame/README.mbt.md)检查。
 
-[布局渲染器](../frame/layout.mbt)沿用 `pixel_at` 拆分局部索引。全幅平移的范围来自窗口检查。正宽高和 `left ≤ canvas_width − width`、`top ≤ canvas_height − height` 保证加回行列偏移后处于原画布内，且不会回绕 Int32。这个调用条件、浮点叠加和编码未纳入现有证明，由[布局黑盒测试](../frame/layout_test.mbt)和[逐点参考](triplet.md#pixel-checks)验证。RC3 与 Z3 4.15.4 重新检查默认模型 22 个目标（帧 18、阶梯 2、两时段 2）和机器整数模型 30 个目标（帧 19、阶梯 2、两时段 9），均无失败。
+[布局渲染器](../frame/layout.mbt)沿用 `pixel_at` 拆分局部索引。全幅平移的范围来自窗口检查。正宽高和 `left ≤ canvas_width − width`、`top ≤ canvas_height − height` 保证加回行列偏移后处于原画布内，且不会回绕 Int32。这个调用条件、浮点叠加和编码未纳入现有证明，由[布局黑盒测试](../frame/layout_test.mbt)和[逐点参考](triplet.md#pixel-checks)验证。两种整数模型的[复验记录](#当前证明结果)列出了求解器配置和修正前的超时。
 
 ## 两时段计划
 
@@ -52,17 +52,31 @@ moon test staircase --filter '*six*' --deny-warn
 
 直接 `moon prove` 保留 WhyML 和报告供定位。[CI 脚本](../validation/prove.mbtx) 在 Linux 新建临时目标目录，证明整个模块，只读取该目录内的报告，退出时清理。默认数学整数模型下，[staircase](../staircase/moon.pkg) 至少 2 个有效目标，[frame](../frame/moon.pkg) 至少 7 个，[two_interval](../two_interval/moon.pkg) 至少 2 个。三份报告均须为 `success`，`failures` 为空，`invalid`、`timeout`、`oom`、`step_limit`、`unknown`、`failure` 均为 0。数量只防漏，审核还需对照具体契约。
 
-用独立目标目录检查机器整数模型。命令须成功，报告须含非零个有效目标，且 `failures` 为空。
+用同一套工具链的机器整数 prelude 在新目录中检查三个包。若安装目录不同，请将 `MOON_HOME` 指向当前 `moon` 所在的工具链根目录。三个包均须通过，分别核对报告中的有效目标和失败计数。
 
 ```sh
 out=$(mktemp -d)
-MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon prove frame --deny-warn --target-dir "$out"
+prelude="${MOON_HOME:-$HOME/.moon}/lib/prelude_proof_machine_int"
+MOON_PROVE_PRELUDE_OVERRIDE="$prelude" moon prove --deny-warn --target-dir "$out"
 cat "$out/verif/frame/frame.proof.json"
-MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int" moon prove two_interval --deny-warn --target-dir "$out"
+cat "$out/verif/staircase/staircase.proof.json"
 cat "$out/verif/two_interval/two_interval.proof.json"
 ```
 
 ### 当前证明结果
+
+2026-12-31 在 WSL2 Linux x86_64 上使用 `moon 0.1.20261218 (6ec65ea)`、`moonc v1.0.0-rc3+59b6157b9` 和 Z3 `4.15.4`。保留自动生成的 `verif/why3.conf` 中的 `MoonBit_Auto` 策略（0.2 秒、1 秒，化简与拆分后 2 秒）。机器整数 `moonbit_builtin_prelude.mlw` 的 SHA-256 为 `3e677a82231af823320d8c211112ceadd8fe6ade76ffb80dd5e47c6467e571cb`。
+
+| 整数模型 | frame | staircase | two_interval | 合计 |
+|---|---:|---:|---:|---:|
+| 默认数学整数 | 18 | 2 | 2 | 22 |
+| 附加机器整数 | 19 | 2 | 9 | 30 |
+
+[修正前的源码 `b9a7f75`](https://github.com/pu-007/gaborsight-science/blob/b9a7f75949ed75535c64bcc38fb297b44d4dbb18/frame/index.mbtp#L122)在默认模型下通过 22 项。复现旧结果时，在该提交的独立副本中把上面的 `moon prove` 换成 `moon prove frame`，保留其余参数和环境变量，每次换新目录。机器整数模型单跑帧包两次均为 54 项通过、2 项超时，整仓为 65 项通过、2 项超时。`frame.proof.json` 中两项 `pixel_in_buffer` 断言分别要求 `(row + 1) × width` 可用 Int32 表示，且该机器乘积不超过 `height × width`。超时表示求解器未在限时内完成证明，未得到越界反例。
+
+[修正后的引理](../frame/index.mbtp)用 `exact_sum` 给出的 `row + 1` 投影和 `row_bounds` 的分配律，显式证明下一行起点等于本行最后一个像素之后的位置 `row × width + width`。该值已在 `[0, length]` 内。保留 `valid_pixel` 前提、五条机器断言和 `inside_buffer` 后置条件。上表两种模型均无失败，机器整数整仓和单独帧包各在两个新目录复验通过。
+
+### 历史记录
 
 Science `a7e2eb6` 的源码基线使用 MoonBit RC2 和 Z3 4.15.4，默认模型下单帧 18 个、阶梯 2 个、两时段计划 2 个目标通过。机器整数模型下单帧 19 个、两时段计划 9 个目标通过，均无失败。[固定源码基线](https://github.com/pu-007/gaborsight-science/tree/a7e2eb67f425977c47166d312fecab11138bbc31)
 

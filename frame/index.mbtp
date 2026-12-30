@@ -143,6 +143,8 @@ lemma pixel_in_buffer(
   exact_sum(row, 1)
   exact_product(row, width)
   proof_assert eq(model(row + 1), plus(model(row), model(1)))
+  // The next row starts at the exclusive end already bounded by row_bounds.
+  proof_assert eq(times(model(row + 1), model(width)), plus(times(model(row), model(width)), model(width)))
   proof_assert representable(times(model(row + 1), model(width)))
   proof_assert eq(model((row + 1) * width), times(model(row + 1), model(width)))
   exact_product(height, width)
