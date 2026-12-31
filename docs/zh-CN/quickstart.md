@@ -59,16 +59,18 @@ moon run examples/generate_stimulus --target native | python3 validation/frame.p
 Exact gray8 matches: 42461
 ```
 
-在第一个场景 `center`（5×5 缓冲像素帧，2 cpd Gabor，方向 0°，相位 0°，名义对比度 `0.4`，线性背景 `0.5`，`Nearest` 量化）中：
+要查看原始输出，把上面命令中的 `| python3` 换成 `| tee frame.txt | python3`。在 `frame.txt` 的前两个场景 `center` 和 `flat` 下，分别找到以 `2 2` 开头的行。五列依次为行号、列号、相对线性光值、sRGB 编码值和 8 位灰度码。
+
+[帧示例](../../examples/generate_stimulus/main.mbt)中，这两帧各有 5×5 个缓冲像素。载频均为每度 2 个周期（2 cpd），方向和相位均为 0°，σu = 0.25°，σv = 0.5°，背景线性光值为 0.5，采用 `Nearest` 量化。`center` 的名义对比度为 0.4，`flat` 为 0。
 
 - 中心像素位于零基第 2 行、第 2 列，按行优先索引为 `2 × 5 + 2 = 12`。
-- 该点相对线性光为 `0.5 × (1 + 0.4) = 0.7`。
+- `center` 在该点的相对线性光为 `0.5 × (1 + 0.4) = 0.7`。
 - 经一次 sRGB 编码得 `~0.854306`，再就近量化为 8 位灰度码 **`218`**。
 - 平场背景（`contrast = 0`，线性光 `0.5`）经一次 sRGB 编码得 `~0.735357`，就近量化为 **`188`**；直接缩放线性光 `round(255 × 0.5)` 则为 `128`，二者不可混用。
 
 ![灰色背景中央偏右的斜向 Gabor 斑块，使用 Bayer4 量化](../../frame/images/oblique.webp)
 
-*`oblique` 场景实际输出的 8 位 `gray8` 帧（240×176 缓冲像素，`Bayer4`）。[原尺寸无损 WebP](../../frame/images/oblique.webp) · [诊断图与截面](../../frame/README.mbt.md)*
+*图中是[原生示例 `1a518e6`](https://github.com/pu-007/gaborsight-science/blob/1a518e6f68e2abc4984459f72b05a9c89c8a3273/examples/generate_stimulus/main.mbt)的第七个场景 `oblique`。这帧有 240×176 个缓冲像素，载频为 4.5 cpd，载波方向为 33°，相位为 57°，σu = 0.24°，σv = 0.33°，对比度为 0.82。经 `Bayer4` 抖动，背景有 187 和 188 两种灰度码。[原尺寸无损 WebP](../../frame/images/oblique.webp) · [诊断图与截面](../../frame/README.mbt.md#从斜纹读出方向和截面)*
 
 要保存原始字节和无损图，在独立 Python 环境中安装绘图库，运行以下命令。`oblique.gray8` 应有 42,240 字节，`oblique.png` 是同一帧，`diagnostics.png` 包含第 81 行（从 0 数）的截面。
 

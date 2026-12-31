@@ -2,7 +2,7 @@
 
 Science 0.6.1 提供可独立调用的[计算包](composition.md)。`frame` 生成[单个 Gabor](../frame/README.mbt.md)与[多刺激布局](triplet.md)的灰度帧。`two_interval` 从显式状态生成单题计划。`staircase` 根据有效作答更新阶梯，停止后可查询阈值或缺失原因。
 
-下表按实验环节划分职责，公开接口见 [API 参考](zh-CN/api-reference.md)。Lab 0.6.1 使用已发布的 Science 0.6.1，在浏览器里保存会话、恢复尝试并导出 JSON 和 CSV。[单图下载与复算](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
+下表按实验环节划分职责，公开接口见 [API 参考](zh-CN/api-reference.md)。Lab 0.6.1 使用已发布的 Science 0.6.1，在浏览器里保存会话、恢复尝试并导出 JSON 和 CSV。[单图复算环境与下载步骤](../README.zh-CN.md#复算-lab-下载文件)
 
 | 方向 | 职责 | 边界 |
 |---|---|---|

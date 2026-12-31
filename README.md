@@ -52,7 +52,11 @@ The [MoonBit example](examples/generate_stimulus/main.mbt) calls [`generate_stim
 Exact gray8 matches: 42461
 ```
 
-Compare row 2, column 2 in the two 5×5 frames (zero-based index 12). The carrier frequency is 2 cycles per degree (cpd). Direction and phase are both 0°, and nominal contrast is 0.4. At its center, relative linear light is `0.5 × (1 + 0.4) = 0.7`. One sRGB encoding and `Nearest` quantization give **218**. The blank stays at linear light 0.5 and gives **188**. Read `frame.samples` for the original light values. [Oblique frame](frame/images/oblique.webp) · [Cross-section and error map](frame/README.mbt.md#从斜纹读出方向和截面)
+The pipeline prints a summary. To inspect individual pixels, replace `| python3` with `| tee frame.txt | python3`. In `frame.txt`, find the line starting with `2 2` under each of `center` and `flat`. The last column is the 8-bit gray code at the center of each 5×5 frame (zero-based index 12).
+
+Both frames use a carrier frequency of 2 cycles per degree (cpd), direction and phase 0°, and `Nearest` quantization. In `center`, nominal contrast 0.4 gives relative linear light `0.5 × (1 + 0.4) = 0.7` at the center. One sRGB encoding and quantization give **218**. In `flat`, zero contrast leaves the background at 0.5, giving **188**. Read `frame.samples` for the original light values. [Expected output](docs/quickstart.md#expected-output)
+
+The seventh scene in the same example generates the [`oblique` frame](frame/images/oblique.webp). It uses 240×176 buffer pixels, a 4.5 cpd carrier at 33°, phase 57°, contrast 0.82 and `Bayer4` dithering. [Source and cross-section](frame/README.mbt.md#从斜纹读出方向和截面)
 
 ![Four Gabor sample grids from examples/gabor: A direction 0 degrees with vertical stripes, B direction 90 degrees with horizontal stripes, C direction 30 degrees and phase 60 degrees with a diagonal shifted peak, and D contrast 0 as a uniform control.](docs/images/readme-comparison.webp)
 
@@ -64,11 +68,23 @@ This separate plate uses a 2 cpd carrier, σu = 0.5°, σv = 0.25° and a sample
 
 **GaborSight Lab 0.6.1** is the interactive experiment and teaching app. It uses the published Science 0.6.1 package. Open the single-Gabor task, calibrate the display, then choose the interval containing the stripes. [Run Lab](https://pu-007.github.io/gaborsight-lab/) · [Teaching gallery](https://pu-007.github.io/gaborsight-lab/gallery/)
 
-In Lab’s synthetic 2 cpd test, the first target and blank read back as 218 and 188 at device pixel ratio 2. The downloaded session records how contrast changed.
+The first 2 cpd trial in Lab’s synthetic test uses an 85.60 mm reference spanning 401 CSS pixels and a viewing distance of 500 mm. Both canvases have even dimensions, so the sampled pixel lies half a buffer pixel from the center on each axis. In `frames.json`, the target reads **217** at device pixel ratio (DPR) 1 and **218** at DPR 2. The blank reads **188** at both scales.
 
-1. Science plans the target interval. Lab records eight attempts. An interruption on the second attempt leaves the plan and staircase intact for the retry. [Two-interval replay](docs/user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)
+1. Science plans the target interval. Lab records eight attempts in session `a`. An interruption on the second attempt leaves the plan and staircase intact for the retry. [Two-interval replay](docs/user-guide.md#generate-and-replay-a-two-interval-plan-2ifc)
 2. The seven valid answers are three correct, one wrong and three correct. In this configuration, three correct answers in a row halve the contrast and one wrong answer doubles it. The starting level and subsequent changes are `0.4 → 0.2 → 0.4 → 0.2`. [Response handling](docs/user-guide.md#commit-only-a-valid-response)
-3. Export JSON and CSV. The two reversals give a threshold of `√(0.2 × 0.4) ≈ 0.282843`. Taking the reciprocal gives a sensitivity of about `3.5355`. A second session with no valid answers exports a `null` threshold. [Download and recompute both sessions](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
+3. Lab exports JSON and CSV. In `a.csv`, attempts 5 and 8 have `transition_reversal=true`. Their `contrast_before` values give the threshold `√(0.2 × 0.4) ≈ 0.282843` and sensitivity `1 / √(0.2 × 0.4) ≈ 3.5355`. Check both against `a.json`.
+
+Session `b` has no valid answers. Its `threshold` is `null` in JSON and an empty field in CSV. Both exports give `no_valid_responses` as the `threshold_reason`.
+
+### Recompute the Lab downloads
+
+Use a clean checkout of [Lab 0.6.1](https://github.com/pu-007/gaborsight-lab/tree/6ef8536578fad01eb49dfc6f2eae13748e142f9d) in WSL Linux with MoonBit RC3, Node.js, `unzip` and network access to Mooncakes.
+
+1. In the Lab root, run `export MOON_WORK=off` and `export TMPDIR=$(mktemp -d /var/tmp/gs.XXXXXX)`. The registry check uses the private directory to compare the downloaded ZIP with the installed sources.
+2. Set `PYTHON` to the absolute path of a Linux Python 3.10+ interpreter with Playwright installed. Set `CHROMIUM` to the absolute path of Linux Chromium Headless Shell.
+3. In the same shell, run the checks from `moon update` through `moon test --deny-warn`, then the block starting with `stamp=`. The `0.1.0` installation command in the introduction is historical. [Lab build and replay instructions (in Chinese)](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
+
+The script runs two isolated browser profiles and saves the results under `$evidence/1440x900-dpr1` and `$evidence/1920x1080-dpr2`.
 
 ## MoonBit Design and Cross-Platform Use
 
@@ -100,7 +116,7 @@ MoonBit packages implement the calculations. Tests and `examples/` exercise the 
 
 ## Scope & License
 
-Workspace tracks [reproduction evidence](https://github.com/pu-007/gaborsight-workspace) and the [Roadmap](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md). A cross-backend reproduction page is in development. A comparison with PsychoPy under matched conditions is planned.
+For Science 0.6.1, use the [frame command](#first-frame-from-source) to reproduce results across backends. Workspace tracks [verification records](https://github.com/pu-007/gaborsight-workspace) and the status of the cross-backend reproduction page. The [Roadmap](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md) also describes the planned comparison with PsychoPy under matched conditions.
 
 Science reimplements the calculations from the MIT-licensed original application. The original UI and third-party tutorials remain outside the distribution.
 

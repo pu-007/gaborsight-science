@@ -52,7 +52,11 @@ moon run examples/generate_stimulus --target native | python3 validation/frame.p
 Exact gray8 matches: 42461
 ```
 
-对比两帧 5×5 图像的中心。从 0 开始数，中心在第 2 行第 2 列，按行存储的索引为 12。目标帧的载频为每度 2 个周期（2 cpd），方向与相位均为 0°，名义对比度为 0.4。中心的相对线性光值为 `0.5 × (1 + 0.4) = 0.7`，经一次 sRGB 编码和 `Nearest` 量化得到 **218**。空白帧的线性光值为 0.5，得到 **188**。量化前的光值可从 `frame.samples` 读取。[斜纹帧](frame/images/oblique.webp) · [截面与误差图](frame/README.mbt.md#从斜纹读出方向和截面)
+上面的管道输出核对摘要。要查看每个像素，把 `| python3` 换成 `| tee frame.txt | python3`。打开 `frame.txt`，在 `center` 和 `flat` 下分别找到以 `2 2` 开头的行。最后一列就是两帧 5×5 图像的中心灰度码，按行从 0 开始计数，索引为 12。
+
+两帧的载频均为每度 2 个周期（2 cpd），方向和相位均为 0°，采用 `Nearest` 量化。`center` 的名义对比度为 0.4，中心的相对线性光值为 `0.5 × (1 + 0.4) = 0.7`，经一次 sRGB 编码和量化得到 **218**。`flat` 的对比度为 0，线性光值保持在背景值 0.5，得到 **188**。量化前的光值可从 `frame.samples` 读取。[预期输出](docs/zh-CN/quickstart.md#预期输出)
+
+[斜纹帧](frame/images/oblique.webp)来自同一示例的第七个场景 `oblique`。这帧有 240×176 个缓冲像素，载频为 4.5 cpd，载波方向为 33°，相位为 57°，对比度为 0.82，采用 `Bayer4` 抖动。[图源与截面](frame/README.mbt.md#从斜纹读出方向和截面)
 
 ![四幅 examples/gabor 采样网格：A 方向 0° 为竖纹，B 方向 90° 为横纹，C 方向 30°、相位 60° 为斜向且亮峰偏移，D 对比度 0 为均匀对照。](docs/images/readme-comparison.webp)
 
@@ -64,11 +68,23 @@ Exact gray8 matches: 42461
 
 **GaborSight Lab 0.6.1** 是交互式实验与教学应用，使用已发布的 Science 0.6.1。打开单图检测，校准屏幕，再选出有条纹的时段。[运行 Lab](https://pu-007.github.io/gaborsight-lab/) · [教学画廊](https://pu-007.github.io/gaborsight-lab/gallery/)
 
-在 Lab 的 2 cpd 合成测试中，设备像素比为 2 时，首题目标和空白的中心读数分别为 218 和 188。下载的会话记录保留了每次对比度变化。
+Lab 的 2 cpd 合成测试在首题用 401 个 CSS 像素表示 85.60 mm，视距为 500 mm。两档画布的宽和高都是偶数，读到的像素中心在横纵两轴上各偏离画布中心半个缓冲像素。查看 `frames.json`，设备像素比（DPR）为 1 时目标读数为 **217**，DPR 为 2 时为 **218**。两档空白帧的读数都是 **188**。
 
-1. Science 决定目标在哪个时段。Lab 共记录 8 次尝试。第 2 次尝试中断，重试时沿用原计划，阶梯停在原处。[两时段重放](docs/zh-CN/user-guide.md#生成并重放两时段计划)
+1. Science 决定目标在哪个时段。Lab 在会话 `a` 中共记录 8 次尝试。第 2 次尝试中断，重试时沿用原计划，阶梯停在原处。[两时段重放](docs/zh-CN/user-guide.md#生成并重放两时段计划)
 2. 7 次有效作答依次为连对 3 次、答错 1 次、再连对 3 次。这组配置让对比度在连对 3 次后减半，答错 1 次后翻倍。起始值和历次调整结果为 `0.4 → 0.2 → 0.4 → 0.2`。[应答处理](docs/zh-CN/user-guide.md#只提交有效应答)
-3. 导出 JSON 和 CSV。用两个反转点复算阈值，得到 `√(0.2 × 0.4) ≈ 0.282843`。按开头的例子取倒数，得到的对比敏感度约为 `3.5355`。另一场会话没有有效作答，导出的阈值为 `null`。[下载并复算两场会话](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
+3. Lab 导出 JSON 和 CSV。在 `a.csv` 里，第 5、8 次尝试的 `transition_reversal` 为 `true`。取这两行的 `contrast_before` 算出阈值 `√(0.2 × 0.4) ≈ 0.282843` 和对比敏感度 `1 / √(0.2 × 0.4) ≈ 3.5355`，再与 `a.json` 核对。
+
+会话 `b` 没有有效作答。`threshold` 在 JSON 中为 `null`，在 CSV 中为空字段。两份文件的 `threshold_reason` 都是 `no_valid_responses`。
+
+### 复算 Lab 下载文件
+
+在 WSL Linux 中准备一份干净的 [Lab 0.6.1 源码](https://github.com/pu-007/gaborsight-lab/tree/6ef8536578fad01eb49dfc6f2eae13748e142f9d)，安装 MoonBit RC3、Node.js 和 `unzip`，确保能联网访问 Mooncakes。
+
+1. 在 Lab 根目录执行 `export MOON_WORK=off` 和 `export TMPDIR=$(mktemp -d /var/tmp/gs.XXXXXX)`。核验来源时，脚本会在这个私有目录中解压下载的 ZIP，与已安装的源码逐一比较。
+2. 将 `PYTHON` 设为 Linux Python 解释器的绝对路径，版本须为 3.10 或更高，且已安装 Playwright。将 `CHROMIUM` 设为 Linux Chromium Headless Shell 的绝对路径。
+3. 在同一终端里，先执行从 `moon update` 到 `moon test --deny-warn` 的检查和构建命令，再运行以 `stamp=` 开头的代码块。文中安装 `0.1.0` 的命令属于首发记录。[Lab 构建与下载复算步骤](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
+
+脚本为两档测试分别创建隔离的浏览器配置，结果保存在 `$evidence/1440x900-dpr1` 和 `$evidence/1920x1080-dpr2`。
 
 ## MoonBit 设计与跨端使用
 
@@ -100,7 +116,7 @@ Exact gray8 matches: 42461
 
 ## 当前范围与许可
 
-Workspace 汇集[复现证据](https://github.com/pu-007/gaborsight-workspace)，统一维护[长期路线图](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md)。跨后端复现页正在开发中。与 PsychoPy 在相同条件下的对照尚在规划中。
+复算 Science 0.6.1 的四端结果可用[生成帧命令](#从源码生成第一帧)。Workspace 汇集[复现证据](https://github.com/pu-007/gaborsight-workspace)，在[长期路线图](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md)中记录跨后端复现页的进展和与 PsychoPy 做同条件对照的计划。
 
 原作的原创代码采用 MIT 许可。Science 重新实现了计算方法，不分发旧界面或第三方教程。
 

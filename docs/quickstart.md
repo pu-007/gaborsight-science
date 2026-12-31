@@ -65,16 +65,18 @@ The validator checks all seven synthetic scenes (`center`, `flat`, `dither`, `ne
 Exact gray8 matches: 42461
 ```
 
-In the first scene, `center` (a 5×5 buffer-pixel frame, 2 cpd Gabor, 0° direction, 0° phase, nominal contrast `0.4`, linear background `0.5`, `Nearest` quantization):
+To see the raw output, replace `| python3` with `| tee frame.txt | python3` in the command above. In `frame.txt`, compare the rows starting with `2 2` in the first two scenes, `center` and `flat`. The columns are row, column, relative linear light, encoded sRGB and the 8-bit gray code.
+
+The [frame example](../examples/generate_stimulus/main.mbt) uses 5×5 buffer pixels for each scene in this pair. Both use 2 cycles per degree (cpd), direction and phase 0°, σu = 0.25°, σv = 0.5°, a linear background of 0.5 and `Nearest` quantization. The nominal contrast is 0.4 for `center` and 0 for `flat`.
 
 - Zero-based row `2`, column `2` has row-major index `2 × 5 + 2 = 12`.
-- Relative linear light at index `12` is `0.5 × (1 + 0.4) = 0.7`.
+- In `center`, relative linear light at index `12` is `0.5 × (1 + 0.4) = 0.7`.
 - Encoding `0.7` once to sRGB gives `~0.854306`; `Nearest` quantization yields 8-bit gray code **`218`**.
 - The flat background (`contrast = 0`, linear light `0.5`) encodes to `~0.735357` and quantizes to **`188`** (whereas direct linear scaling `round(255 × 0.5)` would give `128`).
 
 ![Oblique Gabor patch right of center on a gray background, encoded with Bayer4](../frame/images/oblique.webp)
 
-*Actual 8-bit `gray8` output of `oblique` (240×176 px, `Bayer4`). [Full-size lossless WebP (240×176 px)](../frame/images/oblique.webp) · [Frame diagnostics](../frame/README.mbt.md)*
+*The image shows the seventh scene, `oblique`, from the [native example at `1a518e6`](https://github.com/pu-007/gaborsight-science/blob/1a518e6f68e2abc4984459f72b05a9c89c8a3273/examples/generate_stimulus/main.mbt). The 240×176 buffer uses a 4.5 cpd carrier at 33°, phase 57°, σu = 0.24°, σv = 0.33° and contrast 0.82. `Bayer4` dithering gives background codes 187 and 188. [Lossless WebP](../frame/images/oblique.webp) · [Frame diagnostics](../frame/README.mbt.md#从斜纹读出方向和截面)*
 
 To save the frame, run these commands in a Python virtual environment. Look for the 42,240-byte `oblique.gray8`, its lossless `oblique.png` and the row 81 profile (zero-based) in `diagnostics.png`.
 
