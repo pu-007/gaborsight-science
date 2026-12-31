@@ -17,13 +17,13 @@ This guide takes you from a clean checkout to your first verified Gabor frame an
 | Windows x64 | Verified native build and 139 tests with MSVC `14.52`/Windows SDK `10.0.26100.0`; JS/Wasm/Wasm GC runs also recorded. `moon prove` is Linux/WSL-only here because the Windows harness reports a `mkdir` anomaly before goals. |
 | macOS | Not verified in this project. No pass is claimed; use the Linux/WSL commands as a starting point and report the actual result. |
 
-Use Git and Bash for the source instructions in section 2. This checkout targets `0.6.1`. To install it in a separate module, first confirm that `moon view pu-007/gaborsight-science@0.6.1` lists this release. Then run
+Use Git and Bash for the source instructions in section 2. In a separate module, install [Mooncakes 0.6.1](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.1) with the following command.
 
 ```sh
 moon add pu-007/gaborsight-science@0.6.1
 ```
 
-Before publication, the [README example](../README.md#install-and-first-result) also works with the published `0.6.0`, which introduced `photometry.contrast_sensitivity`. A threshold of 0.5 returns 2. With `0.5.0` the same call fails to compile with `E4021`.
+The [README example](../README.md#install-and-first-result) also works with the published `0.6.0`, which introduced `photometry.contrast_sensitivity`. A threshold of 0.5 returns 2. With `0.5.0` the same call fails to compile with `E4021`.
 
 ## 2. Clone and Verify the Toolchain
 

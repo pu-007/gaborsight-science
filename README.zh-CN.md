@@ -4,7 +4,7 @@
 
 **GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。用 MoonBit 生成 Gabor 刺激、设计并运行自适应心理物理实验；同一套受检的单位、试次计划和规则可以在 native、JavaScript、WebAssembly 与 Wasm GC 上运行。 [在线体验 GaborSight Lab](https://pu-007.github.io/gaborsight-lab/)
 
-[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes](https://mooncakes.io/docs/pu-007/gaborsight-science) · [源码 0.6.1](moon.mod) · [MIT](LICENSE)
+[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.1](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.1) · [v0.6.1](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1) · [MIT](LICENSE)
 
 ![四幅 examples/gabor 采样网格：A 方向 0° 为竖纹，B 方向 90° 为横纹，C 方向 30°、相位 60° 为斜向且亮峰偏移，D 对比度 0 为均匀对照。](docs/images/readme-comparison.webp)
 
@@ -14,7 +14,7 @@
 
 ## 安装与第一个结果
 
-在新模块中使用 MoonBit（`moon 0.1.20261218`、`moonc v1.0.0-rc3`）。先运行 `moon view pu-007/gaborsight-science@0.6.1`，确认 Mooncakes 已收录本版后再安装。发布前可[从源码运行](docs/zh-CN/quickstart.md)，或用已发布的 `0.6.0` 运行下方示例。
+使用 MoonBit（`moon 0.1.20261218`、`moonc v1.0.0-rc3`）在新模块中安装。已有依赖可用 `moon add --upgrade pu-007/gaborsight-science@0.6.1` 升级。
 
 ```sh
 moon add pu-007/gaborsight-science@0.6.1
@@ -39,7 +39,7 @@ fn main {
 }
 ```
 
-运行 `moon run . --target native`。在独立模块中用 `MOON_WORK=off` 实测，`0.6.0` 输出 `2`，即 Michelson 对比度阈值的倒数（`1 / 0.5`）。同一示例在 `0.5.0` 上编译报错 `E4021`。[发布 CI 与注册表校验和](docs/zh-CN/maintenance.md#060-发布证据) · [变更记录](CHANGELOG.md)
+运行 `moon run . --target native`。在独立模块中用 `MOON_WORK=off` 实测，`0.6.1` 输出 `2`，即 Michelson 对比度阈值的倒数（`1 / 0.5`）。同一示例在 `0.5.0` 上编译报错 `E4021`。[发布 CI 与注册表校验和](docs/zh-CN/maintenance.md#061-发布证据) · [变更记录](CHANGELOG.md)
 
 ## 三条路径
 
@@ -96,7 +96,7 @@ Exact gray8 matches: 42461
 - **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 139 项测试（2026-12-30；Windows 原生使用 MSVC，Linux 在 CI 运行）。benchmark 校验器 23 项正负例通过。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
 - **性能与内存。** 可重复帧生成基准覆盖 17 个场景（核心 6 个，另有窗口尺寸、Bayer、参数变化、批量、裁剪和多目标），四端各运行 5 次。进程工作集、JS 堆/分配和理论像素载荷分开记录，不能互换（[性能专题](docs/benchmarks.md)）。
 - **独立参考。** NumPy 文件级审计在 native/wasm 逐像素核对 11 个场景并含负例；另有 NumPy 公式/数组参考覆盖 3 个代表场景。这些是公式级对照，不等同于 PsychoPy/Psychtoolbox 或显示时序对照。JS/Wasm GC 受 `async/fs` 限制未跑文件级审计，由四端 139 项测试和四端 42,461 字节生成器复算覆盖。
-- **独立消费者。** `consumers/` 下两个独立 MoonBit 模块使用已发布 0.6.0 包，并从库发布包中排除；它们是项目提供的示例，不是第三方采用（[独立消费者](docs/zh-CN/independent-consumers.md)）。
+- **独立消费者。** `consumers/` 下两个独立 MoonBit 模块使用已发布 0.6.1 包，并从库发布包中排除；它们是项目提供的示例，不是第三方采用（[独立消费者](docs/zh-CN/independent-consumers.md)）。
 - **限制与复核。** 所有示例只使用合成输入；物理亮度、发光时延和临床结果需另行验证。[Workspace 的复核流程](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开；另见 [Python/MoonBit 实现分账](docs/moonbit-first.md)。
 
 ## 文档导航

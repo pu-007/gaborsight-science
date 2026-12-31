@@ -90,7 +90,7 @@ pub fn summary_json(
   write_string_field(
     out, 1, "science_module", "pu-007/gaborsight-science", false,
   )
-  write_string_field(out, 1, "science_version_tested", "0.6.0", false)
+  write_string_field(out, 1, "science_version_tested", "0.6.1", false)
   out.write_string("  \"algorithm_versions\": {\n")
   write_string_field(out, 2, "observer", @observer.algorithm_version, false)
   write_string_field(out, 2, "staircase", @staircase.algorithm_version, false)

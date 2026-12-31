@@ -68,4 +68,8 @@ Mooncakes 上的 `pu-007/gaborsight-science@0.1.0` 于 2026-12-23 首发，对�
 
 `pu-007/gaborsight-science@0.6.0` 于 2026-12-30 11:27（北京时间，注册表 `created_at` 为 `2026-12-30T03:27:32Z`）发布，源提交为 [`9687f4c82bc9e3dfa822293c0aaa899fa19de201`](https://github.com/pu-007/gaborsight-science/commit/9687f4c82bc9e3dfa822293c0aaa899fa19de201)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/52651553376) 通过。预检返回 HTTP 202，正式上传返回 HTTP 200，`moon view` 核对 SHA-256 `3d93a390fec88943ae62afce25046cdbdcfb6a5d40a143d06a079dd14ca64ffc`、MIT、362 个文件与 961,355 字节。此版本新增 `photometry.contrast_sensitivity`、双语教程与验证文档、帧/内存基准和独立消费者示例；四端各通过 139 项测试，核对 22 个形式化证明目标、独立帧/示例参考与两个项目自带消费者；`moonx scripts/release.mbtx verify 0.6.0` 在临时消费者中安装注册表包并运行间距示例（最大绝对误差 `7.4e-17` 度）。不可发布的 `consumers/` 示例不进入归档。
 
+### 0.6.1 发布证据
+
+[Mooncakes 0.6.1](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.1) 于 2026-12-31 11:53:55（北京时间）发布。[发布源](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1) 为 `248ecf95255b91c4d6a0b6ed0cbfb8f075c48acf`，[主线 CI](https://github.com/pu-007/gaborsight-science/actions/runs/52894801362) 通过。预检 HTTP 202，正式上传 HTTP 200。MIT 归档共 364 个文件、1,012,115 字节，SHA-256 为 `d6a63f908ab72ed85bbd9bf7fa32321c81e66c66c8a26d11174b011db6d270ed`。解包文件逐项匹配发布源。独立安装的首页示例输出 2，[消费者](independent-consumers.md)通过 7/7 和 6/6。
+
 用 `moon test scripts/release.mbtx --deny-warn` 复现离线回归。样本覆盖错误参数和缺确认、已发或已弃用版本、注册表不可读、预检失败、正式响应 HTTP 202、响应含糊，以及从预检到 HTTP 200 和回查的顺序。测试使用内存响应，不访问端点或凭据；真实预检与发布由已授权发布操作单独验证。

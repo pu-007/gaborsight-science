@@ -2,7 +2,7 @@
 
 [Release evidence](docs/maintenance.md) · [简体中文](docs/zh-CN/maintenance.md)
 
-## 0.6.1
+## 0.6.1 — 2026-12-31
 
 - Align the English and Chinese installation commands with the packaged
   manifest. The [0.6.0 README](https://github.com/pu-007/gaborsight-science/blob/9687f4c82bc9e3dfa822293c0aaa899fa19de201/README.md#L11)
@@ -15,8 +15,8 @@
   generated coordinates. Document the four-panel Gabor comparison, the Lab
   demo and the MoonBit/Python implementation inventory.
 - Check every archive entry against tracked distribution files and validate
-  links in the extracted documentation. Standalone consumers use the published
-  0.6.0 dependency and also run against local source in CI.
+  links in the extracted documentation. At the release commit, standalone
+  consumers used 0.6.0 and also ran against local source in CI.
 
 ## 0.6.0 — 2026-12-30
 

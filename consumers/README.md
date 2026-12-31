@@ -1,7 +1,7 @@
 # Independent consumer modules
 
 These directories are standalone MoonBit modules that consume the published
-`pu-007/gaborsight-science@0.6.0` package from Mooncakes. They are excluded
+`pu-007/gaborsight-science@0.6.1` package from Mooncakes. They are excluded
 from the Science package archive by the repository root `.moonignore` and do
 not modify the library's public API, examples, or performance benchmarks.
 
@@ -20,7 +20,8 @@ cd ../psychophysics-sim && moon fmt --check && moon check --deny-warn && moon te
 For clean registry verification, copy a consumer directory outside this
 repository and run with `MOON_WORK=off` so an enclosing workspace cannot inject
 local sources; never commit local paths. Both consumers are verified against
-published Mooncakes `0.6.0` (registry, tests 7/7 and 6/6, 2026-12-30), and the
+Mooncakes `0.6.1` (2026-12-31) and `0.6.0` (2026-12-30), each with
+7/7 and 6/6 passing tests. The
 2026-12-29 verification against registry `0.5.0` (also 7/7 and 6/6) remains
 the compatibility record. `photometry.contrast_sensitivity` is available in
 `0.6.0`; calling it against `0.5.0` fails with `E4021`.

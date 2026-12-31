@@ -4,7 +4,7 @@
 
 **GaborSight Science** is a MoonBit library for visual psychophysics. Generate Gabor stimuli and run adaptive psychophysics experiments in MoonBit. Use the same checked units, trial plans and trial rules on native, JavaScript, WebAssembly and Wasm GC targets. [Try GaborSight Lab](https://pu-007.github.io/gaborsight-lab/)
 
-[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes](https://mooncakes.io/docs/pu-007/gaborsight-science) · [Source 0.6.1](moon.mod) · [MIT License](LICENSE)
+[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.1](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.1) · [v0.6.1](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1) · [MIT License](LICENSE)
 
 ![Four Gabor sample grids from examples/gabor: A direction 0 degrees with vertical stripes, B direction 90 degrees with horizontal stripes, C direction 30 degrees and phase 60 degrees with a diagonal shifted peak, and D contrast 0 as a uniform control.](docs/images/readme-comparison.webp)
 
@@ -14,7 +14,7 @@ Reproduce the four grids with `moon run examples/gabor --target native` (source 
 
 ## Install and first result
 
-Use MoonBit (`moon 0.1.20261218`, `moonc v1.0.0-rc3`) in a new module. Run `moon view pu-007/gaborsight-science@0.6.1` first. Once Mooncakes lists this version, install it with the command below. Before publication, [run from source](docs/quickstart.md) or use the published `0.6.0` for this example.
+With MoonBit (`moon 0.1.20261218`, `moonc v1.0.0-rc3`), install in a new module. For an existing dependency, use `moon add --upgrade pu-007/gaborsight-science@0.6.1`.
 
 ```sh
 moon add pu-007/gaborsight-science@0.6.1
@@ -39,7 +39,7 @@ fn main {
 }
 ```
 
-Run `moon run . --target native`. In a clean module with `MOON_WORK=off`, version `0.6.0` printed `2`, the reciprocal of the Michelson contrast threshold (`1 / 0.5`). The same example failed to compile with `0.5.0` (`E4021`). [Release CI and registry checksum](docs/maintenance.md#060-release-evidence) · [Changelog](CHANGELOG.md)
+Run `moon run . --target native`. In a clean module with `MOON_WORK=off`, version `0.6.1` printed `2`, the reciprocal of the Michelson contrast threshold (`1 / 0.5`). The same example failed to compile with `0.5.0` (`E4021`). [Release CI and registry checksum](docs/maintenance.md#061-release-evidence) · [Changelog](CHANGELOG.md)
 
 ## Three paths
 
@@ -96,7 +96,7 @@ The [original TypeScript + Vue app](https://github.com/pu-007/gaborsight-archive
 - **Behavior:** The recorded suite passed 139 tests on each of native, JavaScript, Wasm and Wasm GC (2026-12-30; Windows native uses MSVC, Linux runs in CI). The benchmark validator passes 23 positive and negative schema/probe cases. [Verification scope](docs/methods-and-validation.md#verification-summary--unverified-scope)
 - **Performance and memory:** A repeatable frame-generation benchmark covers 17 scenarios (core 6 plus window size, Bayer, parameter, batch, crop and multi-target cases) with five runs per backend across four targets. Process working set, JS heap/allocations and theoretical payloads are recorded separately and are not interchangeable ([Benchmarks](docs/benchmarks.md)).
 - **Independent references:** A file-level NumPy audit compares 11 frame scenarios pixel-by-pixel on native and wasm with negative controls, and a NumPy formula/array reference covers three representative scenes. These are formula-level checks, not a PsychoPy/Psychtoolbox or timing comparison. JS/Wasm GC file audits remain limited by `async/fs`; they are covered by 139 cross-target tests and the 42,461-byte four-target generator check.
-- **Consumers:** Two standalone MoonBit modules under `consumers/` exercise the published 0.6.0 package and are excluded from the library archive. They are project-provided examples, not third-party adoption ([Independent consumers](docs/independent-consumers.md)).
+- **Consumers:** Two standalone MoonBit modules under `consumers/` exercise the published 0.6.1 package and are excluded from the library archive. They are project-provided examples, not third-party adoption ([Independent consumers](docs/independent-consumers.md)).
 - **Limits and review:** All examples use synthetic inputs; physical luminance, optical latency and clinical outcomes need separate evidence. [Workspace's review process](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md) separates implementation, numerical checks and visual inspection; see also the [Python/MoonBit implementation ledger](docs/moonbit-first.md).
 
 ## Documentation Map

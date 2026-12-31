@@ -7,7 +7,7 @@ GaborSight Science API. They are ordinary MoonBit command-line modules in
 `consumers/`, each with its own `moon.mod`, installable dependency declaration,
 README, tests, and committed real output. The goal is to show that Science is
 usable as an independent library without Lab, Rabbita, a browser, a database,
-or this workspace: each tool resolves only `pu-007/gaborsight-science@0.6.0`
+or this workspace: each tool resolves only `pu-007/gaborsight-science@0.6.1`
 from Mooncakes and calls public packages.
 
 These consumers are **project-provided examples**, not third-party adoption.
@@ -94,7 +94,7 @@ and optional trajectory path/seed.
 Quick start from the consumer directory:
 
 ```bash
-moon run cmd -- --output summary.json --trajectory trajectory.csv
+moon run cmd -- --output summary.json --trajectory trajectory.csv --trajectory-seed 7
 moon run cmd -- --format csv --output summary.csv
 moon run cmd -- --guess-rate 0.25 --step-domain geometric \
   --simulations 100 --seed 1000 --format json
@@ -147,13 +147,7 @@ browser APIs, a database, or a parent workspace.
 
 ## Version boundary and clean-install verification
 
-For `0.6.1`, CI checks that a temporary `moon.work` resolves Science to
-the local checkout. Registry tests use `0.6.0`. After publication, run
-`moonx scripts/release.mbtx verify 0.6.1` from the Science root. In separate
-copies of both consumers, set `MOON_WORK=off` and run
-`moon add --upgrade pu-007/gaborsight-science@0.6.1`. Repeat the checks
-below for registry version `0.6.1`. Compare pixels and simulation results
-before updating the dependency, `science_version_tested` and samples together.
+At the [0.6.1 release commit](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1), the consumers pinned `0.6.0` while CI also tested local source. After publication on 2026-12-31, both isolated copies used `MOON_WORK=off` and `moon add --upgrade pu-007/gaborsight-science@0.6.1`. `moon tree --json` confirmed registry `0.6.1`. Tests passed 7/7 and 6/6. Only `science_version_tested` changed in the samples. Use `--trajectory-seed 7` to reproduce the 15-trial CSV.
 
 Science `9687f4c82bc9e3dfa822293c0aaa899fa19de201` is the
 source of published Mooncakes `0.6.0` (2026-12-30, registry ZIP SHA-256
@@ -163,7 +157,7 @@ files). Verification date: 2026-12-30, WSL Linux, `moon 0.1.20261218` /
 `moon add <local path>`, no registry upload for the consumers, and no local
 path appears in any committed `moon.mod`.
 
-### 1. Published Mooncakes 0.6.0 (consumer baseline)
+### 1. Published Mooncakes 0.6.0 (historical)
 
 Both consumer directories were copied to a fresh scratch directory outside
 the Science checkout with `MOON_WORK=off` and the committed `@0.6.0`
@@ -213,8 +207,8 @@ consumer.
 
 ### 4. Consumer dependency state
 
-Both consumer `moon.mod` files now pin the published registry `@0.6.0`; the
-committed samples carry `"science_version_tested": "0.6.0"`. The 0.5.0
+Both consumer `moon.mod` files now pin the published registry `@0.6.1`. The
+committed samples carry `"science_version_tested": "0.6.1"`. The 0.5.0
 verification above is retained as the compatibility record. Reproduce the
 current state in each consumer directory with:
 
@@ -255,7 +249,7 @@ moon run tools/sheet -- out-sheet.png samples/batch/gabor-000.pgm \
 
 cd ../psychophysics-sim
 moon fmt --check && moon check --deny-warn && moon test --deny-warn   # 6 tests
-moon run cmd -- --output summary.json --trajectory trajectory.csv
+moon run cmd -- --output summary.json --trajectory trajectory.csv --trajectory-seed 7
 moon run cmd -- --format csv --output summary.csv
 ```
 

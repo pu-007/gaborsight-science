@@ -10,9 +10,9 @@ Rabbita, a browser runtime, or any private Science source.
 | | |
 |---|---|
 | Module | `gaborsight-consumers/gabor-stimulus-cli` (standalone, not published separately) |
-| Science requirement | `pu-007/gaborsight-science@0.6.0` (published registry API) |
+| Science requirement | `pu-007/gaborsight-science@0.6.1` (published registry API) |
 | Verified toolchain | `moon 0.1.20261218`, `moonc v1.0.0-rc3+59b6157b9` |
-| Verified target | `native` on Windows (MSVC; see the Science Quickstart for the MSVC shell) |
+| Verified target | `native` on WSL Linux (0.6.1) and Windows (earlier MSVC; see the Science Quickstart for the MSVC shell) |
 | Tests | `moon test --deny-warn` (7 unit tests) |
 | Public APIs used | `geometry.Display`, `photometry.LinearLight`, `frame.generate_layout`, `frame.pixel_limit`, `gabor.GaborError` (for error text) |
 
@@ -35,7 +35,7 @@ tool needs linear samples rather than encoded bytes.
 ## Quickstart (under 5 minutes)
 
 From this directory (it is a normal MoonBit module, so `moon` resolves
-`pu-007/gaborsight-science@0.6.0` from Mooncakes into `.mooncakes/`):
+`pu-007/gaborsight-science@0.6.1` from Mooncakes into `.mooncakes/`):
 
 ```bash
 moon run cmd -- --help
@@ -181,7 +181,7 @@ file is identical apart from its `file` path):
   "consumer": "gabor-stimulus-cli",
   "consumer_version": "0.1.0",
   "science_module": "pu-007/gaborsight-science",
-  "science_version_tested": "0.6.0",
+  "science_version_tested": "0.6.1",
   "image": {
     "width_px": 256, "height_px": 256, "background_linear": 0.5,
     "mode": "nearest", "format": "pgm",
@@ -269,11 +269,13 @@ is checked by reading the generated plate.
 ## Science API and version boundary
 
 This module imports only `@geometry`, `@photometry`, `@frame`, and `@gabor`
-message types from `pu-007/gaborsight-science@0.6.0`. It uses the public
+message types from `pu-007/gaborsight-science@0.6.1`. It uses the public
 `Display`, `LinearLight`, `generate_layout`, `PlacedTarget`, `Target`,
 `Window`, `Mode`, and `pixel_limit` API; it never reads private Science
 modules or package internals.
 
+- Verified on 2026-12-31 against **Mooncakes 0.6.1** with `MOON_WORK=off`.
+  All 7 tests passed. Single, batch and layout samples matched byte for byte.
 - Verified against the **published Mooncakes 0.6.0** package in a clean copied
   directory with `MOON_WORK=off` (`moon tree --json` reports
   `source.kind = "registry"`, tests 7/7, 2026-12-30). The single, batch and

@@ -131,7 +131,7 @@ test "manifest is valid JSON with replayable parameters" {
   assert_eq(frequency.to_int(), 2)
   assert_eq(x.to_int(), 0)
   assert_eq(width.to_int(), 5)
-  assert_true(manifest.contains("\"science_version_tested\": \"0.6.0\""))
+  assert_true(manifest.contains("\"science_version_tested\": \"0.6.1\""))
 }
 
 ///|

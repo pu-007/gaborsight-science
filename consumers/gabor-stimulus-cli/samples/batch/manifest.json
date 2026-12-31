@@ -3,7 +3,7 @@
   "consumer": "gabor-stimulus-cli",
   "consumer_version": "0.1.0",
   "science_module": "pu-007/gaborsight-science",
-  "science_version_tested": "0.6.0",
+  "science_version_tested": "0.6.1",
   "image": {
     "width_px": 128,
     "height_px": 128,

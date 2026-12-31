@@ -65,7 +65,7 @@ RMSE、平均试次数、失败原因计数、停止原因计数、单次轨迹 
 检查，支持 JSON/CSV。
 
 ```bash
-moon run cmd -- --output summary.json --trajectory trajectory.csv
+moon run cmd -- --output summary.json --trajectory trajectory.csv --trajectory-seed 7
 moon run cmd -- --format csv --output summary.csv
 ```
 
@@ -91,14 +91,14 @@ moon run cmd -- --format csv --output summary.csv
 
 ## 版本边界与干净安装验证
 
-验证 `0.6.1` 源码时，CI 在临时 `moon.work` 中确认 Science 解析到本地源码。注册表测试沿用 `0.6.0`。发布后，先运行 `moonx scripts/release.mbtx verify 0.6.1`，再在两个消费者的独立副本中设置 `MOON_WORK=off`，执行 `moon add --upgrade pu-007/gaborsight-science@0.6.1`。按下方步骤确认版本与来源、重跑测试和样例，核对像素及模拟结果后，再同步依赖、`science_version_tested` 与样例输出。
+[0.6.1 发布提交](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1)中的消费者固定 `0.6.0`，CI 另验本地源码。2026-12-31 发布后，两个独立副本均设置 `MOON_WORK=off`，执行 `moon add --upgrade pu-007/gaborsight-science@0.6.1`，用 `moon tree --json` 确认来源为 registry 0.6.1，测试分别通过 7/7 和 6/6。样例仅 `science_version_tested` 变化。复现 15 次试验的 CSV 时指定 `--trajectory-seed 7`。
 
 Science `9687f4c82bc9e3dfa822293c0aaa899fa19de201` 是已发布 Mooncakes `0.6.0` 的源提交（2026-12-30，注册表 ZIP SHA-256 `3d93a390fec88943ae62afce25046cdbdcfb6a5d40a143d06a079dd14ca64ffc`，362 个文件）。验证日期 2026-12-30，WSL Linux，`moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9`，全新 Moon 主目录与 `MOON_WORK=off`。提交的 `moon.mod` 中没有本地路径，消费者未上传 Mooncakes。
 
-1. **Mooncakes 0.6.0（消费者基线）。** 将两个消费者复制到 Science 仓库之外的新目录，固定 `@0.6.0` 并设置 `MOON_WORK=off`，执行 `moon update`、`moon tree --json`、`moon fmt --check`、`moon check --deny-warn`、`moon test --deny-warn` 与样例命令。`moon tree` 中 `pu-007/gaborsight-science` 为 `version: "0.6.0", source.kind: "registry", workspace_member: false`。结果：消费者 A 7/7、消费者 B 6/6 通过；单图/批量/布局 PGM 与提交样例逐字节一致，清单经版本与路径归一后一致；模拟器 JSON/CSV 除 `science_version_tested` 外与样例一致。
+1. **Mooncakes 0.6.0（历史记录）。** 将两个消费者复制到 Science 仓库之外的新目录，固定 `@0.6.0` 并设置 `MOON_WORK=off`，执行 `moon update`、`moon tree --json`、`moon fmt --check`、`moon check --deny-warn`、`moon test --deny-warn` 与样例命令。`moon tree` 中 `pu-007/gaborsight-science` 为 `version: "0.6.0", source.kind: "registry", workspace_member: false`。结果：消费者 A 7/7、消费者 B 6/6 通过；单图/批量/布局 PGM 与提交样例逐字节一致，清单经版本与路径归一后一致；模拟器 JSON/CSV 除 `science_version_tested` 外与样例一致。
 2. **Mooncakes 0.5.0 兼容记录（2026-12-29）。** 更早的干净隔离验证使用注册表 `0.5.0`，`moon tree` 显示 `source.kind: "registry"`，消费者 A 7/7、消费者 B 6/6 通过。两个消费者没有调用 `0.6.0` 专有符号，因此该兼容记录继续有效；发布前使用过的临时源码工作区只是验证脚手架，不进入提交。
 3. **0.6.0 公开 API 探针与 0.5.0 边界。** 临时消费者从注册表安装 `pu-007/gaborsight-science@0.6.0`（`source.kind: "registry"`、`MOON_WORK=off`），实际调用 geometry、frame、photometry、staircase、observer、fit 与 `photometry.contrast_sensitivity(threshold=0.5)`（输出 `2`，非法阈值 `0`、`-0.1`、`1.0001` 被拒绝）。同一调用固定 `@0.5.0` 时仍因未导出 `contrast_sensitivity` 报 `E4021`。
-4. **消费者依赖状态。** 两个消费者的 `moon.mod` 已固定到已发布注册表 `@0.6.0`，提交样例中的 `science_version_tested` 为 `0.6.0`；上面的 0.5.0 记录作为兼容性证据保留。
+4. **消费者依赖状态。** 两个消费者的 `moon.mod` 已固定到已发布注册表 `@0.6.1`，提交样例中的 `science_version_tested` 为 `0.6.1`；上面的 0.5.0 记录作为兼容性证据保留。
 
 ## Mooncakes 生态调研（2026-12-29）
 

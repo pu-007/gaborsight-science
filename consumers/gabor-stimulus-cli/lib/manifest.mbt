@@ -189,7 +189,7 @@ pub fn manifest_json(
   write_field_string(
     out, 1, "science_module", "pu-007/gaborsight-science", false,
   )
-  write_field_string(out, 1, "science_version_tested", "0.6.0", false)
+  write_field_string(out, 1, "science_version_tested", "0.6.1", false)
   out.write_string("  \"image\": {\n")
   write_field_int(out, 2, "width_px", spec.width_px, false)
   write_field_int(out, 2, "height_px", spec.height_px, false)

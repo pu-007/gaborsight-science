@@ -12,9 +12,9 @@ Science source.
 | | |
 |---|---|
 | Module | `gaborsight-consumers/psychophysics-sim` (standalone, not published separately) |
-| Science requirement | `pu-007/gaborsight-science@0.6.0` (published registry API) |
+| Science requirement | `pu-007/gaborsight-science@0.6.1` (published registry API) |
 | Verified toolchain | `moon 0.1.20261218`, `moonc v1.0.0-rc3+59b6157b9` |
-| Verified target | `native` on Windows (MSVC) |
+| Verified target | `native` on WSL Linux (0.6.1) and Windows (earlier MSVC) |
 | Tests | `moon test --deny-warn` (6 unit tests) |
 | Public APIs used | `observer.Curve`, `observer.Observer`, `observer.simulate_session`, `staircase.SessionConfig`, `staircase.EstimateReason`, `fit.FitConfig`, `fit.Observation`, `fit.fit_weibull` |
 
@@ -61,7 +61,7 @@ From this directory:
 
 ```bash
 moon run cmd -- --help
-moon run cmd -- --output summary.json --trajectory trajectory.csv
+moon run cmd -- --output summary.json --trajectory trajectory.csv --trajectory-seed 7
 moon run cmd -- --format csv --output summary.csv
 ```
 
@@ -165,7 +165,7 @@ absolute paths. Example shape:
 ```json
 {
   "schema": "psychophysics-sim-summary-v1",
-  "science_version_tested": "0.6.0",
+  "science_version_tested": "0.6.1",
   "observer": { "threshold": 0.4, "slope": 2, "guess_rate": 0.5,
                 "lapse_rate": 0.02, "staircase_target_accuracy": 0.7937005259840998,
                 "target_level": 0.3891386692923016 },
@@ -245,12 +245,14 @@ of crashing.
 ## Science API and version boundary
 
 This module imports only public packages `observer`, `staircase`, and `fit`
-from `pu-007/gaborsight-science@0.6.0`. It uses `Curve::new`,
+from `pu-007/gaborsight-science@0.6.1`. It uses `Curve::new`,
 `Curve::level_for_accuracy`, `simulate_session`, `SessionConfig::new`,
 `EstimateReason`, `Observer::new`, `Observer::respond`, `FitConfig::new`,
 `Observation::new`, and `fit_weibull`; it does not duplicate the staircase
 simulation or fitting algorithm.
 
+- Verified on 2026-12-31 against **Mooncakes 0.6.1** with `MOON_WORK=off`.
+  All 6 tests passed. The summaries and seed-7 trajectory matched byte for byte.
 - Verified against the **published Mooncakes 0.6.0** package in a clean copied
   directory with `MOON_WORK=off` (`source.kind = "registry"`, tests 6/6,
   2026-12-30). JSON and CSV summaries match the committed samples apart from
