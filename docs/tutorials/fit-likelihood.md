@@ -76,7 +76,7 @@ builds three standard diagnostics with the public API:
 
 ## Run the example and interpret the numbers
 
-From the repository root of the `0.6.0` source checkout:
+From the repository root of this source checkout:
 
 ```bash
 set -o pipefail
@@ -180,8 +180,8 @@ diagnostics in this tutorial are teaching code built on the public
 `@observer.Curve` and `@fit.fit_weibull` APIs.
 
 The `observer` and `fit` packages are present in Mooncakes `0.6.0` (and
-earlier `0.5.0`). The example command runs from the `0.6.0` source checkout;
-a consumer module with `moon add pu-007/gaborsight-science@0.6.0` can use the
+earlier `0.5.0`). The example command runs from this source checkout;
+a consumer module set up via the [Quickstart](../quickstart.md) can use the
 same public calls. `validation/likelihood_diagnostics.py` is an independent
 source-tree check, not a published package API.
 

@@ -55,7 +55,7 @@ Practical parameter effects:
 
 ## Run the example and read the output
 
-From the repository root of the `0.6.0` source checkout:
+From the repository root of this source checkout:
 
 ```bash
 set -o pipefail
@@ -139,7 +139,7 @@ trials per level; it does not measure human perception. The fit returns a
 point estimate without confidence intervals; see
 [fit likelihood](fit-likelihood.md) for diagnostics built on public APIs.
 `observer` and `fit` are present in Mooncakes `0.6.0` (and earlier `0.5.0`);
-the example command runs from the `0.6.0` source checkout.
+the example command runs from this source checkout.
 
 ## Rebuild and references
 

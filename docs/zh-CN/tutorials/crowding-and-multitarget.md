@@ -49,7 +49,7 @@ Lmin = L0 · (1 − C) / (1 + C)
 
 *图再次全宽展示，便于读数：字母间隙与只有中心不同的差异；由 [validation/crowding_figure.py](../../../validation/crowding_figure.py) 根据 [examples/crowding_array/main.mbt](../../../examples/crowding_array/main.mbt) 生成。5×5 掩码是合成的，图不是人类测量。[原尺寸 WebP](../../images/crowding-array.webp)*
 
-在 `0.6.0` 源码仓库根目录运行：
+在本版源码仓库根目录运行：
 
 ```bash
 set -o pipefail
@@ -93,7 +93,7 @@ left_09: 66049 exact gray8, 17472 outer and 777 center foreground pixels, bg=188
 
 ## 版本、重建与参考资料
 
-布局 API 与示例包含在 `0.2.0`；拥挤与移图包包含在 `0.4.0`；均已包含在已发布 `0.6.0` 包中。命令从 `0.6.0` 源码树运行。时序、回答有效性、持久化和阈值估计由宿主负责；Science 提供经过检查的布局/渲染与确定性试次辅助函数。
+布局 API 与示例包含在 `0.2.0`；拥挤与移图包包含在 `0.4.0`；均已包含在已发布 `0.6.0` 包中。命令从本版源码树运行。时序、回答有效性、持久化和阈值估计由宿主负责；Science 提供经过检查的布局/渲染与确定性试次辅助函数。
 
 重建拥挤图：
 

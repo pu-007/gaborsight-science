@@ -6,11 +6,11 @@ Zion Pu 从自己的 [GaborSight](https://github.com/pu-007/gaborsight-archive)�
 |---|---|---|
 | `core/staircase.ts` 连对计数未重置 | 三次正确即清零，连续六次的回归独立于旧测试 | 已实现规则 |
 | `core/protocols` 和预览页混用 gapSigma / gapLambda | 分开声明 Degrees、Wavelengths、Sigmas | 已实现换算 |
-| `core/engine.ts` 方位摘要与逐试次随机值可能不符 | 每次保存实际方位、随机化层级和原始单位 | 待做 |
-| `render/shaders.ts` 乘性调制出现交叉项 | 线性叠加、越界检查、独立数值基线 | 待做 |
+| `core/engine.ts` 方位摘要与逐试次随机值可能不符 | 每次保存实际方位、随机化层级和原始单位 | 由宿主记录，见[重放清单](zh-CN/tutorials/replay-and-consistency.md#可复现记录清单) |
+| `render/shaders.ts` 乘性调制出现交叉项 | 线性叠加、越界检查、独立数值基线 | [多刺激布局与逐点参考](triplet.md#pixel-checks)已实现 |
 | `TrainingView.vue` 使用宿主随机，恢复仅有部分状态 | 单题采用显式随机状态和待用计划，时间与持久化由宿主处理 | 单题计划与重放已实现。宿主复验见[固定版本记录](validation.md#lab-隔离源码复验) |
 | `render/timeline.ts` 到 `TrainingView.vue` 漏传 invalid | 调用方只提交有效应答，单独记录无效尝试，重试复用计划 | [内存示例](../two_interval/commit.mbt.md)核对游标和阶梯。事件判定与审计由宿主负责 |
-| `core/quality.ts` 空数组报错，`engine.ts` 汇总写 0 或复制时刻 | 缺测与全无效显式表示，汇总由逐次记录生成 | Science 尚无估计器或会话汇总接口。合成宿主下载已有独立复算，[边界见验证记录](validation.md#lab-隔离源码复验) |
+| `core/quality.ts` 空数组报错，`engine.ts` 汇总写 0 或复制时刻 | 缺测与全无效显式表示，汇总由逐次记录生成 | [阶梯估计器](../staircase/estimate.mbt)提供缺失原因，完整会话汇总由宿主负责。合成宿主下载已有独立复算，[边界见验证记录](validation.md#lab-隔离源码复验) |
 | `core/scoring.ts` 经验分与成长曲线 | 产品策略归调用方，阈值和质量指标保留物理含义 | 库不引入 |
 
 表中相对路径位于旧仓库 `src/` 内，`TrainingView.vue` 在 `src/views/`。测试数据为自建合成算例。新增外部代码、数值夹具或数据集时，先记录作者、固定版本链接、许可证、适用范围、生成步骤与允许分发的依据。

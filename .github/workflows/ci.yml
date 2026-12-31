@@ -98,7 +98,7 @@ jobs:
             (cd "$dir" && moon update && MOON_WORK=off moon fmt --check && MOON_WORK=off moon check --deny-warn && MOON_WORK=off moon test --deny-warn)
           done
         shell: bash
-      - name: Test standalone consumers against the 0.6.0 candidate source
+      - name: Test standalone consumers against the checked-out Science source
         run: |
           tmp=$(mktemp -d)
           mkdir -p "$tmp/science"
@@ -112,7 +112,14 @@ jobs:
           ]
           EOF
           for dir in "$tmp/gabor-stimulus-cli" "$tmp/psychophysics-sim"; do
-            (cd "$dir" && moon tree --json | grep -q 'gaborsight-science' && moon check --deny-warn && moon test --deny-warn)
+            (
+              cd "$dir"
+              moon tree --json | jq -e --arg src "$tmp/science" '
+                .modules[] | select(.name == "pu-007/gaborsight-science") |
+                .workspace_member and .source.kind == "local" and .source.path == $src'
+              moon check --deny-warn
+              moon test --deny-warn
+            )
           done
         shell: bash
       - run: moon package --list

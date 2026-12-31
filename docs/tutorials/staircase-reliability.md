@@ -68,7 +68,7 @@ measure between-session bias.
 
 ## Run the session example
 
-From the repository root of the `0.6.0` source checkout:
+From the repository root of this source checkout:
 
 ```bash
 set -o pipefail
@@ -112,7 +112,7 @@ importing MoonBit code.
 
 ![Staircase robustness figure: estimate rate bars and baseline convergence trajectory for four deterministic simulated-observer configs.](../images/staircase-robustness.svg)
 
-*Plate: existing deterministic output of [examples/staircase_robustness/main.mbt](../../examples/staircase_robustness/main.mbt), rebuilt by `validation/staircase_robustness_figure.py`. Baseline observer `T=0.4, β=2, γ=0.5, δ=0.02`; target level `0.3891` at 79.37% correct. The short linear config completes 158/200 seeds with RMSE `0.0667`; the short geometric config completes 177/200 with RMSE `0.1115`; longer linear configs improve both at higher trial cost. [Full-size SVG](../images/staircase-robustness.svg) · [Simulated observers](simulated-observers.md) · [Rebuild](../gallery.md#tutorial-figures)*
+*Plate: existing deterministic output of [examples/staircase_robustness/main.mbt](../../examples/staircase_robustness/main.mbt), rebuilt by `validation/staircase_robustness_figure.py`. Baseline observer `T=0.4, β=2, γ=0.5, δ=0.02`; target level `0.3891` at 79.37% correct. The short linear config completes 158/200 seeds with RMSE `0.0667`; the short geometric config completes 177/200 with RMSE `0.1115`; longer linear configs improve both at higher trial cost. Panel A rounds to whole percentages. The rightmost bar shows 100% for 199/200 (99.5%), with one missing estimate. Panel B starts at trial 1. [Full-size SVG](../images/staircase-robustness.svg) · [Simulated observers](simulated-observers.md) · [Rebuild](../gallery.md#staircase-robustness)*
 
 ## Why a short completed session is not reliable
 
@@ -177,7 +177,7 @@ The session is clock-free and storage-free: validity, deduplication,
 persistence, recovery and export are host responsibilities. The estimator
 does not fit a psychometric function and does not aggregate frequencies or
 provide clinical interpretation. The package APIs used here are present in
-Mooncakes `0.6.0` (and earlier `0.5.0`); commands run from the `0.6.0` source
+Mooncakes `0.6.0` (and earlier `0.5.0`); commands run from this source
 checkout.
 Rebuild the figures:
 

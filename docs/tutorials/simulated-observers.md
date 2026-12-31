@@ -63,7 +63,7 @@ operating point, not to the Weibull scale parameter `T`.
 
 ## Read the actual ensemble output
 
-Run from the repository root of the `0.6.0` source checkout:
+Run from the repository root of this source checkout:
 
 ```bash
 set -o pipefail
@@ -146,8 +146,8 @@ together. For exact session-level stopping and reversal rules, see
 
 ## Version notes, rebuild and references
 
-The `observer` package is in Mooncakes `0.5.0`; the commands run from the
-`0.6.0` source checkout. To reproduce the summary, run the two
+The `observer` package has been available since `0.5.0`. Run the commands
+from this source checkout. To reproduce the summary, run the two
 commands above. To rebuild the matrix figure from the saved output:
 
 ```bash

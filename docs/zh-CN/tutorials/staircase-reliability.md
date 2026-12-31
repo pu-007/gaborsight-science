@@ -36,7 +36,7 @@ log10_sd  = log10(level_i) 的样本标准差（分母 n − 1；n < 2 时为 No
 
 ## 运行会话示例
 
-在 `0.6.0` 源码仓库根目录运行：
+在本版源码仓库根目录运行：
 
 ```bash
 set -o pipefail
@@ -73,7 +73,7 @@ estimate reason=Estimated threshold=0.3535533905932738 log10_sd=0.21286035127455
 
 ![阶梯稳健性图：四个确定性模拟观察者配置的估计率柱状图与基线收敛轨迹。](../../images/staircase-robustness.svg)
 
-*图：[examples/staircase_robustness/main.mbt](../../../examples/staircase_robustness/main.mbt) 的既有确定性输出，由 `validation/staircase_robustness_figure.py` 重建。基线观察者 `T=0.4`、`β=2`、`γ=0.5`、`δ=0.02`；79.37% 目标水平为 `0.3891`。短线性配置 158/200 种子完成、RMSE `0.0667`；短几何配置 177/200 完成、RMSE `0.1115`；更长线性配置提高完成率与 RMSE，但试次成本更高。[原尺寸 SVG](../../images/staircase-robustness.svg) · [模拟观察者](simulated-observers.md) · [重建方法](../../gallery.md#tutorial-figures)*
+*图：[examples/staircase_robustness/main.mbt](../../../examples/staircase_robustness/main.mbt) 的既有确定性输出，由 `validation/staircase_robustness_figure.py` 重建。基线观察者 `T=0.4`、`β=2`、`γ=0.5`、`δ=0.02`；79.37% 目标水平为 `0.3891`。短线性配置 158/200 种子完成、RMSE `0.0667`；短几何配置 177/200 完成、RMSE `0.1115`；较长的线性配置提高完成率、降低 RMSE，代价是试次增加。A 图百分比取整，最右柱的 100% 对应 199/200（99.5%），有一次未能估计。B 图横轴从第 1 次试验起算。[原尺寸 SVG](../../images/staircase-robustness.svg) · [模拟观察者](simulated-observers.md) · [重建方法](../../gallery.md#staircase-robustness)*
 
 ## 为什么短会话完成也不代表可靠
 
@@ -98,7 +98,7 @@ estimate reason=Estimated threshold=0.3535533905932738 log10_sd=0.21286035127455
 
 ## 边界、版本与参考资料
 
-会话不读时钟也不存储：有效性、去重、持久化、恢复与导出由宿主负责。估计量不拟合心理测量函数，不跨频率汇总，也不提供临床解释。本页使用的包接口已包含在 Mooncakes `0.6.0`（及更早的 `0.5.0`）中；命令从 `0.6.0` 源码树运行。重建图：
+会话不读时钟也不存储：有效性、去重、持久化、恢复与导出由宿主负责。估计量不拟合心理测量函数，不跨频率汇总，也不提供临床解释。本页使用的包接口已包含在 Mooncakes `0.6.0`（及更早的 `0.5.0`）中；命令从本版源码树运行。重建图：
 
 ```bash
 moon run examples/staircase_robustness --target js > /tmp/robustness.out

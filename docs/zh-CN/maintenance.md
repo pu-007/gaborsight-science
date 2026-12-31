@@ -13,7 +13,7 @@ moonx scripts/docs.mbtx
 moonx scripts/release.mbtx check
 ```
 
-`check` 运行格式检查、四端检查和测试、原生构建、发布脚本离线回归及生成接口差异检查。它检查新生成的证明报告，在 native 和 JS 上用[有理数参考](../../validation/spacing.py)核对间距，用[独立参考](../../validation/frame.py)核对合成帧。它打包到临时 ZIP，核验完整性、归档条目与关键文件内容。发布前继续审阅候选包的文档链接、图片、许可证和接口变化。
+`check` 运行格式检查、四端检查和测试、原生构建、发布脚本离线回归及生成接口差异检查。它检查新生成的证明报告，在 native 和 JS 上用[有理数参考](../../validation/spacing.py)核对间距，用[独立参考](../../validation/frame.py)核对合成帧。它把临时 ZIP 解包，与 Git 跟踪的分发文件逐字节比较，排除仓库元数据、协作指令与独立消费者。解包后检查文档链接，并核对英中 README 和快速上手的安装命令与 `moon.mod` 版本一致。发布前继续审阅候选包的文档链接、图片、许可证和接口变化。
 
 `moonx scripts/docs.mbtx` 是独立的文档检查门禁：核对本地链接与 Markdown 标题锚点、图片路径、示例/命令路径词元（`examples/`、`validation/`、`docs/images/`、`scripts/`、`two_interval/`）、GitHub 风格 Markdown 表格列数、代码围栏是否闭合，以及 [`docs/translations.tsv`](../translations.tsv) 中的中英文对应页（两页必须存在且互相链接）。它只用 MoonBit 标准库，任何缺失目标都会非零退出。修改 Markdown 或翻译对应后运行；本地布局限制不作为门禁条件，CI 工作流会在每次推送时运行它。
 
@@ -63,6 +63,8 @@ Mooncakes 上的 `pu-007/gaborsight-science@0.1.0` 于 2026-12-23 首发，对�
 `pu-007/gaborsight-science@0.5.0` 于 2026-12-29 14:09（北京时间，注册表 `created_at` 为 `2026-12-29T06:09:23Z`）发布，源提交为 [`542278472aa2fcfddd4bd92305ab70de95037bfb`](https://github.com/pu-007/gaborsight-science/commit/542278472aa2fcfddd4bd92305ab70de95037bfb)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/52461557658) 通过。预检返回 HTTP 202，正式上传返回 HTTP 200，`moon view` 核对 SHA-256 `44739b47b25f5a021ca83d9e1c8a21d313e17820ea76297964e2ee13eadfa869`、MIT 与 205 个文件。此版本新增线性阶梯步长域（`StepDomain::Linear` 正加性步长）、确定性模拟观察者与会话模拟（`observer`）以及确定性 Weibull 似然拟合（`fit`），附可运行 `examples/psychometric` 与独立 Python 参考；四端各通过 134 项测试，发布脚本用独立参考核对阶梯会话与心理测量示例，验证 22 个形式化证明目标，并在临时消费者中安装包。
 
 ### 0.6.0 发布证据
+
+[发布源 README 第 11 行](https://github.com/pu-007/gaborsight-science/blob/9687f4c82bc9e3dfa822293c0aaa899fa19de201/README.md#L11) 在打包时仍指向 `0.5.0`。安装指引在发布后的 [14b5a68](https://github.com/pu-007/gaborsight-science/commit/14b5a68033bdd9eaa85b5d14ef9ef6cadb8faf5c) 才更新。`0.6.0` 已导出 `contrast_sensitivity`，阈值 0.5 返回 2。`0.5.0` 编译同一调用报 `E4021`。
 
 `pu-007/gaborsight-science@0.6.0` 于 2026-12-30 11:27（北京时间，注册表 `created_at` 为 `2026-12-30T03:27:32Z`）发布，源提交为 [`9687f4c82bc9e3dfa822293c0aaa899fa19de201`](https://github.com/pu-007/gaborsight-science/commit/9687f4c82bc9e3dfa822293c0aaa899fa19de201)，[同提交主线 push CI](https://github.com/pu-007/gaborsight-science/actions/runs/52651553376) 通过。预检返回 HTTP 202，正式上传返回 HTTP 200，`moon view` 核对 SHA-256 `3d93a390fec88943ae62afce25046cdbdcfb6a5d40a143d06a079dd14ca64ffc`、MIT、362 个文件与 961,355 字节。此版本新增 `photometry.contrast_sensitivity`、双语教程与验证文档、帧/内存基准和独立消费者示例；四端各通过 139 项测试，核对 22 个形式化证明目标、独立帧/示例参考与两个项目自带消费者；`moonx scripts/release.mbtx verify 0.6.0` 在临时消费者中安装注册表包并运行间距示例（最大绝对误差 `7.4e-17` 度）。不可发布的 `consumers/` 示例不进入归档。
 

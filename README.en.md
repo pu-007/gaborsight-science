@@ -4,7 +4,7 @@
 
 The English guide starts at [Generate your first frame](README.md#first-frame-from-source). Existing links to this page still work.
 
-- **Install and first result**: [Read the published 0.6.0 API quickstart](README.md#install-and-first-result)
+- **Install and first result**: [Check availability and install 0.6.1](README.md#install-and-first-result)
 - **Quickstart**: [docs/quickstart.md](docs/quickstart.md)
 - **User Guide**: [docs/user-guide.md](docs/user-guide.md)
 - **API Reference**: [docs/api-reference.md](docs/api-reference.md)

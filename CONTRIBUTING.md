@@ -45,7 +45,7 @@ Linux/WSL checks remain Linux-side. macOS is not currently verified.
 
 ## Issue reports
 
-Use [the issue template](.github/ISSUE_TEMPLATE.md) or provide: repository
+Use [the issue template](https://github.com/pu-007/gaborsight-science/blob/main/.github/ISSUE_TEMPLATE.md) or provide: repository
 commit, toolchain, target, command, smallest synthetic input, expected result,
 actual result, and which published version (`0.6.0`, `0.5.0`, ...) or `main`
 source commit the issue affects. See [docs/provenance.md](docs/provenance.md) for source and

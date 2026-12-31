@@ -57,7 +57,7 @@ is not a detection contrast and cannot be inverted this way.
 
 ## Run the multi-frequency example
 
-From the repository root of the `0.6.0` source checkout:
+From the repository root of this source checkout:
 
 ```bash
 set -o pipefail
@@ -158,8 +158,8 @@ clinical norm. The example's thresholds are synthetic and the display
 checks cover only the axial carrier; visible CSF also depends on optical
 blur, adaptation, luminance, temporal presentation and observer state.
 `contrast_sensitivity` is available in the published `0.6.0` release;
-earlier `0.5.0` does not export it. Run the example from the `0.6.0` source
-checkout or a consumer pinned to `@0.6.0`.
+earlier `0.5.0` does not export it. Run the example from this source
+checkout. See the [Quickstart](../quickstart.md) for installation.
 
 ## Rebuild and references
 

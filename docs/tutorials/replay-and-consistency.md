@@ -182,7 +182,7 @@ checks; it does not provide a complete session store, database, export
 validator or browser timing recorder. Native, JS, Wasm and Wasm GC tests
 share fixed synthetic cases; they do not prove arbitrary floating-point
 inputs or physical display delivery. The examples in this repository run
-from the `0.6.0` source checkout; `two_interval`, `staircase`, `observer`
+from this source checkout; `two_interval`, `staircase`, `observer`
 and `fit` APIs used here are present in the published `0.6.0` package (and
 were already present in `0.5.0`).
 No new API is introduced by this tutorial.

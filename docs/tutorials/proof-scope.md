@@ -18,15 +18,11 @@ and historical counterexamples are in the Chinese technical note
 
 ## What the proofs cover
 
-At baseline `ddcf32b159a00c14213122f7a21757ea053fb902`, the recorded
-default mathematical-integer model passed **22 goals** (frame 18,
-staircase 2, two_interval 2) with no failures or timeouts. Separate
-machine-integer runs passed frame 19 and two_interval 9 goals; the five
-machine-integer timeouts recorded in `docs/proof.md` belong to the
-historical frame baseline `1f2ce7c`, not the current baseline. These counts
-are recorded evidence from Linux/WSL/CI; they were not re-run in the
-Windows session that produced this documentation because `moon prove`
-stops on Windows with the harness anomaly described below.
+On Linux RC3 at `28e1445`, the mathematical-integer model passed **22 goals**
+(frame 18, staircase 2, two_interval 2). The machine-integer model passed
+**30 goals** (frame 19, staircase 2, two_interval 9). At `b9a7f75`, two
+machine-integer assertions timed out. The frame lemma now explicitly relates
+the next row offset to the bounded sum `row × width + width`.
 
 | Package | Goals (default model) | Contract checked | Not covered by that contract |
 |---|---:|---|---|
@@ -98,8 +94,8 @@ non-zero valid goals for each of the three packages, requires `success`
 with no failures/invalid/timeout/oom/step_limit/unknown, and cleans up on
 exit. The default model is expected to report frame 18, staircase 2 and
 two_interval 2 goals. The machine-integer model uses
-`MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int"`
-and expects frame 19 and two_interval 9 goals in the recorded baseline; see
+`MOON_PROVE_PRELUDE_OVERRIDE="${MOON_HOME:-$HOME/.moon}/lib/prelude_proof_machine_int"`
+and expects frame 19, staircase 2 and two_interval 9 goals; see
 [`docs/proof.md`](../proof.md) for the exact commands and JSON report paths.
 
 **Windows note.** On the Windows toolchain used for this repository,

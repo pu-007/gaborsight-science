@@ -36,7 +36,7 @@
 
 公开的验收记录以 Science `1c4b910` 搭配固定 Lab 版本。Lab `5e4321f` 的四题单图对照使用 Science 计划和阶梯，第三题失焦后重试同一计划。Lab `843a08f` 核对同源临时配置下关闭浏览器后重启并恢复待重试题，另有全新配置的对照。Lab `d334fd3` 的两组合成会话实际下载 JSON 和 CSV，逐次尝试及当时的校准可独立复算。各版本及修订证据见 [Workspace 的固定复验记录](https://github.com/pu-007/gaborsight-workspace/blob/b52170af5e323a59a329f8ef7494c5428e88b93f/tasks/active/GS-012.md)。
 
-这些结果来自隔离源码组合。Lab 的默认预览和这些版本的 push CI 未覆盖上述全部流程，正式发布包接入仍待验证。两组会话各只有四次有效作答，末次对比度 0.4，下载文件中的 `threshold` 为 `null`。JSON 导入、跨标签并发、实机光度与发光时序均未验证。导出复算入口为固定 Lab 提交中的 `moonx tests/recompute_history.mbtx OUTPUT`，输入目录与文件名见同一复验记录。[Lab 固定复算入口](https://github.com/pu-007/gaborsight-lab/blob/d334fd322a4b3e0a7fcdae05124c049ff0e05f43/tests/recompute_history.mbtx)
+这些结果来自当时的隔离源码组合。后续 Lab 接入 Science 0.6.0 的记录见 [Workspace GS-016](https://github.com/pu-007/gaborsight-workspace/blob/2bf2265e87c639a6103f844c95ea317f0194f437/tasks/active/GS-016.md)。两组会话各只有四次有效作答，末次对比度 0.4，下载文件中的 `threshold` 为 `null`。这两组会话中，JSON 导入、跨标签并发、实机光度与发光时序均未验证。导出复算入口为固定 Lab 提交中的 `moonx tests/recompute_history.mbtx OUTPUT`，输入目录与文件名见同一复验记录。[Lab 固定复算入口](https://github.com/pu-007/gaborsight-lab/blob/d334fd322a4b3e0a7fcdae05124c049ff0e05f43/tests/recompute_history.mbtx)
 
 ## 如何复查插图
 

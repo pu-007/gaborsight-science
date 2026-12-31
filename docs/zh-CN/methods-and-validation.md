@@ -61,5 +61,5 @@
 ## 验证摘要与未验证范围
 
 - **跨后端数值一致性（`native`、`js`、`wasm`、`wasm-gc`）**：由 `moon test --target all --deny-warn` 与 `validation/` 下的 Python 独立参考核对。
-- **形式化证明。** MoonBit RC3（`0.1.20261218`）和 Z3 `4.15.4` 下，`moonx validation/prove.mbtx` 的默认数学整数模型通过 `frame` 18 项、`staircase` 2 项、`two_interval` 2 项。独立机器整数模型通过 `frame` 19 项和 `two_interval` 9 项。五项机器整数超时属于 `1f2ce7c` 的历史基线。单帧证明覆盖索引算术，计划证明覆盖合法状态的一次转移和恰一目标。分配、全程渲染和宿主执行计划均在这些证明的范围之外。[复现命令、结果与证明范围](../proof.md)
+- **形式化证明。** MoonBit RC3（`0.1.20261218`）和 Z3 `4.15.4` 下，`moonx validation/prove.mbtx` 的默认数学整数模型通过 `frame` 18 项、`staircase` 2 项、`two_interval` 2 项。`28e1445` 在机器整数模型下通过 `frame` 19 项、`staircase` 2 项和 `two_interval` 9 项，共 30 项。单帧证明覆盖索引算术，计划证明覆盖合法状态的一次转移和恰一目标。分配、全程渲染和宿主执行计划均在这些证明的范围之外。[复现命令、结果与证明范围](../proof.md)
 - **未验证的实机与临床条件**：浏览器实际呈现、合成器缩放、ICC 色彩管理、物理亮度（需光度计）、光学发光时延（需光电传感器）与临床疗效均不在本库已验证范围内。

@@ -444,6 +444,13 @@ fn archive_path(version : String, scratch : String) -> String {
 }
 
 ///|
+/// Require one copyable installation command for this exact version.
+fn install_matches(text : String, version : String) -> Bool {
+  let prefix = "moon add \{module_name}@"
+  lines(text).contains(prefix + version) && text.split(prefix).count() == 2
+}
+
+///|
 async fn check_package(version : String, scratch : String) -> String {
   let checks : Array[Array[String]] = [
     ["fmt", "--check"],
@@ -492,6 +499,10 @@ async fn check_package(version : String, scratch : String) -> String {
     ),
   )
   check_reference_example(
+    "examples/contrast_sensitivity", "validation/contrast_sensitivity.py", "contrast_sensitivity",
+    scratch,
+  )
+  check_reference_example(
     "examples/crowding_array", "validation/crowding.py", "crowding", scratch,
   )
   check_reference_example(
@@ -515,44 +526,71 @@ async fn check_package(version : String, scratch : String) -> String {
   let entries = lines(
     command("Read candidate ZIP listing", "unzip", ["-Z1", archive]).stdout_text(),
   )
+  // Match the tracked library distribution, including proofs, fixtures and plates.
+  let listed = command("List tracked distribution files", "git", [
+    "ls-files", "-z", "--", ":!.*", ":!consumers/", ":!AGENT.md", ":!AGENTS.md",
+  ])
+  let expected : Map[String, Unit] = Map([])
+  for path in listed.stdout_text().split("\u0000") {
+    if !path.is_empty() {
+      expected[path.to_owned()] = ()
+    }
+  }
   for
     file in [
-      "README.md", "README.zh-CN.md", "README.en.md", "LICENSE", "moon.mod", "moon.pkg",
-      "pkg.generated.mbti", "spacing.mbt", "examples/spacing/main.mbt", "examples/spacing/moon.pkg",
-      "docs/quickstart.md", "frame/index.mbtp", "staircase/model.mbtp", "validation/spacing.py",
+      "README.en.md", "LICENSE", "moon.mod", "moon.pkg", "pkg.generated.mbti", "CHANGELOG.md",
+      "spacing.mbt", "examples/spacing/main.mbt", "examples/spacing/moon.pkg", "frame/index.mbtp",
+      "staircase/model.mbtp", "two_interval/model.mbtp", "validation/prove.mbtx",
       "crowding/README.md", "moving_gabor/README.md", "observer/README.md", "fit/README.md",
-      "validation/crowding.py", "validation/moving_gabor.py", "validation/staircase_session.py",
-      "validation/psychometric.py",
+      "validation/spacing.py", "validation/crowding.py", "validation/moving_gabor.py",
+      "validation/staircase_session.py", "validation/psychometric.py", "validation/contrast_sensitivity.py",
+      "docs/images/readme-comparison.webp", "docs/images/staircase-robustness.svg",
+      "examples/contrast_sensitivity/main.mbt", "photometry/pkg.generated.mbti",
     ] {
     guard entries.contains(file) else {
       raise ReleaseError("Candidate ZIP is missing \{file}.")
     }
-    let inside = command("Read \{file} from candidate ZIP", "unzip", [
-      "-p", archive, file,
-    ])
-    guard inside.stdout_binary() == @fs.read_binary(file) else {
+  }
+  for file in entries {
+    guard expected.contains(file) && !file.contains("/../") else {
+      raise ReleaseError(
+        "Unexpected or duplicate path in candidate ZIP: \{file}.",
+      )
+    }
+    expected.remove(file)
+  }
+  guard expected.is_empty() else {
+    raise ReleaseError(
+      "Missing files in candidate ZIP: \{expected.keys().collect().join(", ")}.",
+    )
+  }
+  let unpacked = "\{scratch}/unpacked"
+  ignore(
+    command("Extract candidate ZIP", "unzip", ["-q", archive, "-d", unpacked]),
+  )
+  for file in entries {
+    guard @fs.read_binary("\{unpacked}/\{file}") == @fs.read_binary(file) else {
       raise ReleaseError("Candidate ZIP differs from the checkout at \{file}.")
     }
   }
-  let listed = command("List checkout files", "git", [
-    "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-  ])
-  let known_files = listed
-    .stdout_text()
-    .split("\u0000")
-    .map(path => path.to_owned())
-    .collect()
-  let seen : Map[String, Unit] = Map([], capacity=entries.length())
-  for file in entries {
-    guard known_files.contains(file) &&
-      !seen.contains(file) &&
-      !file.has_prefix(".") &&
-      !file.has_prefix("_build/") &&
-      !file.contains("/../") else {
-      raise ReleaseError("Unexpected or duplicate path in candidate ZIP.")
+  for
+    file in [
+      "README.md", "README.zh-CN.md", "docs/quickstart.md", "docs/zh-CN/quickstart.md",
+    ] {
+    guard install_matches(@fs.read_text("\{unpacked}/\{file}"), version) else {
+      raise ReleaseError(
+        "Expected one install command for \{module_name}@\{version} in \{file}.",
+      )
     }
-    seen[file] = ()
   }
+  let docs = command(
+    "Check packaged documentation",
+    "moonx",
+    ["scripts/docs.mbtx"],
+    cwd=unpacked,
+    extra_env={ "MOON_WORK": "off" },
+  )
+  println(docs.stdout_text().trim().to_owned())
   guard @fs.read_text("LICENSE").has_prefix("MIT License") &&
     lines(@fs.read_text("moon.mod")).contains("license = \"MIT\"") else {
     raise ReleaseError("Expected MIT license in the manifest and license file.")
@@ -716,6 +754,16 @@ fn main {
 
 ///|
 let sample_sha = "0123456789abcdef0123456789abcdef01234567"
+
+///|
+test "the install command must select only the version in the archive" {
+  let old = "moon add pu-007/gaborsight-science@0.5.0"
+  let current = "moon add pu-007/gaborsight-science@0.6.0"
+  assert_true(install_matches(current, "0.6.0"))
+  assert_false(install_matches(old, "0.6.0"))
+  assert_false(install_matches(old + "\n" + current, "0.6.0"))
+  assert_false(install_matches("", "0.6.0"))
+}
 
 ///|
 test "release arguments require a complete SHA and an explicit confirmation" {

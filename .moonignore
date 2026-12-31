@@ -1,6 +1,8 @@
 # Standalone consumer examples are separate MoonBit modules and are not part
 # of the published library archive. Keep local artifacts out as well.
 /consumers/
+/AGENT.md
+/AGENTS.md
 
 .DS_Store
 __pycache__/

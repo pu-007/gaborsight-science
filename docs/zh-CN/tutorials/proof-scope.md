@@ -8,7 +8,7 @@
 
 ## 证明覆盖了什么
 
-基线 `ddcf32b159a00c14213122f7a21757ea053fb902` 记录的默认数学整数模型通过 **22 个目标**（frame 18、staircase 2、two_interval 2），无失败或超时。独立机器整数模型通过 frame 19 和 two_interval 9 个目标；`docs/proof.md` 中记录的五个机器整数超时属于历史 frame 基线 `1f2ce7c`，不是当前基线。这些计数是 Linux/WSL/CI 的记录证据；生成本文档的 Windows 会话没有重跑，因为 `moon prove` 在 Windows 上因下述 harness 异常停止。
+Linux RC3 在 `28e1445` 上通过数学整数 **22 项**（frame 18、staircase 2、two_interval 2）和机器整数 **30 项**（frame 19、staircase 2、two_interval 9）。旧版 `b9a7f75` 有两条机器整数断言超时。帧索引引理现已显式证明下一行起点等于有界的 `row × width + width`。
 
 | 包 | 目标数（默认模型） | 检查的契约 | 该契约不覆盖 |
 |---|---:|---|---|
@@ -56,7 +56,7 @@ moon prove staircase --deny-warn
 moon prove two_interval --deny-warn
 ```
 
-`validation/prove.mbtx` 创建临时证明目标目录，要求三个包各自有非零有效目标，要求 `success` 且无 failure/invalid/timeout/oom/step_limit/unknown，并在退出时清理。默认模型预期报告 frame 18、staircase 2、two_interval 2 个目标。机器整数模型使用 `MOON_PROVE_PRELUDE_OVERRIDE="$HOME/.moon/lib/prelude_proof_machine_int"`，记录基线预期 frame 19 与 two_interval 9 个目标；精确命令与 JSON 报告路径见 [`docs/proof.md`](../../proof.md)。
+`validation/prove.mbtx` 创建临时证明目标目录，要求三个包各自有非零有效目标，要求 `success` 且无 failure/invalid/timeout/oom/step_limit/unknown，并在退出时清理。默认模型预期报告 frame 18、staircase 2、two_interval 2 个目标。机器整数模型使用 `MOON_PROVE_PRELUDE_OVERRIDE="${MOON_HOME:-$HOME/.moon}/lib/prelude_proof_machine_int"`，记录基线预期 frame 19、staircase 2 与 two_interval 9 个目标；精确命令与 JSON 报告路径见 [`docs/proof.md`](../../proof.md)。
 
 **Windows 说明。** 在本仓使用的 Windows 工具链上，`moon prove` 在任何目标开始前就报 harness 错误 `Unix.Unix_error(Unix.EINVAL, "mkdir", "\\\\?")`，结果 `result=harness_error`、0 目标。这是工具链/harness 限制，不是证明成功或失败。Windows 证明运行应记为未验证，并在 WSL/Linux/CI 执行。
 

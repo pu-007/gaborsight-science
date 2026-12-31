@@ -17,10 +17,10 @@ observer's visual acuity, or a clinical outcome.
 
 ## Version note
 
-`@photometry.contrast_sensitivity(threshold~ C)` is available in the
+`@photometry.contrast_sensitivity(threshold=0.5)` is available in the
 published `0.6.0` release (2026-12-30). The earlier `0.5.0` release does not
 export it; calling it after installing `0.5.0` fails with `E4021`. Run the
-example from this source checkout or from the installed `0.6.0` package. See
+example from this source checkout. For installation and usage, see
 the [API reference](../api-reference.md) and [Quickstart](../quickstart.md).
 
 ## Input domain and errors

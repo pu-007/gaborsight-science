@@ -73,7 +73,7 @@ staircase's actual level statistic behaves.
 
 ## Run the example and read the output
 
-From the repository root of the `0.6.0` source checkout:
+From the repository root of this source checkout:
 
 ```bash
 set -o pipefail
@@ -153,8 +153,8 @@ constant. This tutorial does not establish human accuracy or reliability.
 
 The `observer` package and its `Curve` API are present in the published
 `0.6.0` release (and earlier `0.5.0`). The command above runs the repository
-example from the `0.6.0` source checkout; the same public calls can be used in
-a consumer module installed with `moon add pu-007/gaborsight-science@0.6.0`.
+example from this source checkout; the same public calls can be used in
+a consumer module set up via the [Quickstart](../quickstart.md).
 The independent check here also uses the source checkout's Python validator.
 
 ## Rebuild and references

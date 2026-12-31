@@ -98,8 +98,7 @@ synthetic data and do not establish human performance.
 
 ![Staircase robustness: estimate rate bars and baseline convergence trajectory for four deterministic simulated-observer configs.](../docs/images/staircase-robustness.svg)
 
-*Generated from the actual `examples/staircase_robustness` output:
-`moon run examples/staircase_robustness --target js | python3 validation/staircase_robustness_figure.py > docs/images/staircase-robustness.svg` (the script also accepts input and output paths).*
+*Panel A rounds 199/200 (99.5%) to 100%. Panel B starts at trial 1. [Rebuild and check the figure](../docs/gallery.md#staircase-robustness).*
 
 ## Run the checks
 

@@ -44,9 +44,9 @@
 | 15 | 模拟观察者 | 已实现确定性 Weibull 观察者与会话模拟 | 独立完整教程 | [模拟观察者与偏差](tutorials/simulated-observers.md) · [`observer` 指南](../../observer/README.md) · [`examples/staircase_robustness`](../../examples/staircase_robustness/main.mbt) | 仅合成验证（8 曲线 × 4 配置 × 200 种子）；确定性 minstd 种子；不是人类表现证据。 |
 | 16 | 心理测量函数拟合 | 已实现确定性网格/模式 Weibull 拟合；诊断/不确定度为示例层 | 独立完整教程 | [Weibull 心理测量模型](tutorials/weibull-psychometric.md) · [似然、拟合质量与不确定度](tutorials/fit-likelihood.md) · [`fit` 指南](../../fit/README.md) | 固定猜测/失误率，仅点估计；剖面似然/拟合优度/自助法在公开 API 教学示例中演示，无内置 CI/GoF API。 |
 | 17 | 数值验证 | 已实现独立 Python 参考与四端测试 | 分散在多个页面 | [重放与一致性](tutorials/replay-and-consistency.md) · [方法与验证](methods-and-validation.md) · [验证矩阵](../validation.md) · [`validation/`](../../validation/) | 参考覆盖固定合成场景，不是连续参数覆盖；精确字节与声明容差按结果类型记录。 |
-| 18 | 形式化证明 | 已实现 frame/staircase/two_interval 契约证明 | 独立完整教程 | [形式化证明能解决和不能解决什么](tutorials/proof-scope.md) · [证明说明](../proof.md) | 记录基线：默认模型 22 个目标（frame 18、staircase 2、two_interval 2）；只证明整数契约，不证明浮点/统计/临床；Windows `moon prove` harness 失败。 |
-| 19 | 性能与基准 | 已实现四端基准示例 | 仅 API 说明 | [性能与基准](../benchmarks.md) · [`examples/benchmark`](../../examples/benchmark/main.mbt) | 专门性能报告与重建命令；尚无内存指标或外部实现对比；不是教学教程。 |
-| 20 | 跨平台集成 | 已实现多后端构建/测试；宿主接入手册齐全 | 分散在多个页面 | [首页](../../README.zh-CN.md) · [组合式边界](../composition.md) · [重放与一致性](tutorials/replay-and-consistency.md) · [CI 工作流](../../.github/workflows/ci.yml) | 四端共用测试；Windows 原生（MSVC）构建/测试已验证，`moon prove` 仅 Linux/WSL。 |
+| 18 | 形式化证明 | 已实现 frame/staircase/two_interval 契约证明 | 独立完整教程 | [形式化证明能解决和不能解决什么](tutorials/proof-scope.md) · [证明说明](../proof.md) | Linux RC3 通过数学整数 22 项和机器整数 30 项。Windows 的工具链限制见证明说明。 |
+| 19 | 性能与基准 | 已实现四端基准示例 | 仅 API 说明 | [性能与基准](../benchmarks.md) · [`examples/benchmark`](../../examples/benchmark/main.mbt) | 含进程内存、JS 堆测量、独立 NumPy 对照与重建命令。 |
+| 20 | 跨平台集成 | 已实现多后端构建/测试；宿主接入手册齐全 | 分散在多个页面 | [首页](../../README.zh-CN.md) · [组合式边界](../composition.md) · [重放与一致性](tutorials/replay-and-consistency.md) · [CI 工作流](https://github.com/pu-007/gaborsight-science/blob/main/.github/workflows/ci.yml) | 四端共用测试；Windows 原生（MSVC）构建/测试已验证，`moon prove` 仅 Linux/WSL。 |
 
 ## 未实现或由宿主负责的部分（明确范围）
 

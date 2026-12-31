@@ -41,7 +41,7 @@
 
 ## 运行示例并解读数字
 
-在 `0.6.0` 源码仓库根目录运行：
+在本版源码仓库根目录运行：
 
 ```bash
 set -o pipefail
@@ -107,7 +107,7 @@ let p = fit.curve.probability(level~)
 
 示例使用合成二值观测和 24 次自助重复以控制运行时间。它不在公共 API 中实现置信区间，也不检验重复实验的覆盖率。`fit` 包只返回确定性点估计；本页诊断是用公开 `@observer.Curve` 与 `@fit.fit_weibull` 构建的教学代码。
 
-`observer` 与 `fit` 包已包含在 Mooncakes `0.6.0`（及更早的 `0.5.0`）中。示例命令从 `0.6.0` 源码树运行；消费者模块执行 `moon add pu-007/gaborsight-science@0.6.0` 后可用相同的公开调用。`validation/likelihood_diagnostics.py` 是源码树的独立校验，不是已发布包 API。
+`observer` 与 `fit` 包已包含在 Mooncakes `0.6.0`（及更早的 `0.5.0`）中。示例命令从本版源码树运行；消费者模块按[快速上手](../quickstart.md)安装后可用相同的公开调用。`validation/likelihood_diagnostics.py` 是源码树的独立校验，不是已发布包 API。
 
 ## 重建与参考资料
 

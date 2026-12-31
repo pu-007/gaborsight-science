@@ -12,7 +12,7 @@ S = 1 / C,      0 < C <= 1
 
 ## 版本说明
 
-`@photometry.contrast_sensitivity(threshold~ C)` 已在 `0.6.0` 正式发布（2026-12-30）中提供。更早的 `0.5.0` 发布未导出该函数；安装 `0.5.0` 后调用会得到 `E4021`。请从当前源码检出或已安装的 `0.6.0` 包运行示例，见 [API 参考](../api-reference.md) 和[快速上手](../quickstart.md)。
+`@photometry.contrast_sensitivity(threshold=0.5)` 已在 `0.6.0` 正式发布（2026-12-30）中提供。更早的 `0.5.0` 发布未导出该函数；安装 `0.5.0` 后调用会得到 `E4021`。请从当前源码根目录运行示例，见 [API 参考](../api-reference.md) 和[快速上手](../quickstart.md)。
 
 ## 输入范围与错误
 

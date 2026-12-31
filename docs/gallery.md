@@ -22,6 +22,18 @@ The [Gabor figure](images/gabor.webp) pairs each 129×129 grid from the [example
 
 The lower row shows `|FFT₂(L − 0.5)| / 129²` after reversing the input rows. Each axis spans the central 17 bins at 64/129 cpd per bin. All panels use `inferno` from black (0) to pale yellow (0.02). Real input gives equal magnitudes at opposite frequencies. The middle peaks lie in quadrants I and III. The theoretical vector `(√3, 1)` cpd falls between bins, so the brightest bin alone cannot recover the exact angle. The omitted zero-contrast control `flat` returns exactly 0.5 at all 16,641 points.
 
+## README comparison
+
+The [four-panel WebP](images/readme-comparison.webp) uses the native [Gabor example at c2c074c](https://github.com/pu-007/gaborsight-science/blob/c2c074c17ac230c81a52fa0fcb8cfc0e813a9f5c/examples/gabor/main.mbt). Save the [composition script](https://github.com/pu-007/gaborsight-workspace/blob/96359a341ec8d9b730d7beed63885c5cbc075159/tools/readme/make-science-comparison.py) as `/tmp/make-science-comparison.py`. It uses Pillow, Matplotlib and DejaVu Sans. Verify all 66,564 samples before composing the image.
+
+首页四格按左上、右上、左下、右下依次显示 `x`、`y`、`oblique`、`flat`。将上方链接的拼图脚本保存到下列路径。先用复指数参考核对原始样本，再将线性光按 `round(255 × L)` 映射为灰度，以最近邻放大 3 倍。字体和栅格化版本可能影响文字像素。
+
+```sh
+moon run examples/gabor --target native > /tmp/gabor.txt
+python3 validation/gabor.py < /tmp/gabor.txt
+python3 /tmp/make-science-comparison.py /tmp/gabor.txt /tmp/readme-comparison.webp
+```
+
 ## Tumbling E
 
 [四向图](images/tumbling-e.webp)按[示例](../examples/tumbling_e/main.mbt)顺序排放[验证器](../validation/tumbling_e.py)的四张 320×320 图。每格放大为 64×64 像素，四周各留一格白边。右、下、左、上开口的主干依次在左、上、右、下。逐格核对可发现单看前景总数会漏掉的镜像错误。
@@ -106,11 +118,25 @@ python3 validation/figures.py
 | Staircase Trajectory | [`images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | `Streak::respond` trace + `Session`/`Session::estimate` audit fields and explicit failure reasons (schematic) |
 | Flanker Spacing & E Mask | [`images/flanker-spacing.svg`](images/flanker-spacing.svg) | `Wavelengths(3) = 0.5°` vs. `Sigmas(3) = 2.1°` at `6 cpd, σ = 0.7°` + 5×5 `Opening::Right` |
 
+## Staircase robustness
+
+[Panel A](images/staircase-robustness.svg) rounds 199/200 to 100% (exactly 99.5%). Panel B uses the same one-based x coordinate for ticks and data points. The [independent replay](../validation/staircase_robustness.py) checks 32 ensembles and 114 trajectory rows. The [SVG test](../validation/staircase_robustness_figure_test.py) checks the generated and committed coordinates.
+
+A 图最右柱按整数显示百分比，199/200 的准确值为 99.5%。B 图刻度和折线共用从 1 开始的试次坐标。用下列命令复算并比较图源。
+
+```sh
+moon run examples/staircase_robustness --target js > /tmp/robustness.out
+python3 validation/staircase_robustness.py < /tmp/robustness.out
+python3 validation/staircase_robustness_figure.py /tmp/robustness.out /tmp/robustness.svg
+cmp /tmp/robustness.svg docs/images/staircase-robustness.svg
+python3 validation/staircase_robustness_figure_test.py
+```
+
 ## Tutorial figures
 
 Every tutorial figure below is produced from deterministic synthetic data or
 exact example output. No AI-drawn plot replaces scientific data. Commands
-assume the repository root of the `0.6.0` source checkout and Bash with
+assume the repository root of this source checkout and Bash with
 `set -o pipefail`; `python3` on Linux/macOS can be replaced by `python` on
 Windows. The independent validators listed with each source check the
 numbers; the figure scripts only draw them.

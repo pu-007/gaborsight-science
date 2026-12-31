@@ -34,7 +34,7 @@ README. Each consumer has its own module name
 
 ## Consumer A: Gabor stimulus CLI
 
-[Consumer README](../consumers/gabor-stimulus-cli/README.md)
+[Consumer README](https://github.com/pu-007/gaborsight-science/blob/28e1445ff5a4e4ab8091cda8f16daba34616f307/consumers/gabor-stimulus-cli/README.md)
 
 A batch/positioned Gabor stimulus generator that emits binary P5 PGM or raw
 `gray8` plus a deterministic JSON manifest. It has three subcommands:
@@ -80,7 +80,7 @@ The module has 7 black-box tests and uses only public `geometry`, `photometry`,
 
 ## Consumer B: Psychophysics simulation CLI
 
-[Consumer README](../consumers/psychophysics-sim/README.md)
+[Consumer README](https://github.com/pu-007/gaborsight-science/blob/28e1445ff5a4e4ab8091cda8f16daba34616f307/consumers/psychophysics-sim/README.md)
 
 A configurable headless experiment-design simulator that runs the existing
 deterministic observer and staircase session, reports ensemble statistics and
@@ -147,7 +147,15 @@ browser APIs, a database, or a parent workspace.
 
 ## Version boundary and clean-install verification
 
-Current release: Science `9687f4c82bc9e3dfa822293c0aaa899fa19de201` is the
+For `0.6.1`, CI checks that a temporary `moon.work` resolves Science to
+the local checkout. Registry tests use `0.6.0`. After publication, run
+`moonx scripts/release.mbtx verify 0.6.1` from the Science root. In separate
+copies of both consumers, set `MOON_WORK=off` and run
+`moon add --upgrade pu-007/gaborsight-science@0.6.1`. Repeat the checks
+below for registry version `0.6.1`. Compare pixels and simulation results
+before updating the dependency, `science_version_tested` and samples together.
+
+Science `9687f4c82bc9e3dfa822293c0aaa899fa19de201` is the
 source of published Mooncakes `0.6.0` (2026-12-30, registry ZIP SHA-256
 `3d93a390fec88943ae62afce25046cdbdcfb6a5d40a143d06a079dd14ca64ffc`, 362
 files). Verification date: 2026-12-30, WSL Linux, `moon 0.1.20261218` /
@@ -155,7 +163,7 @@ files). Verification date: 2026-12-30, WSL Linux, `moon 0.1.20261218` /
 `moon add <local path>`, no registry upload for the consumers, and no local
 path appears in any committed `moon.mod`.
 
-### 1. Published Mooncakes 0.6.0 (current)
+### 1. Published Mooncakes 0.6.0 (consumer baseline)
 
 Both consumer directories were copied to a fresh scratch directory outside
 the Science checkout with `MOON_WORK=off` and the committed `@0.6.0`
@@ -270,6 +278,3 @@ moon package --list     # confirm no consumers/ entries are packaged
   `fit` API, not a confidence interval or coverage study. Its sample fit hits
   the slope upper bound and reports `at_boundary: true`.
 - These are project-provided consumers, not external third-party adoption.
-- No consumer was published to Mooncakes; `0.6.0` is the published Science
-  release and the consumers remain project-provided examples, not third-party
-  adoption.
