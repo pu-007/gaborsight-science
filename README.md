@@ -90,7 +90,9 @@ The script runs two isolated browser profiles and saves the results under `$evid
 
 The [original TypeScript + Vue app](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec) combined calculations, interaction and storage. MoonBit lets the browser app and a native program run the same calculations with explicit units and errors. At 6 cpd and σ = 0.7°, `Spacing` distinguishes three wavelengths (0.5°) from three standard deviations (2.1°). Run `moon run examples/spacing` to check the wavelength conversion. [Unit tests](spacing_test.mbt)
 
-Use **Science** to embed these calculations, compare raw gray bytes with a reference and rerun the same inputs across backends. Replace `native` in the frame command with `js`, `wasm` or `wasm-gc`.
+Use **Science** to embed these calculations, compare raw gray bytes with a reference and rerun the same inputs across backends. Replace `native` in the [frame command](#first-frame-from-source) with `js`, `wasm` or `wasm-gc`.
+
+Choose a preset in [Lab’s Gabor comparison (in Chinese)](https://pu-007.github.io/gaborsight-lab/repro/). The browser computes gray values with JavaScript, Wasm and Wasm GC. It compares each result pixel by pixel with a Native reference frame generated when the site was built.
 
 For a graphical workflow to design and run a complete study, consider **PsychoPy Builder**. It can also generate browser experiments with PsychoJS. [PsychoPy Builder documentation](https://www.psychopy.org/builder/)
 
@@ -116,7 +118,7 @@ MoonBit packages implement the calculations. Tests and `examples/` exercise the 
 
 ## Scope & License
 
-For Science 0.6.1, use the [frame command](#first-frame-from-source) to reproduce results across backends. Workspace tracks [verification records](https://github.com/pu-007/gaborsight-workspace) and the status of the cross-backend reproduction page. The [Roadmap](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md) also describes the planned comparison with PsychoPy under matched conditions.
+Workspace collects [verification records](https://github.com/pu-007/gaborsight-workspace). Its [Roadmap](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md) describes the planned comparison with PsychoPy under matched conditions.
 
 Science reimplements the calculations from the MIT-licensed original application. The original UI and third-party tutorials remain outside the distribution.
 

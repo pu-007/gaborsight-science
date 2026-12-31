@@ -90,7 +90,9 @@ Lab 的 2 cpd 合成测试在首题用 401 个 CSS 像素表示 85.60 mm，视�
 
 [原来的 TypeScript + Vue 应用](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec)把计算、交互和存储放在一起。用 MoonBit 写成独立包后，浏览器应用和原生程序能共用同一份计算代码，单位和错误也有明确的类型。载频为 6 cpd、σ = 0.7° 时，`Spacing` 能区分三个波长（0.5°）与三个标准差（2.1°）。运行 `moon run examples/spacing` 可核对波长换算。[单位测试](spacing_test.mbt)
 
-要在自己的程序中复用算法、逐字节核对灰度参考值，或在多个后端复算同一组输入，可以用 **Science**。把生成帧命令里的 `native` 换成 `js`、`wasm` 或 `wasm-gc` 即可。
+要在自己的程序中复用算法、逐字节核对灰度参考值，或在多个后端复算同一组输入，可以用 **Science**。把[生成帧命令](#从源码生成第一帧)里的 `native` 换成 `js`、`wasm` 或 `wasm-gc` 即可。
+
+在 [Lab 的 Gabor 跨平台复现页](https://pu-007.github.io/gaborsight-lab/repro/)选一组预设。浏览器用 JavaScript、Wasm 和 Wasm GC 分别计算灰度值，再与构建站点时生成的 Native 参考帧逐像素比较。
 
 要用图形界面设计并运行整套实验，可以选 **PsychoPy Builder**。它也能通过 PsychoJS 生成浏览器实验。[PsychoPy Builder 官方文档](https://www.psychopy.org/builder/)
 
@@ -116,7 +118,7 @@ Lab 的 2 cpd 合成测试在首题用 401 个 CSS 像素表示 85.60 mm，视�
 
 ## 当前范围与许可
 
-复算 Science 0.6.1 的四端结果可用[生成帧命令](#从源码生成第一帧)。Workspace 汇集[复现证据](https://github.com/pu-007/gaborsight-workspace)，在[长期路线图](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md)中记录跨后端复现页的进展和与 PsychoPy 做同条件对照的计划。
+Workspace 汇集[复现证据](https://github.com/pu-007/gaborsight-workspace)，在[长期路线图](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md)中说明与 PsychoPy 做同条件对照的计划。
 
 原作的原创代码采用 MIT 许可。Science 重新实现了计算方法，不分发旧界面或第三方教程。
 
