@@ -47,7 +47,7 @@
 | **Gabor 方向与二维 FFT 频谱** | 无损 WebP（1233×900） | [`docs/images/gabor.webp`](../images/gabor.webp) | [插图重建指南](../gallery.md) · [专题教程](tutorials/gabor-orientation.md) |
 | **线性光与 sRGB 8 位量化** | 矢量 SVG | [`docs/images/srgb-quantization.svg`](../images/srgb-quantization.svg) | `python3 validation/figures.py` |
 | **单目标斜纹帧与诊断图** | 无损 WebP（240×176 与 1200×840） | [`frame/images/oblique.webp`](../../frame/images/oblique.webp) · [`frame/images/diagnostics.webp`](../../frame/images/diagnostics.webp) | [`frame/README.mbt.md`](../../frame/README.mbt.md) |
-| **两时段迫选（2IFC）时间轴** | 矢量 SVG（规划示意图） | [`docs/images/two-interval-timeline.svg`](../images/two-interval-timeline.svg) | `python3 validation/figures.py` |
+| **两时段迫选（2IFC）时间轴** | 矢量 SVG（时序示意图） | [`docs/images/two-interval-timeline.svg`](../images/two-interval-timeline.svg) | `python3 validation/figures.py` |
 | **两时段计划与重放** | SVG（合成示例的实际输出） | [重放图 SVG 文件](../images/two-interval-replay.svg) | `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` |
 | **3-down/1-up 阶梯轨迹与阈值** | 矢量 SVG（合成示意图） | [`docs/images/staircase-trajectory.svg`](../images/staircase-trajectory.svg) | `python3 validation/figures.py` · [会话示例](user-guide.md#确定性会话与阈值估计staircase) |
 | **侧翼间距与 Tumbling E 掩码** | 矢量 SVG + 无损 WebP（1792×448） | [`docs/images/flanker-spacing.svg`](../images/flanker-spacing.svg) · [`docs/images/tumbling-e.webp`](../images/tumbling-e.webp) | `python3 validation/figures.py` · [专题教程](tutorials/tumbling-e-mask.md) |
@@ -63,4 +63,4 @@
 
 ## 相关设计
 
-[两时段计划](user-guide.md#生成并重放两时段计划)可重放单题的目标顺序。[宿主试次与会话设计](../design.md#宿主试次与会话设计)说明会话记录、回放与导出。观察者模拟与确定性 Weibull 拟合已分别在 `observer` 与 `fit` 实现；宿主会话存储仍在规划中。[验证清单](../validation.md)
+Science 0.6.1 可以[重放单题计划](user-guide.md#生成并重放两时段计划)，用 `observer` 模拟观察者，用 `fit` 拟合 Weibull 曲线。Lab 0.6.1 在[单图检测](../../README.zh-CN.md#看它实际运行)中保存尝试记录并导出会话。[宿主设计](../design.md#宿主试次与会话设计) · [验证清单](../validation.md)

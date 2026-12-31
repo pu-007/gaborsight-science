@@ -1,26 +1,22 @@
 # GaborSight Science
 
-[快速上手](docs/zh-CN/quickstart.md) · [示例与图版](docs/zh-CN/examples.md) · [English](README.md)
+[English](README.md) · [快速上手](docs/zh-CN/quickstart.md) · [文档索引](docs/zh-CN/README.md) · [体验 Lab](https://pu-007.github.io/gaborsight-lab/)
 
-**GaborSight Science** 是一个面向视觉心理物理学的 MoonBit 基础库。用 MoonBit 生成 Gabor 刺激、设计并运行自适应心理物理实验；同一套受检的单位、试次计划和规则可以在 native、JavaScript、WebAssembly 与 Wasm GC 上运行。 [在线体验 GaborSight Lab](https://pu-007.github.io/gaborsight-lab/)
+GaborSight 是基于 MoonBit 的跨平台视觉心理物理学实验工具链。**Science** 是其中可复用的计算库。给定屏幕尺度、视距和 Gabor 参数，就能算出每个像素的灰度值。给定阶梯配置和一系列有效作答，就能重放每一步的对比度变化，判断何时可以估计阈值。
 
-[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.1](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.1) · [v0.6.1](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1) · [MIT](LICENSE)
-
-![四幅 examples/gabor 采样网格：A 方向 0° 为竖纹，B 方向 90° 为横纹，C 方向 30°、相位 60° 为斜向且亮峰偏移，D 对比度 0 为均匀对照。](docs/images/readme-comparison.webp)
-
-*A 为竖纹（0°），B 为横纹（90°），C 为斜纹（30°，相位 60°），D 为零对比度的均匀灰对照。四格中心的线性光值依次为 0.7、0.7、0.6、0.5。*
-
-运行 `moon run examples/gabor --target native` 可重建四格数据（源提交 `c2c074c`）。每格载频 2 cpd，σu 0.5°，σv 0.25°，背景线性光值 0.5，按 1/64° 间距采样 129×129 点。全部 66,564 个样本均与 `validation/gabor.py` 一致。无损 WebP 用 sRGB 编码前的线性光值按 `round(255 × 线性光值)` 映射灰度，再以最近邻放大 3 倍。[原始样本与拼图脚本](docs/gallery.md#readme-comparison)
+[![Science CI](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pu-007/gaborsight-science/actions/workflows/ci.yml) · [Mooncakes 0.6.1](https://mooncakes.io/docs/pu-007/gaborsight-science@0.6.1) · [变更记录](CHANGELOG.md) · [v0.6.1](https://github.com/pu-007/gaborsight-science/releases/tag/v0.6.1)
 
 ## 安装与第一个结果
 
-使用 MoonBit（`moon 0.1.20261218`、`moonc v1.0.0-rc3`）在新模块中安装。已有依赖可用 `moon add --upgrade pu-007/gaborsight-science@0.6.1` 升级。
+单图检测实验让观察者在两个时段中选出有条纹的一段。假设测得的 Michelson 对比度检测阈值为 `0.5`，报告里应填多少对比敏感度？
+
+在新的 MoonBit 模块里安装已发布的包。示例使用 `moon 0.1.20261218` 和 `moonc v1.0.0-rc3`，原生构建需要 C 编译器。
 
 ```sh
 moon add pu-007/gaborsight-science@0.6.1
 ```
 
-在 `moon.pkg` 中声明导入：
+已有依赖可用 `moon add --upgrade pu-007/gaborsight-science@0.6.1` 升级。在 `moon.pkg` 里导入光度包，声明可执行入口。
 
 ```text
 import {
@@ -29,7 +25,7 @@ import {
 pkgtype(kind: "executable")
 ```
 
-在 `main.mbt` 中调用公开接口：
+将以下内容保存为 `main.mbt`。
 
 ```moonbit
 ///|
@@ -39,85 +35,72 @@ fn main {
 }
 ```
 
-运行 `moon run . --target native`。在独立模块中用 `MOON_WORK=off` 实测，`0.6.1` 输出 `2`，即 Michelson 对比度阈值的倒数（`1 / 0.5`）。同一示例在 `0.5.0` 上编译报错 `E4021`。[发布 CI 与注册表校验和](docs/zh-CN/maintenance.md#061-发布证据) · [变更记录](CHANGELOG.md)
-
-## 三条路径
-
-| 你想做什么 | 从哪里开始 | 能得到什么 |
-|---|---|---|
-| **生成刺激** | [快速上手](docs/zh-CN/quickstart.md) · [示例与图版](docs/zh-CN/examples.md) | 显示几何、线性光与 sRGB 编码、Gabor/Tumbling E/拥挤/移图帧、可运行命令与预期字节 |
-| **设计实验** | [用户指南](docs/zh-CN/user-guide.md) · [API 参考](docs/zh-CN/api-reference.md) | 受检单位、确定性两时段计划、几何/线性阶梯、模拟观察者与 Weibull 拟合 |
-| **验证结果** | [方法与验证](docs/zh-CN/methods-and-validation.md) · [验证矩阵](docs/validation.md) | 独立 Python/NumPy/SciPy 参考、反例与 Z3 证明边界 |
-
-库的用法和独立验证是两条路径：MoonBit 实现位于各公开包和 `examples/`；`validation/` 用 Python 另行实现数值、像素、格式与阶梯核对，不共享 MoonBit 实现代码。独立 Python 参考不削弱 MoonBit 定位，它是外部检查而不是生产路径（见 [Workspace 决策 0003](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/decisions/0003-moonbit-first.md)）。
-
-## 看它实际运行
-
-[GaborSight Lab](https://pu-007.github.io/gaborsight-lab/) 是使用 Science 的 MoonBit + Rabbita 应用：在浏览器里完成校准、练习、正式作答、恢复、历史和 JSON/CSV 导出。[视觉科学画廊](https://pu-007.github.io/gaborsight-lab/gallery/)展示刺激与科学图版及来源。[Lab 源码](https://github.com/pu-007/gaborsight-lab) · [Workspace 证据](https://github.com/pu-007/gaborsight-workspace)
-
-## 仓库如何组织
-
-| 层 | 位置 | 实现 | 职责 |
-|---|---|---|---|
-| 生产库 | 根包（`geometry`、`photometry`、`gabor`、`frame`、`quantization`、`tumbling_e`、`crowding`、`moving_gabor`、`two_interval`、`staircase`、`observer`、`fit`） | MoonBit | 刺激生成、单位、试次状态与估计，四端共享 |
-| 可运行规格与示例 | `*_test.mbt`、`*.mbt.md`、`examples/`、`consumers/` | MoonBit | 受检契约与独立工具；`consumers/` 不进入发布归档 |
-| 独立参考与回归 | `validation/*.py`、`scripts/*.mbtx` | Python/NumPy/SciPy；MoonBit 脚本 | 外部数值/像素核对、图版、文档与发布工具 |
-| 真实应用与浏览器检查 | Lab 仓（独立克隆） | MoonBit + Rabbita；测试边界的 Playwright | 使用已发布包；不作为 Science 的构建依赖 |
+运行 `moon run . --target native`，输出应为 **`2`**。对比敏感度是检测阈值的倒数，即 `1 / 0.5`。`0.6.0` 首次提供这个函数，同一调用在 `0.5.0` 上编译报错 `E4021`。[光度 API](docs/zh-CN/api-reference.md#3-光度--pu-007gaborsight-sciencephotometry) · [0.6.1 安装复验](docs/zh-CN/maintenance.md#061-发布证据)
 
 ## 从源码生成第一帧
 
-在源码检出根目录用 Bash、MoonBit 和 Python 3.10+；native 目标需要 C 编译器。各目标的环境准备见[快速上手](docs/zh-CN/quickstart.md)。
+先生成一帧条纹（`center`）和一帧空白（`flat`）。在[源码根目录](docs/zh-CN/quickstart.md#2-克隆并在仓库根目录检查)用 Bash 运行以下命令，需要 Python 3.10 或更高版本。
 
 ```bash
 set -o pipefail
 moon run examples/generate_stimulus --target native | python3 validation/frame.py
 ```
 
-七个合成场景的预期末行：
+[MoonBit 示例](examples/generate_stimulus/main.mbt)调用 [`generate_stimulus`](docs/zh-CN/api-reference.md#6-单目标灰度帧--pu-007gaborsight-scienceframe) 生成七个合成场景。[Python 参考程序](validation/frame.py)逐点独立复算，最后一行应与下方一致。
 
 ```text
 Exact gray8 matches: 42461
 ```
 
-先看第一个 `center` 场景（5×5 缓冲像素，2 cpd，方向 0°，相位 0°，名义对比度 0.4，线性背景 0.5，`Nearest` 量化）：中心是第 2 行第 2 列，按行优先索引为 12。中心相对线性光 `0.5 × (1 + 0.4) = 0.7` 经一次 sRGB 传递函数编码得 `~0.854306`，`255 × 0.854306` 就近量化为 8 位灰度码 **`218`**；同一个背景 `0.5` 则编码为 **`188`**。不要用 `gray8 / 255` 反推线性光，应读取 `frame.samples`。现有 [oblique 帧](frame/images/oblique.webp)也是这条路径的真实输出（[640 字节输出与截面](frame/README.mbt.md)）。
+对比两帧 5×5 图像的中心。从 0 开始数，中心在第 2 行第 2 列，按行存储的索引为 12。目标帧的载频为每度 2 个周期（2 cpd），方向与相位均为 0°，名义对比度为 0.4。中心的相对线性光值为 `0.5 × (1 + 0.4) = 0.7`，经一次 sRGB 编码和 `Nearest` 量化得到 **218**。空白帧的线性光值为 0.5，得到 **188**。量化前的光值可从 `frame.samples` 读取。[斜纹帧](frame/images/oblique.webp) · [截面与误差图](frame/README.mbt.md#从斜纹读出方向和截面)
+
+![四幅 examples/gabor 采样网格：A 方向 0° 为竖纹，B 方向 90° 为横纹，C 方向 30°、相位 60° 为斜向且亮峰偏移，D 对比度 0 为均匀对照。](docs/images/readme-comparison.webp)
+
+*对比 A 和 D。两格中心的线性光值分别与上面的目标帧和空白帧相同。B 将载波方向转了 90°。C 把方向改为 30°、相位改为 60°，中心光值降到 0.6。*
+
+图版采用 2 cpd 载频，σu = 0.5°，σv = 0.25°，采样间距为 1/64°。直接用 `round(255 × L)` 映射线性光，所以背景灰度为 128。无损 WebP 用最近邻插值放大 3 倍。运行 `moon run examples/gabor --target native` 可重建四组 129×129 网格，共 66,564 个样本，图源提交为 `c2c074c`。[图版参数与重建步骤](docs/gallery.md#readme-comparison)
+
+## 看它实际运行
+
+**GaborSight Lab 0.6.1** 是交互式实验与教学应用，使用已发布的 Science 0.6.1。打开单图检测，校准屏幕，再选出有条纹的时段。[运行 Lab](https://pu-007.github.io/gaborsight-lab/) · [教学画廊](https://pu-007.github.io/gaborsight-lab/gallery/)
+
+在 Lab 的 2 cpd 合成测试中，设备像素比为 2 时，首题目标和空白的中心读数分别为 218 和 188。下载的会话记录保留了每次对比度变化。
+
+1. Science 决定目标在哪个时段。Lab 共记录 8 次尝试。第 2 次尝试中断，重试时沿用原计划，阶梯停在原处。[两时段重放](docs/zh-CN/user-guide.md#生成并重放两时段计划)
+2. 7 次有效作答依次为连对 3 次、答错 1 次、再连对 3 次。这组配置让对比度在连对 3 次后减半，答错 1 次后翻倍。起始值和历次调整结果为 `0.4 → 0.2 → 0.4 → 0.2`。[应答处理](docs/zh-CN/user-guide.md#只提交有效应答)
+3. 导出 JSON 和 CSV。用两个反转点复算阈值，得到 `√(0.2 × 0.4) ≈ 0.282843`。按开头的例子取倒数，得到的对比敏感度约为 `3.5355`。另一场会话没有有效作答，导出的阈值为 `null`。[下载并复算两场会话](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
 
 ## MoonBit 设计与跨端使用
 
-[原作的 TypeScript + Vue 应用](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec)把刺激生成、交互和存储混在一起。把计算拆成独立包后，研究者可以先核对数值再打开浏览器；Lab 再检查浏览器实际画了什么、接受了哪些作答。
+[原来的 TypeScript + Vue 应用](https://github.com/pu-007/gaborsight-archive/tree/f3fd64ad01951869203165294832861a0a6c7bec)把计算、交互和存储放在一起。用 MoonBit 写成独立包后，浏览器应用和原生程序能共用同一份计算代码，单位和错误也有明确的类型。载频为 6 cpd、σ = 0.7° 时，`Spacing` 能区分三个波长（0.5°）与三个标准差（2.1°）。运行 `moon run examples/spacing` 可核对波长换算。[单位测试](spacing_test.mbt)
 
-- **单位跟随参数。** 6 cpd 时三个波长是 `3 / 6 = 0.5°`；σ = 0.7° 时三个高斯标准差是 `3 × 0.7 = 2.1°`。`Spacing` 用 `Wavelengths` 与 `Sigmas` 两个独立分支；不透明的显示与 Gabor 类型通过受检构造函数创建。可运行 `moon run examples/spacing`；见[间距回归](spacing_test.mbt)与[方法与单位](docs/methods.md#从屏幕到视角)。
-- **4K 画布上的局部渲染。** 1920×1080 页面在 DPR 2 下对应 3840×2160 绘图缓冲。`generate_local_stimulus` 只计算请求的窗口，同时保持全幅坐标与 Bayer 相位；[可运行的 4K 示例](frame/README.mbt.md#只生成局部窗口)只需 2×2 窗口。偏离中心的测试抓住了只测中心会漏掉的相位原点错误（[Lab 跨仓复测](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/feedback/01-frame-area.md)）。
-- **中断后重放同一题。** 两次抽题都可能把目标放在第一段；[计划示例](examples/two_interval/main.mbt)打印抽题前后的状态。`moon test two_interval/commit.mbt.md --target all --deny-warn` 与 `moon test staircase --deny-warn` 核对重试沿用原计划、重复提交只计一次（[宿主恢复记录](https://github.com/pu-007/gaborsight-lab/blob/main/docs/application.md#单图恢复记录)）。
-- **整数证明。** 在契约前提下，帧索引、阶梯转移和两时段计划通过数学整数 22 项、机器整数 30 项。[形式化契约](docs/proof.md) · [宿主试次与会话设计](docs/design.md#宿主试次与会话设计)
+要在自己的程序中复用算法、逐字节核对灰度参考值，或在多个后端复算同一组输入，可以用 **Science**。把生成帧命令里的 `native` 换成 `js`、`wasm` 或 `wasm-gc` 即可。
+
+要用图形界面设计并运行整套实验，可以选 **PsychoPy Builder**。它也能通过 PsychoJS 生成浏览器实验。[PsychoPy Builder 官方文档](https://www.psychopy.org/builder/)
 
 ## 验证结果与适用范围
 
-- **数值。** 独立参考程序按约定容差比较线性光样本；七组合成场景在每个后端都精确匹配 42,461 个灰度字节。比较对象是原始缓冲，不是截图。
-- **行为。** 原生、JavaScript、Wasm 和 Wasm GC 四端各通过 139 项测试（2026-12-30；Windows 原生使用 MSVC，Linux 在 CI 运行）。benchmark 校验器 23 项正负例通过。[验证范围](docs/zh-CN/methods-and-validation.md#验证摘要与未验证范围)
-- **性能与内存。** 可重复帧生成基准覆盖 17 个场景（核心 6 个，另有窗口尺寸、Bayer、参数变化、批量、裁剪和多目标），四端各运行 5 次。进程工作集、JS 堆/分配和理论像素载荷分开记录，不能互换（[性能专题](docs/benchmarks.md)）。
-- **独立参考。** NumPy 文件级审计在 native/wasm 逐像素核对 11 个场景并含负例；另有 NumPy 公式/数组参考覆盖 3 个代表场景。这些是公式级对照，不等同于 PsychoPy/Psychtoolbox 或显示时序对照。JS/Wasm GC 受 `async/fs` 限制未跑文件级审计，由四端 139 项测试和四端 42,461 字节生成器复算覆盖。
-- **独立消费者。** `consumers/` 下两个独立 MoonBit 模块使用已发布 0.6.1 包，并从库发布包中排除；它们是项目提供的示例，不是第三方采用（[独立消费者](docs/zh-CN/independent-consumers.md)）。
-- **限制与复核。** 所有示例只使用合成输入；物理亮度、发光时延和临床结果需另行验证。[Workspace 的复核流程](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/collaboration.md)把实现、数值复算和实际读图分开；另见 [Python/MoonBit 实现分账](docs/moonbit-first.md)。
+[0.6.1 联验](https://github.com/pu-007/gaborsight-workspace/blob/9f546b7264c67c7bc705a03c0982d64f9dcec7e5/tasks/history/GS-022.md#lab-061-与三仓联验)中，原生、JavaScript、Wasm 和 Wasm GC 各通过 139 项测试。前述七个场景的 42,461 个灰度字节在每个后端都与参考值精确匹配。线性光与 sRGB 的绝对误差上限均为 `1e-12`。另有 11 个场景的 NumPy 文件级核对，覆盖原生和 Wasm。[验证矩阵](docs/validation.md)
+
+只测居中图块容易漏掉抖动原点的偏移。在偏离中心的裁剪测试里，把 Bayer 原点移到图块左上角，888 个字节中有 193 个发生变化。[4K 示例](frame/README.mbt.md#只生成局部窗口)沿用整幅画布的坐标。[离轴对照](https://github.com/pu-007/gaborsight-workspace/blob/main/docs/feedback/01-frame-area.md)
+
+在契约规定的前提下，整数证明覆盖帧索引、阶梯规则与时段计划，数学整数模型通过 22 项，机器整数模型通过 30 项。屏幕实际亮度和发光时刻需要用仪器测量。[证明范围](docs/proof.md)
 
 ## 文档导航
 
-| 入口 | 读者能完成什么 | 对应页面 |
-|---|---|---|
-| **Quickstart / 快速上手** | 从干净源码环境跑通检查、测试与第一张经核对的帧 | [快速上手](docs/zh-CN/quickstart.md) · [English](docs/quickstart.md) |
-| **User Guide / 用户指南** | 用一个实验贯穿屏幕尺度、视距、视角、空间频率、对比度、量化与阶梯 | [用户指南](docs/zh-CN/user-guide.md) · [English](docs/user-guide.md) |
-| **API Reference / API 参考** | 按独立包查阅公开签名、输入域、默认值、单位、错误与可执行示例 | [API 参考](docs/zh-CN/api-reference.md) · [English](docs/api-reference.md) |
-| **Examples Gallery / 示例与图版** | 查看唯一可运行示例源、参数、科学图版与重建命令 | [示例与图版](docs/zh-CN/examples.md) · [English](docs/examples.md) |
-| **Methods & Validation / 方法与验证** | 核对公式、文献、采样极限、误差容差、反例与形式化证明边界 | [方法与验证](docs/zh-CN/methods-and-validation.md) · [English](docs/methods-and-validation.md) |
-| **Performance / 性能与内存** | 复现四端帧生成耗时、内存测量及限制 | [性能与内存](docs/benchmarks.md) · [基准示例](examples/benchmark/main.mbt) · [内存探针](examples/memory_probe/main.mbt) |
-| **Independent Consumers / 独立消费者** | 构建并测试使用已发布包的独立 MoonBit 工具 | [独立消费者](docs/zh-CN/independent-consumers.md) · [English](docs/independent-consumers.md) |
-| **Topics & Plates / 专题与图版** | 查阅 20 主题覆盖矩阵与科学图版重建命令 | [主题覆盖](docs/zh-CN/topics.md) · [图版](docs/gallery.md) · [English](docs/topics.md) |
-| **Implementation ledger / 实现分账** | 按 Git blob 字节、逐文件角色与处置审计 Python/MoonBit 分账 | [MoonBit 优先分账](docs/moonbit-first.md) · [逐文件清单](docs/moonbit-first-inventory.tsv) |
+### 三条路径
 
-专题教程：[为什么 0° 的 Gabor 是竖纹](docs/zh-CN/tutorials/gabor-orientation.md) · [怎样读 Tumbling E 视标掩码](docs/zh-CN/tutorials/tumbling-e-mask.md) · [独立消费者](docs/zh-CN/independent-consumers.md) · [完整文档索引](docs/zh-CN/README.md)
+- **生成刺激。** 按[快速上手](docs/zh-CN/quickstart.md)运行示例，从[示例与图版](docs/zh-CN/examples.md)选择一张图重建。
+- **设计试次。** 跟着[用户指南](docs/zh-CN/user-guide.md)做一次实验，在 [API 参考](docs/zh-CN/api-reference.md)里查单位和错误。
+- **复算结果。** 在[方法与验证](docs/zh-CN/methods-and-validation.md)中查容差与反例。
+
+### 仓库如何组织
+
+各 MoonBit 包实现计算，测试与 `examples/` 调用公开 API。`validation/` 用 Python、NumPy 和 SciPy 独立复算。`consumers/` 下两个命令行工具与 Science 出自同一作者，使用注册表中的包，发布库时排除这两个工具。[消费者示例](docs/zh-CN/independent-consumers.md) · [完整索引](docs/zh-CN/README.md)
 
 ## 当前范围与许可
 
-当前源码已支持[多 Gabor 布局和三图渲染](docs/zh-CN/triplet.md)、支持几何或线性步长且带显式停止与失败原因的[阶梯会话和估计](staircase/estimate.mbt)、[确定性模拟观察者与阶梯模拟](observer/README.md)、[确定性 Weibull 似然拟合](fit/README.md)以及 `photometry.contrast_sensitivity`。置信区间和宿主会话存储仍在规划中。尝试记录、历史和导出由应用负责。示例只使用合成输入，物理亮度、发光时延和临床结果需另行验证。
+Workspace 汇集[复现证据](https://github.com/pu-007/gaborsight-workspace)，统一维护[长期路线图](https://github.com/pu-007/gaborsight-workspace/blob/main/ROADMAP.md)。跨后端复现页正在开发中。与 PsychoPy 在相同条件下的对照尚在规划中。
 
 原作的原创代码采用 MIT 许可。Science 重新实现了计算方法，不分发旧界面或第三方教程。
 

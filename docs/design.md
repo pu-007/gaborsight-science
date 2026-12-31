@@ -1,20 +1,20 @@
 # 实验引擎设计草案
 
-当前实现见[组合式设计](composition.md)。根包换算间距，`geometry` 处理显示几何，`gabor` 通过 `photometry` 计算单点线性光，`tumbling_e` 查询二值笔画，`crowding` 生成居中 Tumbling E 阵列的成对缓冲，`moving_gabor` 布置三块 Gabor 与四向映射，`staircase` 独立处理应答规则、几何/线性确定性会话与阈值估计，`observer` 提供模拟观察者与会话模拟，`fit` 提供 Weibull 似然拟合。
+Science 0.6.1 提供可独立调用的[计算包](composition.md)。`frame` 生成[单个 Gabor](../frame/README.mbt.md)与[多刺激布局](triplet.md)的灰度帧。`two_interval` 从显式状态生成单题计划。`staircase` 根据有效作答更新阶梯，停止后可查询阈值或缺失原因。
 
-`quantization` 将已编码的单通道 sRGB 值量化为一个字节。`frame` 能生成[单个 Gabor](../frame/README.mbt.md)与[多刺激布局](triplet.md)的灰度帧。[两时段计划](zh-CN/user-guide.md#生成并重放两时段计划)用版本化随机状态生成和重放目标顺序。移图与拥挤已提供可独立调用的协议条件、布局和渲染入口；阈值估计可组合 `staircase` 的线性会话，模拟观察者与拟合已分别独立成包；试次调度与宿主会话管理仍在规划中。
+下表按实验环节划分职责，公开接口见 [API 参考](zh-CN/api-reference.md)。Lab 0.6.1 使用已发布的 Science 0.6.1，在浏览器里保存会话、恢复尝试并导出 JSON 和 CSV。[单图下载与复算](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/testing.md#复跑与下载复算)
 
 | 方向 | 职责 | 边界 |
 |---|---|---|
 | units / calibration | 物理尺度、视距、视角、采样检查 | 调用方提供测量值，不访问窗口 |
 | contrast / gabor / stimulus | 线性光采样、布局、量化、原始像素缓冲 | 不要求 GPU，图像编码放示例层 |
 | random / staircase / observer | 版本化伪随机状态、更新和模拟观察者 | 不读取系统时间或宿主随机数 |
-| protocol / experiment | 生成试次计划，接收呈现审计和输入 | 调用方负责键盘、时钟和绘制 |
-| session / export | 状态快照、汇总、CSV 与 JSON | 不访问数据库、磁盘或网络 |
+| protocol / experiment | Science 生成单题计划，宿主判定尝试是否有效 | 宿主负责键盘、时钟和绘制 |
+| session / export | 宿主保存状态快照，汇总并导出 CSV 与 JSON | Science 的计算不访问数据库、磁盘或网络 |
 
 ## 宿主试次与会话设计
 
-现有公开接口提供单题目标顺序和三下一上的方向转移，另有可运行的内存组合示例。下面的调度、事务、持久化、会话历史与导出是宿主设计，库尚无相应接口。[当前提交流程](zh-CN/user-guide.md#只提交有效应答)
+[内存示例](zh-CN/user-guide.md#只提交有效应答)演示了重试和去重。以下是宿主接入时的设计建议。Lab 实际保存的字段和恢复条件见[单图恢复记录](https://github.com/pu-007/gaborsight-lab/blob/6ef8536578fad01eb49dfc6f2eae13748e142f9d/docs/application.md#单图恢复记录)。
 
 1. 校验条件和显示模型，用显式种子与算法版本生成计划。返回待呈现计划和下一随机状态。时钟、会话标识由调用方提供。
 2. 宿主预生成帧并呈现。记录计划时间、软件帧回调时间、丢帧和可见性。硬件光学测量单独标出设备和时基，缺测留空。不要将 `requestAnimationFrame` 当成发光信号。

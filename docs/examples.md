@@ -47,7 +47,7 @@ All figures use synthetic data, explicit coordinates and units, colorblind-safe 
 | **Gabor orientation & 2D FFT spectrum** | Lossless WebP (1233×900) | [`docs/images/gabor.webp`](images/gabor.webp) | [Figure reproduction guide](gallery.md) · [Tutorial](tutorials/gabor-orientation.md) |
 | **Linear light vs. sRGB quantization** | Vector SVG | [`docs/images/srgb-quantization.svg`](images/srgb-quantization.svg) | `python3 validation/figures.py` |
 | **Single-target oblique frame & diagnostics** | Lossless WebP (240×176 & 1200×840) | [`frame/images/oblique.webp`](../frame/images/oblique.webp) · [`frame/images/diagnostics.webp`](../frame/images/diagnostics.webp) | [`frame/README.mbt.md`](../frame/README.mbt.md) |
-| **Two-interval forced-choice timeline** | Vector SVG (planned schematic) | [`docs/images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | `python3 validation/figures.py` |
+| **Two-interval forced-choice timeline** | Vector SVG (timing schematic) | [`docs/images/two-interval-timeline.svg`](images/two-interval-timeline.svg) | `python3 validation/figures.py` |
 | **Two-interval plan and replay** | SVG (actual synthetic output) | [Replay figure SVG file](images/two-interval-replay.svg) | `moonx validation/two_interval_figure.mbtx > docs/images/two-interval-replay.svg` |
 | **3-down/1-up staircase & threshold** | Vector SVG (synthetic schematic) | [`docs/images/staircase-trajectory.svg`](images/staircase-trajectory.svg) | `python3 validation/figures.py` · [Session example](user-guide.md#deterministic-session-and-threshold-estimate-staircase) |
 | **Flanker spacing & Tumbling E mask** | Vector SVG + Lossless WebP (1792×448) | [`docs/images/flanker-spacing.svg`](images/flanker-spacing.svg) · [`docs/images/tumbling-e.webp`](images/tumbling-e.webp) | `python3 validation/figures.py` · [Tutorial](tutorials/tumbling-e-mask.md) |
@@ -63,4 +63,4 @@ All figures use synthetic data, explicit coordinates and units, colorblind-safe 
 
 ## Related design
 
-The [two-interval planner](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) replays the target order for a single trial. The [host trial and session design](design.md#宿主试次与会话设计) describes session records, replay, and export. Simulated observers and the deterministic Weibull fit are implemented in `observer` and `fit`; host session storage remains planned. [Validation matrix](validation.md)
+Science 0.6.1 can [replay a trial](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc), simulate an observer with `observer` and fit a Weibull curve with `fit`. Lab 0.6.1 saves attempts and exports sessions in the [single-Gabor example](../README.md#see-it-running). [Host design](design.md#宿主试次与会话设计) · [Validation matrix](validation.md)

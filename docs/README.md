@@ -2,47 +2,40 @@
 
 [Home](../README.md) · [简体中文](zh-CN/README.md) · [Maintenance](maintenance.md)
 
-Documentation is organized by reader task. Code, public `.mbti` interfaces, and passing tests in the current commit are authoritative.
+For a first check with Science 0.6.1, [convert a detection threshold of 0.5 to sensitivity 2](../README.md#install-and-first-result). To trace a threshold back to the trials, follow the [single-Gabor experiment](../README.md#see-it-running) through Lab’s JSON and CSV downloads.
 
 ## Five Core Paths
 
-| Entry | Goal | Chinese |
-|---|---|---|
-| [Quickstart](quickstart.md) | Set up the toolchain, run checks, and verify your first 5×5 and 240×176 frames | [快速上手](zh-CN/quickstart.md) |
-| [User Guide](user-guide.md) | Follow one continuous experiment from display calibration to frames and 3-down/1-up steps | [用户指南](zh-CN/user-guide.md) |
-| [API Reference](api-reference.md) | Inspect every public package, signature, input domain, unit, error, and runnable test | [API 参考](zh-CN/api-reference.md) |
-| [Examples Gallery](examples.md) | Browse single-source runnable examples, scientific plates, and rebuild commands | [示例与图版](zh-CN/examples.md) |
-| [Methods & Validation](methods-and-validation.md) | Verify equations, literature, tolerances, counterexamples, and formal proof bounds | [方法与验证](zh-CN/methods-and-validation.md) |
+| Start here | What to check |
+|---|---|
+| [Quickstart](quickstart.md) | Generate the 5×5 frames and compare the 240×176 oblique frame with a reference. |
+| [User Guide](user-guide.md) | Set the viewing distance, plan two intervals and follow a 3-down/1-up staircase. |
+| [API Reference](api-reference.md) | Check package signatures, units, input ranges, errors and tests. |
+| [Examples Gallery](examples.md) | Run an example, compare its output and rebuild the figure. |
+| [Methods & Validation](methods-and-validation.md) | Check equations, tolerances, counterexamples and proof assumptions. |
 
 ## Focused Tutorials & Topic Pages
 
-- **Gabor orientation & spectrum**: [Why a 0° Gabor Has Vertical Stripes](tutorials/gabor-orientation.md) ([简体中文](zh-CN/tutorials/gabor-orientation.md))
-- **Tumbling E optotype mask**: [Reading the Tumbling E Mask](tutorials/tumbling-e-mask.md) ([简体中文](zh-CN/tutorials/tumbling-e-mask.md))
-- **Three-Gabor lateral masking limits**: [What the protocols measure](lateral-masking.md) ([简体中文](zh-CN/lateral-masking.md))
-- **Contrast sensitivity & CSF**: [From a detection threshold](tutorials/contrast-sensitivity.md) ([简体中文](zh-CN/tutorials/contrast-sensitivity.md))
-- **Independent consumers**: [Standalone MoonBit tools and ecosystem survey](independent-consumers.md) ([简体中文](zh-CN/independent-consumers.md))
-- **Psychometric functions**: [Weibull model and parameters](tutorials/weibull-psychometric.md) ([简体中文](zh-CN/tutorials/weibull-psychometric.md))
-- **Likelihood & fit uncertainty**: [Fit quality, profile likelihood, bootstrap](tutorials/fit-likelihood.md) ([简体中文](zh-CN/tutorials/fit-likelihood.md))
-- **Simulated observers & bias**: [Deterministic ensembles and measurement bias](tutorials/simulated-observers.md) ([简体中文](zh-CN/tutorials/simulated-observers.md))
-- **Reversals, stopping & reliability**: [Staircase rules and short-session limits](tutorials/staircase-reliability.md) ([简体中文](zh-CN/tutorials/staircase-reliability.md))
-- **Interleaved conditions**: [Multi-condition host composition](tutorials/interleaved-conditions.md) ([简体中文](zh-CN/tutorials/interleaved-conditions.md))
-- **Method of constant stimuli**: [Fixed levels, likelihood fit and limits](tutorials/constant-stimuli.md) ([简体中文](zh-CN/tutorials/constant-stimuli.md))
-- **Multi-spatial-frequency experiments**: [Per-frequency sampling and CSF table](tutorials/multi-spatial-frequency.md) ([简体中文](zh-CN/tutorials/multi-spatial-frequency.md))
-- **Sampling & aliasing**: [Local Nyquist limits and display conditions](tutorials/sampling-and-aliasing.md) ([简体中文](zh-CN/tutorials/sampling-and-aliasing.md))
-- **Multi-target, lateral masking & crowding**: [Layouts, overlap, phase and letters](tutorials/crowding-and-multitarget.md) ([简体中文](zh-CN/tutorials/crowding-and-multitarget.md))
-- **Replay & numerical consistency**: [State chains, tolerances and backends](tutorials/replay-and-consistency.md) ([简体中文](zh-CN/tutorials/replay-and-consistency.md))
-- **Formal proof scope**: [What proofs do and do not establish](tutorials/proof-scope.md) ([简体中文](zh-CN/tutorials/proof-scope.md))
+### Stimuli
 
-The following technical notes are in Chinese. The [figure guide](gallery.md) includes both languages.
+- Explain the [vertical stripes at 0°](tutorials/gabor-orientation.md) and check [sampling and aliasing](tutorials/sampling-and-aliasing.md).
+- Read the [Tumbling E mask](tutorials/tumbling-e-mask.md) and compare [crowding and multi-target layouts](tutorials/crowding-and-multitarget.md).
+- Distinguish [three-Gabor detection](triplet.md), [lateral masking](lateral-masking.md) and [contrast discrimination](contrast-pair.md).
 
-- **Python/MoonBit implementation ledger**: [Implementation ledger and reproducible checks](moonbit-first.md)
-- **Composable package boundaries**: [docs/composition.md](composition.md)
-- **Figure plates & reproduction**: [docs/gallery.md](gallery.md)
-- **Display geometry & floating-point bounds**: [docs/geometry.md](geometry.md)
-- **Psychophysical methods & conventions**: [docs/methods.md](methods.md)
-- **Validation matrix & literature**: [docs/validation.md](validation.md)
-- **Formal verification (Z3 proofs)**: [docs/proof.md](proof.md)
-- **Performance and benchmarks**: [docs/benchmarks.md](benchmarks.md)
-- **Topic coverage map**: [docs/topics.md](topics.md) ([简体中文](zh-CN/topics.md))
-- **Experiment engine design (planned)**: [docs/design.md](design.md)
-- **Provenance & migration differences**: [docs/provenance.md](provenance.md)
+### Trials and estimates
+
+- Compare [staircase stopping rules](tutorials/staircase-reliability.md) with the [method of constant stimuli](tutorials/constant-stimuli.md).
+- [Interleave conditions](tutorials/interleaved-conditions.md) and track [multiple spatial frequencies](tutorials/multi-spatial-frequency.md) when calculating [contrast sensitivity](tutorials/contrast-sensitivity.md).
+- Use a [Weibull model](tutorials/weibull-psychometric.md) to study [simulated observer bias](tutorials/simulated-observers.md) and [fit uncertainty](tutorials/fit-likelihood.md).
+
+### Reproduction and scope
+
+- Check [replay across backends](tutorials/replay-and-consistency.md), [proof scope](tutorials/proof-scope.md) and [benchmark conditions](benchmarks.md).
+- [Rebuild the plates](gallery.md) or run the [two standalone tools by the Science author](independent-consumers.md). The [20-topic index](topics.md) lists which steps belong to the host application.
+- Trace the [MoonBit and Python implementation history](moonbit-first.md). The following technical notes are in Chinese.
+
+| Question | Technical notes |
+|---|---|
+| How do packages fit together? | [Composition](composition.md) · [Host session design](design.md) · [Migration history](provenance.md) |
+| How do the calculations work? | [Display geometry](geometry.md) · [Methods and units](methods.md) |
+| Which cases were checked? | [Validation matrix and references](validation.md) · [Proof contracts](proof.md) |

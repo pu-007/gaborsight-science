@@ -2,17 +2,7 @@
 
 [Home](../README.md) · [Docs Index](README.md) · [简体中文](zh-CN/independent-consumers.md)
 
-This page documents two standalone consumer tools built on the public
-GaborSight Science API. They are ordinary MoonBit command-line modules in
-`consumers/`, each with its own `moon.mod`, installable dependency declaration,
-README, tests, and committed real output. The goal is to show that Science is
-usable as an independent library without Lab, Rabbita, a browser, a database,
-or this workspace: each tool resolves only `pu-007/gaborsight-science@0.6.1`
-from Mooncakes and calls public packages.
-
-These consumers are **project-provided examples**, not third-party adoption.
-They demonstrate the module boundary and reuse value, but they should not be
-cited as external communities adopting Science.
+The author of Science wrote both command-line tools in `consumers/`. One generates Gabor images. The other simulates an adaptive experiment. Each has its own `moon.mod`, tests and sample outputs. Both use the public API of `pu-007/gaborsight-science@0.6.1` from Mooncakes. Here, “independent” refers to building each module outside the Science repository.
 
 ## Layout and publishing boundary
 
@@ -22,19 +12,11 @@ consumers/
   psychophysics-sim/      # independent module: experiment design simulator
 ```
 
-The Science root `.moonignore` excludes `/consumers/` from `moon package` and
-`moon publish`, while keeping the library's existing ignore rules. Verified
-with `moon package --list`: no `consumers\...` entry appears in the published
-package archive (only the documentation image filename contains the word
-"consumers"). The consumers therefore do not change the published package
-contents, public API, existing performance benchmark directory, or root
-README. Each consumer has its own module name
-(`gaborsight-consumers/gabor-stimulus-cli`,
-`gaborsight-consumers/psychophysics-sim`) and is not separately published.
+The root `.moonignore` excludes `/consumers/` from the Science archive. Run `moon package --list` to check the file list. Both tools are available as source in this repository.
 
 ## Consumer A: Gabor stimulus CLI
 
-[Consumer README](https://github.com/pu-007/gaborsight-science/blob/28e1445ff5a4e4ab8091cda8f16daba34616f307/consumers/gabor-stimulus-cli/README.md)
+[Consumer README](https://github.com/pu-007/gaborsight-science/blob/f28e559aacc72cfc012bd106563d82be8cbfacdb/consumers/gabor-stimulus-cli/README.md)
 
 A batch/positioned Gabor stimulus generator that emits binary P5 PGM or raw
 `gray8` plus a deterministic JSON manifest. It has three subcommands:
@@ -80,7 +62,7 @@ The module has 7 black-box tests and uses only public `geometry`, `photometry`,
 
 ## Consumer B: Psychophysics simulation CLI
 
-[Consumer README](https://github.com/pu-007/gaborsight-science/blob/28e1445ff5a4e4ab8091cda8f16daba34616f307/consumers/psychophysics-sim/README.md)
+[Consumer README](https://github.com/pu-007/gaborsight-science/blob/f28e559aacc72cfc012bd106563d82be8cbfacdb/consumers/psychophysics-sim/README.md)
 
 A configurable headless experiment-design simulator that runs the existing
 deterministic observer and staircase session, reports ensemble statistics and
@@ -271,4 +253,3 @@ moon package --list     # confirm no consumers/ entries are packaged
 - Consumer B's fit check is a fixed-level sanity check of the deterministic
   `fit` API, not a confidence interval or coverage study. Its sample fit hits
   the slope upper bound and reports `at_boundary: true`.
-- These are project-provided consumers, not external third-party adoption.

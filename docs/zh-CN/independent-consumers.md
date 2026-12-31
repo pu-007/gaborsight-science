@@ -2,10 +2,7 @@
 
 [首页](../../README.zh-CN.md) · [文档索引](README.md) · [English](../independent-consumers.md)
 
-本页记录两个只依赖 GaborSight Science 公开 API 的独立消费者工具。它们是
-`consumers/` 下各自带有 `moon.mod`、依赖声明、README、测试和真实输出的普通
-MoonBit 命令行模块，用于说明 Science 不依赖 Lab、Rabbita、浏览器、数据库或
-本工作区也能单独使用。它们仍属于**项目提供的示例**，不是外部第三方采用。
+`consumers/` 下的两个命令行工具与 Science 出自同一作者。一个生成 Gabor 图像，另一个模拟自适应实验。两个工具各有自己的 `moon.mod`、测试和样例输出，都调用 Mooncakes 上 `pu-007/gaborsight-science@0.6.1` 的公开接口。这里的“独立”指每个模块都可以在 Science 仓库之外单独构建。
 
 ## 目录与打包边界
 
@@ -15,14 +12,11 @@ consumers/
   psychophysics-sim/      # 独立模块：实验设计与模拟 CLI
 ```
 
-Science 根目录 `.moonignore` 将 `/consumers/` 排除在 `moon package` 和
-`moon publish` 之外。`moon package --list` 实测没有 `consumers\...` 条目
-（只有文档图片文件名含 consumers 字样）。未修改 Science 公开 API、既有性能
-目录和根 README；两个消费者模块没有单独发布到 Mooncakes。
+根目录的 `.moonignore` 将 `/consumers/` 排除在 Science 发布包之外。可用 `moon package --list` 核对文件清单。两个工具的源码都在本仓库。
 
 ## 消费者 A：Gabor 刺激生成器
 
-[独立 README](https://github.com/pu-007/gaborsight-science/blob/28e1445ff5a4e4ab8091cda8f16daba34616f307/consumers/gabor-stimulus-cli/README.md)
+[独立 README](https://github.com/pu-007/gaborsight-science/blob/f28e559aacc72cfc012bd106563d82be8cbfacdb/consumers/gabor-stimulus-cli/README.md)
 
 - `single`：生成单个目标，支持尺寸、空间频率、方向、相位、对比度、包络
   （`sigma_u_deg`、`sigma_v_deg`）、目标位置、背景线性光、量化模式
@@ -56,7 +50,7 @@ moon run cmd -- layout --config samples/two-targets.json
 
 ## 消费者 B：心理物理实验设计与模拟
 
-[独立 README](https://github.com/pu-007/gaborsight-science/blob/28e1445ff5a4e4ab8091cda8f16daba34616f307/consumers/psychophysics-sim/README.md)
+[独立 README](https://github.com/pu-007/gaborsight-science/blob/f28e559aacc72cfc012bd106563d82be8cbfacdb/consumers/psychophysics-sim/README.md)
 
 可配置、可复用的无界面模拟工具：配置真实 Weibull 阈值、斜率、猜测率、失误
 率、阶梯起止与边界、线性/几何步长、最大有效次数、反转停止/丢弃/使用条件、
@@ -127,4 +121,4 @@ Science `9687f4c82bc9e3dfa822293c0aaa899fa19de201` 是已发布 Mooncakes `0.6.0
 两个工具都是合成、确定性、离线验证，不测量真人表现、显示硬件、浏览器呈现
 或临床效度；消费者 A 未接入 PNG 编解码依赖；消费者 B 的拟合检查是固定水平
 确定性 API 的粗略核对，不是置信区间或覆盖率研究（样例拟合命中斜率上界并
-如实报告 `at_boundary: true`）。这些消费者不是外部第三方采用，也未单独发布。
+如实报告 `at_boundary: true`）。两个工具均未单独发布。

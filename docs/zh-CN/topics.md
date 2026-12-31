@@ -2,15 +2,15 @@
 
 [简体中文首页](../../README.zh-CN.md) · [文档索引](README.md) · [English](../topics.md) · [方法与验证](methods-and-validation.md) · [性能与基准](../benchmarks.md)
 
-本页把 20 个常见心理物理研究主题映射到仓库中的权威入口，并同时记录实现状态与文档状态。它是导航索引，不是公式的第二份副本。每个链接页在适用处列出输入、单位、错误、可运行检查和限制。
+这里列出 Science 0.6.1 可直接完成的计算、宿主应用负责的步骤和对应的可运行示例。
 
 ## 如何阅读状态列
 
 **实现状态**区分库代码、宿主职责与仅背景内容：
 
 - **已实现** — 公开包完成计算/渲染，并有测试与独立参考。
-- **部分实现（宿主组合）** — 已有构件，但完整流程/调度器/数据格式由宿主负责或仍在规划；对应教程明确说明今天可直接运行的部分。
-- **未实现（背景/规划）** — 没有公开 API；列出以明确范围边界。
+- **宿主组合** — 宿主组合公开接口，负责调度和数据格式。
+- **背景知识** — 该主题没有公开 API。
 
 **文档状态**使用六类：
 
@@ -21,7 +21,7 @@
 | **仅 API 说明** | 签名/输入域文档与可能示例；没有端到端教学路径 |
 | **仅有索引或概念** | 只有主题索引或概念提及 |
 | **已有实现但缺文档** | 代码存在但尚无充分说明 |
-| **暂无实现/背景规划** | 只有通用背景或未来计划 |
+| **暂无实现/背景知识** | 只有背景资料 |
 
 ## 20 个主题
 
@@ -38,7 +38,7 @@
 | 9 | 侧向掩蔽与侧翼 | 物理布局已实现；自适应间距阈值属探索性/宿主负责 | 独立完整教程 | [侧向掩蔽界限](../lateral-masking.md) · [中文](lateral-masking.md) · [多目标教程](tutorials/crowding-and-multitarget.md) | 2–4λ 支持窗重叠、0.5λ 步长翻转载波相位；自适应间距估计是探索性的，不是单调阈值。 |
 | 10 | 对比度辨别 | 已实现配对构造器（`photometry.ContrastPair`） | 独立完整教程 | [两时段辨别](../contrast-pair.md) · [中文](contrast-pair.md) · [`examples/contrast_pair`](../../examples/contrast_pair/main.mbt) | 配对规则 `high = R(1+Δ)`、`low = R/(1+Δ)`；没有外部阈值数据库；`Δ` 不是检测对比度。 |
 | 11 | 运动与拥挤 | 已实现（`moving_gabor`、`crowding`）；阈值/协议分析由宿主负责 | 分散在多个页面 | [多目标/拥挤教程](tutorials/crowding-and-multitarget.md) · [`moving_gabor` 指南](../../moving_gabor/README.md) · [`crowding` 指南](../../crowding/README.md) | 拥挤已有带真实帧图版的教程；运动仍是包指南+示例：离散步四方向位移，不是连续运动能量。 |
-| 12 | 试次计划与可复现性 | 单题计划/提交辅助已实现；宿主会话存储/导出规划中 | 独立完整教程 | [重放与数值一致性](tutorials/replay-and-consistency.md) · [用户指南](user-guide.md#生成并重放两时段计划) · [设计](../design.md) | 存储、历史、有效性、去重与导出由宿主负责；重放需要前后状态，不仅是时段标签。 |
+| 12 | 试次计划与可复现性 | Science 生成单题计划。Lab 保存并导出会话。 | 独立完整教程 | [重放与数值一致性](tutorials/replay-and-consistency.md) · [用户指南](user-guide.md#生成并重放两时段计划) · [设计](../design.md) | 存储、历史、有效性、去重与导出由宿主负责；重放需要前后状态，不仅是时段标签。 |
 | 13 | 自适应阶梯 | 已实现（`staircase` 规则/会话，几何/线性步长） | 独立完整教程 | [阶梯可靠性](tutorials/staircase-reliability.md) · [`staircase` 指南](../../staircase/README.md) | 仅三下一上与几何/线性步长；恒定刺激法和多阶段加权步长序列未实现。 |
 | 14 | 阈值估计 | 已实现反转几何均值估计与显式缺失原因 | 独立完整教程 | [阶梯可靠性](tutorials/staircase-reliability.md) · [`staircase` 指南](../../staircase/README.md) · [稳健性示例](../../examples/staircase_robustness/main.mbt) | 12 试次/2 反转配置用于教学/流程，不是已验证科研阈值；没有置信区间或覆盖率声明。 |
 | 15 | 模拟观察者 | 已实现确定性 Weibull 观察者与会话模拟 | 独立完整教程 | [模拟观察者与偏差](tutorials/simulated-observers.md) · [`observer` 指南](../../observer/README.md) · [`examples/staircase_robustness`](../../examples/staircase_robustness/main.mbt) | 仅合成验证（8 曲线 × 4 配置 × 200 种子）；确定性 minstd 种子；不是人类表现证据。 |
@@ -50,11 +50,11 @@
 
 ## 未实现或由宿主负责的部分（明确范围）
 
-- **多条件交错调度器：** 无 API；[多条件交错教程](tutorials/interleaved-conditions.md)展示每个条件独立状态的确定性宿主组合。随机化/平衡/导出属于未来规划。
+- **多条件交错调度器：** 无 API；[多条件交错教程](tutorials/interleaved-conditions.md)展示每个条件独立状态的确定性宿主组合。如需随机化、条件平衡与导出，须由宿主另行实现。
 - **恒定刺激法调度器：** 无 API；[恒定刺激法教程](tutorials/constant-stimuli.md)展示固定水平宿主呈现与 `observer`/`fit` 组合。
 - **把自适应间距作为标准阈值：** Lab 间距协议是探索性的；没有单调阈值 API 或临床常模。
 - **CSF 模型/临床常模：** 只有逐频率检测阈值与 `1/C` 换算；没有多频率拟合模型或常模数据库。
-- **宿主会话存储/JSON/CSV 导出：** 见[实验引擎设计](../design.md)；库只提供纯转移与确定性检查。
+- **宿主会话存储/JSON/CSV 导出：** 分工见[宿主设计](../design.md)，实现示例见 [Lab 0.6.1](../../README.zh-CN.md#看它实际运行)。
 
 ## 验证入口
 

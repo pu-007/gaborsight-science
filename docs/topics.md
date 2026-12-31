@@ -2,11 +2,7 @@
 
 [Home](../README.md) · [Docs Index](README.md) · [简体中文](zh-CN/topics.md) · [Methods & Validation](methods-and-validation.md) · [Benchmarks](benchmarks.md)
 
-This index maps the 20 common psychophysics study topics to the
-authoritative page in this repository and records both implementation and
-documentation status. It is a navigation aid, not a second copy of the
-formulas. Each linked page lists inputs, units, errors, runnable checks and
-limits where those apply.
+Use this index to check what Science 0.6.1 computes, what the host application handles and where to find runnable examples.
 
 ## How to read the status columns
 
@@ -15,11 +11,8 @@ responsibilities and background only:
 
 - **Implemented** — public packages perform the calculation/rendering with
   tests and independent references.
-- **Partially implemented (host composition)** — building blocks exist, but
-  the complete workflow/scheduler/data format is host-owned or planned;
-  the linked tutorial shows exactly which part is runnable today.
-- **Not implemented (background/plan)** — no public API; listed only to
-  keep scope explicit.
+- **Host composition** — the host combines the public calculations and manages scheduling and data formats.
+- **Background** — the topic has no public API.
 
 **Documentation status** uses six categories:
 
@@ -30,7 +23,7 @@ responsibilities and background only:
 | **API reference only** | Signature/domain documentation and maybe an example; no end-to-end teaching path |
 | **Index/concept only** | Only a topic index or conceptual mention |
 | **Implemented, docs missing** | Code exists but no adequate explanation yet |
-| **Not implemented / background** | Only general background or future plan exists |
+| **Not implemented / background** | Background material only |
 
 ## The 20 topics
 
@@ -47,7 +40,7 @@ responsibilities and background only:
 | 9 | Lateral Masking and Flankers | Implemented physical layout; adaptive spacing threshold is exploratory/host-owned | Independent tutorial | [Lateral masking limits](lateral-masking.md) · [简体中文](zh-CN/lateral-masking.md) · [Multi-target tutorial](tutorials/crowding-and-multitarget.md) | 2–4λ supports overlap and 0.5λ steps flip carrier phase; adaptive spacing estimate is exploratory, not monotonic threshold. |
 | 10 | Contrast Discrimination | Implemented pair constructor (`photometry.ContrastPair`) | Independent tutorial | [Contrast pair](contrast-pair.md) · [简体中文](zh-CN/contrast-pair.md) · [`examples/contrast_pair`](../examples/contrast_pair/main.mbt) | Pair rule `high = R(1+Δ)`, `low = R/(1+Δ)`; no external threshold database; `Δ` is not detection contrast. |
 | 11 | Motion and Crowding | Implemented (`moving_gabor`, `crowding`); thresholds/protocol analysis host-owned | Scattered across pages | [Multi-target/crowding tutorial](tutorials/crowding-and-multitarget.md) · [`moving_gabor` guide](../moving_gabor/README.md) · [`crowding` guide](../crowding/README.md) | Crowding now has a tutorial with actual frame figure; motion remains a package guide + example: discrete four-direction shifts, not continuous motion energy. |
-| 12 | Trial Planning and Reproducibility | Implemented single-trial plan/commit helpers; host session store/export planned | Independent tutorial | [Replay and numerical consistency](tutorials/replay-and-consistency.md) · [User Guide](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) · [Design](design.md) | Host owns storage, history, validity, deduplication and export; replay needs before/after state, not just interval label. |
+| 12 | Trial Planning and Reproducibility | Science plans a single trial. Lab stores and exports sessions. | Independent tutorial | [Replay and numerical consistency](tutorials/replay-and-consistency.md) · [User Guide](user-guide.md#generate-and-replay-a-two-interval-plan-2ifc) · [Design](design.md) | Host owns storage, history, validity, deduplication and export; replay needs before/after state, not just interval label. |
 | 13 | Adaptive Staircase | Implemented (`staircase` rule/session, geometric/linear steps) | Independent tutorial | [Staircase reliability](tutorials/staircase-reliability.md) · [`staircase` guide](../staircase/README.md) | Three-down/one-up and geometric/linear steps only; constant stimuli and multi-stage weighted schedules are not implemented. |
 | 14 | Threshold Estimation | Implemented reversal geometric-mean estimate + explicit missing reasons | Independent tutorial | [Staircase reliability](tutorials/staircase-reliability.md) · [`staircase` guide](../staircase/README.md) · [Robustness example](../examples/staircase_robustness/main.mbt) | 12-trial/2-reversal configs are teaching/flow defaults, not validated research thresholds; no confidence intervals or coverage claim. |
 | 15 | Simulated Observer | Implemented deterministic Weibull observer + session simulation | Independent tutorial | [Simulated observers and bias](tutorials/simulated-observers.md) · [`observer` guide](../observer/README.md) · [`examples/staircase_robustness`](../examples/staircase_robustness/main.mbt) | Synthetic validation only (8 curves × 4 configs × 200 seeds); deterministic minstd seed; not human performance evidence. |
@@ -62,7 +55,7 @@ responsibilities and background only:
 - **Scheduler for multiple interleaved conditions:** no API; the
   [interleaved conditions tutorial](tutorials/interleaved-conditions.md)
   shows a deterministic host composition with independent state per
-  condition. Randomization/counterbalancing/export remain future plan.
+  condition. A host would need to supply randomization, counterbalancing and export.
 - **Constant-stimuli scheduler:** no API; the [constant stimuli tutorial](tutorials/constant-stimuli.md)
   shows fixed-level host presentation with `observer`/`fit` composition.
 - **Adaptive spacing as a standard threshold:** the Lab spacing protocol is
@@ -70,8 +63,7 @@ responsibilities and background only:
 - **CSF model/clinical norm:** only per-frequency detection thresholds and
   `1/C` conversion exist; no multi-frequency fitting model or normative
   database.
-- **Host session storage/JSON/CSV export:** described in [design](design.md);
-  library provides pure transitions and deterministic checks only.
+- **Host session storage/JSON/CSV export:** the [host design](design.md) describes the responsibilities. See [Lab 0.6.1](../README.md#see-it-running) for an implementation.
 
 ## Verification entry points
 
